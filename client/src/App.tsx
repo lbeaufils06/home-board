@@ -76,6 +76,12 @@ export default function App() {
     () => categories.filter((category) => category.pageId === activeId).sort((a, b) => a.position - b.position),
     [categories, activeId],
   );
+  // Pages triées par position — indispensable pour que le glisser-déposer d'onglets
+  // soit visible immédiatement (reorderPage met à jour position mais pas l'ordre du tableau).
+  const sortedPages = useMemo(
+    () => [...pages].sort((a, b) => a.position - b.position),
+    [pages],
+  );
   const visibleCount = activeCategories.reduce((total, category) =>
     total + links.filter((link) => link.categoryId === category.id && `${link.title} ${link.description ?? ""}`.toLowerCase().includes(query.toLowerCase())).length, 0);
 
@@ -85,12 +91,17 @@ export default function App() {
     history.replaceState(null, "", `#${activeId}`);
   }, [activeId, settingsOpen, nameEditor, linkEditor]);
 
-  // Ferme la modale ouverte quand l'utilisateur appuie sur « Précédent ».
+  // Ferme la modale ouverte ou navigue vers la page du hash quand l'utilisateur
+  // appuie sur « Précédent » / « Suivant ».
   useEffect(() => {
     const onPop = () => {
       if (settingsOpen) { setSettingsOpen(false); return; }
       if (nameEditor) { setNameEditor(null); return; }
       if (linkEditor) { setLinkEditor(null); return; }
+      // Navigation entre pages via le hash.
+      const hash = window.location.hash.slice(1);
+      const target = pagesRef.current.find((p) => p.id === hash);
+      if (target) setActiveId(target.id);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -166,6 +177,10 @@ export default function App() {
 
   const dnd = useDnD(editable && !query, commit);
 
+  // Naviguer vers une page : empile une entrée d'historique pour que le bouton
+  // « Précédent » revienne à la page précédente.
+  const selectPage = (id: string) => { history.pushState(null, "", `#${id}`); setActiveId(id); };
+
   // Helpers d'ouverture des modales : empilent une entrée d'historique pour que
   // le bouton « Précédent » du navigateur ferme la modale.
   const openSettings = () => { history.pushState(null, "", "#settings"); setSettingsOpen(true); };
@@ -234,7 +249,7 @@ export default function App() {
       {error && <div className="notice"><div><strong>Connexion au serveur impossible</strong><span>{error}</span></div><button className="btn" onClick={() => void load()}>Réessayer</button></div>}
       {loading ? <div className="loading"><span /><p>Chargement du tableau...</p></div> : <>
         <Hero visible={settings.showClock && !query} />
-        <Tabs pages={pages} activeId={activeId} editable={editable} dnd={dnd} draggingPageId={dnd.draggingPageId} onSelect={setActiveId} onAdd={() => openNameEditor({ kind: "page" })} onEdit={(item) => openNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />
+        <Tabs pages={sortedPages} activeId={activeId} editable={editable} dnd={dnd} draggingPageId={dnd.draggingPageId} onSelect={selectPage} onAdd={() => openNameEditor({ kind: "page" })} onEdit={(item) => openNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />
         {pages.length === 0 ? <Empty title="Votre tableau est prêt" text="Créez une première page pour organiser vos liens."><button className="btn btn-primary" onClick={() => setNameEditor({ kind: "page" })}><PlusIcon /> Créer une page</button></Empty> : <>
           {activeCategories.map((category) => <CategorySection key={category.id} category={category} query={query} editable={editable} dnd={dnd} draggingId={dnd.draggingId} draggingCatId={dnd.draggingCatId} links={links.filter((link) => link.categoryId === category.id)} onAdd={(item) => openNewLink(item.id)} onEditCategory={(item) => openNameEditor({ kind: "category", item })} onDeleteCategory={(item) => void deleteCategory(item)} onEditLink={(item) => openLinkEditor({ item, categoryId: item.categoryId })} />)}
           {editable && !query && <button className="add-category" onClick={() => openNameEditor({ kind: "category" })}><PlusIcon /> Nouvelle catégorie</button>}
