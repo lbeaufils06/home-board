@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { accents, backgrounds } from "./data";
-import { CheckIcon, CloseIcon, GearIcon, MoonIcon, PencilIcon, PlusIcon, SearchIcon, SunIcon, TrashIcon } from "./icons";
+import { CheckIcon, CloseIcon, GearIcon, LockIcon, MoonIcon, PencilIcon, PlusIcon, SearchIcon, SunIcon, TrashIcon, UnlockIcon } from "./icons";
 import type { BoardLink, Category, Page, Settings } from "./types";
+import type { DnD } from "./dnd";
 import { resolveAssetUrl } from "./api";
 import { cropSquareImage } from "./image";
 
-export function Topbar({ settings, query, onQuery, onAdd, onTheme, onSettings }: {
+export function Topbar({ settings, query, onQuery, locked, onToggleLock, onTheme, onSettings }: {
   settings: Settings; query: string; onQuery: (value: string) => void;
-  onAdd: () => void; onTheme: () => void; onSettings: () => void;
+  locked: boolean; onToggleLock: () => void; onTheme: () => void; onSettings: () => void;
 }) {
   return <header className="topbar">
     <div className="brand">
@@ -18,7 +19,7 @@ export function Topbar({ settings, query, onQuery, onAdd, onTheme, onSettings }:
     </div>
     <label className="search"><SearchIcon /><input value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Rechercher un lien..." /></label>
     <div className="controls">
-      <button className="icon-btn accent" title="Ajouter un lien" onClick={onAdd}><PlusIcon /></button>
+      <button className={`icon-btn${locked ? "" : " accent"}`} title={locked ? "Déverrouiller l’édition" : "Verrouiller l’édition"} onClick={onToggleLock}>{locked ? <LockIcon /> : <UnlockIcon />}</button>
       <button className="icon-btn" title="Changer de thème" onClick={onTheme}>{settings.theme === "dark" ? <MoonIcon /> : <SunIcon />}</button>
       <button className="icon-btn" title="Réglages" onClick={onSettings}><GearIcon /></button>
     </div>
@@ -39,16 +40,16 @@ export function Hero({ visible }: { visible: boolean }) {
   </section>;
 }
 
-export function Tabs({ pages, activeId, onSelect, onAdd, onEdit, onDelete }: {
-  pages: Page[]; activeId: string | null; onSelect: (id: string) => void;
+export function Tabs({ pages, activeId, editable, onSelect, onAdd, onEdit, onDelete }: {
+  pages: Page[]; activeId: string | null; editable: boolean; onSelect: (id: string) => void;
   onAdd: () => void; onEdit: (page: Page) => void; onDelete: (page: Page) => void;
 }) {
   return <nav className="tabs">
-    {pages.map((page) => <div key={page.id} className={`tab ${page.id === activeId ? "active" : ""}`} onClick={() => onSelect(page.id)} onDoubleClick={() => onEdit(page)}>
+    {pages.map((page) => <div key={page.id} data-page-tab={page.id} className={`tab ${page.id === activeId ? "active" : ""}`} onClick={() => onSelect(page.id)} onDoubleClick={() => editable && onEdit(page)}>
       <span>{page.name}</span>
-      {page.id === activeId && <button className="tab-close" title="Supprimer" onClick={(event) => { event.stopPropagation(); onDelete(page); }}><CloseIcon /></button>}
+      {editable && page.id === activeId && <button className="tab-close" title="Supprimer" onClick={(event) => { event.stopPropagation(); onDelete(page); }}><CloseIcon /></button>}
     </div>)}
-    <button className="tab-add" title="Nouvelle page" onClick={onAdd}><PlusIcon /></button>
+    {editable && <button className="tab-add" title="Nouvelle page" onClick={onAdd}><PlusIcon /></button>}
   </nav>;
 }
 
@@ -74,34 +75,53 @@ export function IconTile({ link }: { link: BoardLink }) {
   </div>;
 }
 
-export function LinkCard({ link, onEdit }: { link: BoardLink; onEdit: (link: BoardLink) => void }) {
-  return <a className="card" href={link.url} target="_blank" rel="noreferrer">
+export function LinkCard({ link, editable, dnd, isSource, onEdit }: {
+  link: BoardLink; editable: boolean; dnd: DnD; isSource: boolean; onEdit: (link: BoardLink) => void;
+}) {
+  return <a
+    className={`card${isSource ? " dnd-source" : ""}`}
+    href={link.url}
+    target="_blank"
+    rel="noreferrer"
+    draggable={false}
+    onPointerDown={editable ? (event) => dnd.onCardPointerDown(event, link.categoryId, link) : undefined}
+    onClick={(event) => { if (dnd.suppressClick()) event.preventDefault(); }}
+  >
     <IconTile link={link} />
     <div className="card-body"><div className="card-title">{link.title}</div>{link.description && <div className="card-desc">{link.description}</div>}</div>
-    <button className="card-edit" title="Modifier" onClick={(event) => { event.preventDefault(); event.stopPropagation(); onEdit(link); }}><PencilIcon /></button>
+    {editable && <button className="card-edit" title="Modifier" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); onEdit(link); }}><PencilIcon /></button>}
   </a>;
 }
 
-export function CategorySection({ category, links, query, onAdd, onEditCategory, onDeleteCategory, onEditLink }: {
-  category: Category; links: BoardLink[]; query: string; onAdd: (category: Category) => void;
+export function CategorySection({ category, links, query, editable, dnd, draggingId, draggingCatId, onAdd, onEditCategory, onDeleteCategory, onEditLink }: {
+  category: Category; links: BoardLink[]; query: string; editable: boolean; dnd: DnD;
+  draggingId: string | null; draggingCatId: string | null; onAdd: (category: Category) => void;
   onEditCategory: (category: Category) => void; onDeleteCategory: (category: Category) => void;
   onEditLink: (link: BoardLink) => void;
 }) {
   const filtered = useMemo(() => {
     const value = query.trim().toLowerCase();
-    return value ? links.filter((link) => `${link.title} ${link.description ?? ""}`.toLowerCase().includes(value)) : links;
+    const ordered = [...links].sort((a, b) => a.position - b.position);
+    return value ? ordered.filter((link) => `${link.title} ${link.description ?? ""}`.toLowerCase().includes(value)) : ordered;
   }, [links, query]);
   if (query && filtered.length === 0) return null;
-  return <section className="section">
+  return <section className={`section${draggingCatId === category.id ? " cat-dragging" : ""}`} data-cat={category.id}>
     <div className="section-head">
-      <h2>{category.name}</h2><span className="section-count">{links.length}</span><div className="section-line" />
-      <button className="sec-tool" title="Renommer" onClick={() => onEditCategory(category)}><PencilIcon /></button>
-      <button className="sec-tool danger" title="Supprimer" onClick={() => onDeleteCategory(category)}><TrashIcon /></button>
-      <button className="section-add" onClick={() => onAdd(category)}><PlusIcon /> Ajouter</button>
+      <h2
+        className={editable ? "draggable" : ""}
+        title={editable ? "Glisser pour déplacer" : undefined}
+        onPointerDown={editable ? (event) => dnd.onCatPointerDown(event, category) : undefined}
+      >{category.name}</h2>
+      <span className="section-count">{links.length}</span><div className="section-line" />
+      {editable && <>
+        <button className="sec-tool" title="Renommer" onClick={() => onEditCategory(category)}><PencilIcon /></button>
+        <button className="sec-tool danger" title="Supprimer" onClick={() => onDeleteCategory(category)}><TrashIcon /></button>
+        <button className="section-add" onClick={() => onAdd(category)}><PlusIcon /> Ajouter</button>
+      </>}
     </div>
-    <div className="grid">
-      {filtered.map((link) => <LinkCard key={link.id} link={link} onEdit={onEditLink} />)}
-      {!query && <button className="add-card" onClick={() => onAdd(category)}><PlusIcon /> Nouveau lien</button>}
+    <div className="grid" data-cat-grid={category.id}>
+      {filtered.map((link) => <LinkCard key={link.id} link={link} editable={editable} dnd={dnd} isSource={draggingId === link.id} onEdit={onEditLink} />)}
+      {editable && !query && <button className="add-card" onClick={() => onAdd(category)}><PlusIcon /> Nouveau lien</button>}
     </div>
   </section>;
 }

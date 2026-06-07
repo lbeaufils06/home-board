@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, resolveAssetUrl } from "./api";
 import { CategorySection, Hero, LinkModal, NameModal, SettingsPanel, Tabs, Topbar } from "./components";
 import { accents, defaultSettings, getBackground } from "./data";
+import { DragOverlay, moveCategoryToPage, moveLinkToPage, reorderCategory, reorderLink, useDnD, type DnDCommit } from "./dnd";
 import { PlusIcon } from "./icons";
 import type { BoardLink, Category, Page, Settings } from "./types";
 
@@ -20,6 +21,14 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [nameEditor, setNameEditor] = useState<NameEditor | null>(null);
   const [linkEditor, setLinkEditor] = useState<LinkEditor | null>(null);
+  const [locked, setLocked] = useState(() => localStorage.getItem("homeboard.locked") !== "false");
+  const editable = !locked;
+
+  const toggleLock = () => setLocked((current) => {
+    const next = !current;
+    localStorage.setItem("homeboard.locked", String(next));
+    return next;
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -65,6 +74,62 @@ export default function App() {
   );
   const visibleCount = activeCategories.reduce((total, category) =>
     total + links.filter((link) => link.categoryId === category.id && `${link.title} ${link.description ?? ""}`.toLowerCase().includes(query.toLowerCase())).length, 0);
+
+  // Références « toujours à jour » pour le glisser-déposer (closures stables).
+  const linksRef = useRef(links);
+  const categoriesRef = useRef(categories);
+  const activeIdRef = useRef(activeId);
+  linksRef.current = links;
+  categoriesRef.current = categories;
+  activeIdRef.current = activeId;
+
+  const persistError = useCallback(async (reason: unknown) => {
+    setError(reason instanceof Error ? reason.message : "Échec de l’enregistrement");
+    await load();
+  }, [load]);
+
+  const commit = useMemo<DnDCommit>(() => {
+    const saveLinks = (changedIds: string[], next: BoardLink[]) => {
+      if (changedIds.length === 0) return;
+      void Promise.all(changedIds.map((id) => {
+        const link = next.find((item) => item.id === id);
+        return link ? api.links.update(link) : Promise.resolve();
+      })).catch(persistError);
+    };
+    const saveCategories = (changedIds: string[], next: Category[]) => {
+      if (changedIds.length === 0) return;
+      void Promise.all(changedIds.map((id) => {
+        const category = next.find((item) => item.id === id);
+        return category ? api.categories.update(category) : Promise.resolve();
+      })).catch(persistError);
+    };
+    return {
+      moveLink: (id, toCatId, toIndex, fromCatId) => {
+        const result = reorderLink(linksRef.current, id, toCatId, toIndex, fromCatId);
+        setLinks(result.links);
+        saveLinks(result.changedIds, result.links);
+      },
+      moveCategory: (id, toIndex) => {
+        if (!activeIdRef.current) return;
+        const result = reorderCategory(categoriesRef.current, id, toIndex, activeIdRef.current);
+        setCategories(result.categories);
+        saveCategories(result.changedIds, result.categories);
+      },
+      moveLinkToPage: (id, toPageId) => {
+        if (toPageId === activeIdRef.current) return; // page déjà visible : déposer dans la grille
+        const result = moveLinkToPage(linksRef.current, categoriesRef.current, id, toPageId);
+        setLinks(result.links);
+        saveLinks(result.changedIds, result.links);
+      },
+      moveCategoryToPage: (id, toPageId) => {
+        const result = moveCategoryToPage(categoriesRef.current, id, toPageId);
+        setCategories(result.categories);
+        saveCategories(result.changedIds, result.categories);
+      },
+    };
+  }, [persistError]);
+
+  const dnd = useDnD(editable && !query, commit);
 
   const saveName = async (name: string) => {
     if (!nameEditor) return;
@@ -115,11 +180,11 @@ export default function App() {
   };
 
   const overlay = settings.theme === "dark" ? settings.darkOverlay : settings.lightOverlay;
-  return <div className="app">
+  return <div className={`app${editable ? " editable" : ""}`}>
     <div className="background" style={{ background: getBackground(settings) }} />
     <div className="background-overlay" style={{ opacity: overlay }} />
     <main className="shell">
-      <Topbar settings={settings} query={query} onQuery={setQuery} onAdd={() => openNewLink()} onTheme={async () => {
+      <Topbar settings={settings} query={query} onQuery={setQuery} locked={locked} onToggleLock={toggleLock} onTheme={async () => {
         const next = { ...settings, theme: settings.theme === "dark" ? "light" as const : "dark" as const };
         setSettings(next);
         try { setSettings(await api.settings.update(next)); } catch (reason) { setError(reason instanceof Error ? reason.message : "Échec du changement de thème"); }
@@ -128,10 +193,10 @@ export default function App() {
       {error && <div className="notice"><div><strong>Connexion au serveur impossible</strong><span>{error}</span></div><button className="btn" onClick={() => void load()}>Réessayer</button></div>}
       {loading ? <div className="loading"><span /><p>Chargement du tableau...</p></div> : <>
         <Hero visible={settings.showClock && !query} />
-        <Tabs pages={pages} activeId={activeId} onSelect={setActiveId} onAdd={() => setNameEditor({ kind: "page" })} onEdit={(item) => setNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />
+        <Tabs pages={pages} activeId={activeId} editable={editable} onSelect={setActiveId} onAdd={() => setNameEditor({ kind: "page" })} onEdit={(item) => setNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />
         {pages.length === 0 ? <Empty title="Votre tableau est prêt" text="Créez une première page pour organiser vos liens."><button className="btn btn-primary" onClick={() => setNameEditor({ kind: "page" })}><PlusIcon /> Créer une page</button></Empty> : <>
-          {activeCategories.map((category) => <CategorySection key={category.id} category={category} query={query} links={links.filter((link) => link.categoryId === category.id)} onAdd={(item) => openNewLink(item.id)} onEditCategory={(item) => setNameEditor({ kind: "category", item })} onDeleteCategory={(item) => void deleteCategory(item)} onEditLink={(item) => setLinkEditor({ item, categoryId: item.categoryId })} />)}
-          {!query && <button className="add-category" onClick={() => setNameEditor({ kind: "category" })}><PlusIcon /> Nouvelle catégorie</button>}
+          {activeCategories.map((category) => <CategorySection key={category.id} category={category} query={query} editable={editable} dnd={dnd} draggingId={dnd.draggingId} draggingCatId={dnd.draggingCatId} links={links.filter((link) => link.categoryId === category.id)} onAdd={(item) => openNewLink(item.id)} onEditCategory={(item) => setNameEditor({ kind: "category", item })} onDeleteCategory={(item) => void deleteCategory(item)} onEditLink={(item) => setLinkEditor({ item, categoryId: item.categoryId })} />)}
+          {editable && !query && <button className="add-category" onClick={() => setNameEditor({ kind: "category" })}><PlusIcon /> Nouvelle catégorie</button>}
           {activeCategories.length === 0 && <Empty title="Cette page est vide" text="Ajoutez une catégorie pour commencer à construire votre tableau." />}
           {query && visibleCount === 0 && <Empty title="Aucun résultat" text={`Aucun lien ne correspond à « ${query} ».`} />}
         </>}
@@ -169,9 +234,10 @@ export default function App() {
       }}
       onRemoveIcon={(id, url) => api.links.removeIcon(id, url)}
     />}
+    <DragOverlay drag={dnd.drag} ghostRef={dnd.ghostRef} indicatorRef={dnd.indicatorRef} />
   </div>;
 }
 
 function Empty({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
-  return <div className="empty"><div className="empty-mark">hb</div><strong>{title}</strong><p>{text}</p>{children}</div>;
+  return <div className="empty"><strong>{title}</strong><p>{text}</p>{children}</div>;
 }
