@@ -85,7 +85,10 @@ export function LinkCard({ link, editable, dnd, isSource, onEdit }: {
     rel="noreferrer"
     draggable={false}
     onPointerDown={editable ? (event) => dnd.onCardPointerDown(event, link.categoryId, link) : undefined}
-    onClick={(event) => { if (dnd.suppressClick()) event.preventDefault(); }}
+    onClick={(event) => {
+      if (dnd.suppressClick()) { event.preventDefault(); return; }
+      if (editable) { event.preventDefault(); onEdit(link); }
+    }}
   >
     <IconTile link={link} />
     <div className="card-body"><div className="card-title">{link.title}</div>{link.description && <div className="card-desc">{link.description}</div>}</div>

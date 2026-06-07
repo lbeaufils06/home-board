@@ -445,10 +445,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 }
 
 /* ---- Glisser-déposer ----------------------------------------------------- */
-body.dnd-active { cursor: grabbing; -webkit-user-select: none; user-select: none; touch-action: none; overscroll-behavior: contain; }
+body.dnd-active { -webkit-user-select: none; user-select: none; touch-action: none; overscroll-behavior: contain; }
+body.dnd-active * { cursor: grabbing !important; }
 .card { -webkit-user-drag: none; -webkit-touch-callout: none; }
 .tile img { -webkit-user-drag: none; pointer-events: none; }
-.app.editable .card { cursor: grab; }
+.app.editable .card { cursor: pointer; }
 .card.dnd-source { opacity: .32; }
 .section.cat-dragging { opacity: .4; }
 .drop-indicator {
