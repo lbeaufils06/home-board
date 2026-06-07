@@ -1,0 +1,42 @@
+export type Page = { id: string; name: string; position: number };
+
+export type Category = {
+  id: string;
+  pageId: string;
+  name: string;
+  position: number;
+};
+
+export type BoardLink = {
+  id: string;
+  categoryId: string;
+  title: string;
+  description: string | null;
+  url: string;
+  domain: string | null;
+  icon: string | null;
+  position: number;
+};
+
+export type Theme = "dark" | "light";
+export type CardStyle = "glass" | "solid";
+
+export type Settings = {
+  title: string;
+  theme: Theme;
+  accent: string;
+  cardStyle: CardStyle;
+  showClock: boolean;
+  darkBgType: string;
+  darkBgValue: string;
+  lightBgType: string;
+  lightBgValue: string;
+  darkOverlay: number;
+  lightOverlay: number;
+};
+
+export type ApiResponse<T> = { success: true; data: T };
+export type ApiErrorResponse = {
+  success: false;
+  error: { status: number; code: string; message: string };
+};

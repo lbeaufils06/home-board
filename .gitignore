@@ -3,9 +3,12 @@
 
 # Node
 server/node_modules/
+client/node_modules/
 
 # Build
 server/dist/
+client/dist/
+client/*.tsbuildinfo
 server/coverage/
 server/*.tsbuildinfo
 
