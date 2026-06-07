@@ -255,8 +255,6 @@ type Session = {
   started: boolean;
   suppress: boolean;
   timer: number | null;
-  captureEl: Element | null; // élément sur lequel setPointerCapture est appelé
-  pointerId: number;
   link?: BoardLink;
   fromCat?: string;
   category?: Category;
@@ -295,12 +293,6 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       if (s.started) return;
       s.started = true;
       document.body.classList.add("dnd-active");
-      // En mode tactile : capture explicite du pointeur pour empêcher le navigateur
-      // de traiter le toucher comme un scroll (le setPointerCapture mid-série est respecté
-      // contrairement à un changement de touch-action).
-      if (s.pointerType === "touch" && s.captureEl) {
-        try { s.captureEl.setPointerCapture(s.pointerId); } catch { /* pointerId expiré */ }
-      }
       if (navigator.vibrate) { try { navigator.vibrate(12); } catch { /* ignore */ } }
       setDrag(
         s.mode === "cat" ? { mode: "cat", category: s.category! } :
@@ -380,11 +372,22 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
     // Empêche le menu contextuel Android (long-press) pendant un drag potentiel.
     const onContextMenu = (e: Event) => e.preventDefault();
 
+    // Bloque le scroll natif UNIQUEMENT pendant un drag actif. Tant que le drag
+    // n'a pas démarré (avant le long-press de 360 ms), on laisse le navigateur
+    // gérer le scroll nativement (rapide, avec inertie). Au démarrage du drag, le
+    // doigt est immobile : aucun scroll n'a commencé, donc preventDefault est
+    // respecté par iOS/Android et le scroll ne démarrera pas. Le toucher étant
+    // non-passif, le navigateur attend ce JS avant de scroller.
+    const onTouchMove = (event: TouchEvent) => {
+      if (s.started) event.preventDefault();
+    };
+
     const detach = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("contextmenu", onContextMenu);
+      window.removeEventListener("touchmove", onTouchMove);
     };
 
     const attach = () => {
@@ -392,6 +395,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       window.addEventListener("pointerup", onUp);
       window.addEventListener("pointercancel", onUp);
       window.addEventListener("contextmenu", onContextMenu);
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
     };
 
     const onCardPointerDown = (event: ReactPointerEvent, catId: string, link: BoardLink) => {
@@ -400,7 +404,6 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       Object.assign(s, {
         mode: "card", x0: event.clientX, y0: event.clientY, fromCat: catId, link,
         category: undefined, started: false, pointerType: event.pointerType, target: null,
-        captureEl: event.currentTarget as Element, pointerId: event.pointerId,
       });
       attach();
       if (event.pointerType === "touch") {
@@ -413,7 +416,6 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       Object.assign(s, {
         mode: "cat", x0: event.clientX, y0: event.clientY, category, link: undefined,
         started: false, pointerType: event.pointerType, target: null,
-        captureEl: event.currentTarget as Element, pointerId: event.pointerId,
       });
       attach();
       if (event.pointerType === "touch") {
@@ -426,7 +428,6 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       Object.assign(s, {
         mode: "tab", x0: event.clientX, y0: event.clientY, page, link: undefined,
         category: undefined, started: false, pointerType: event.pointerType, target: null,
-        captureEl: event.currentTarget as Element, pointerId: event.pointerId,
       });
       attach();
       if (event.pointerType === "touch") {
