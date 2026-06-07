@@ -1,5 +1,6 @@
 import express from "express";
 import { errorHandler } from "./middlewares/errorHandler";
+import { notFoundHandler } from "./middlewares/notFoundHandler";
 import pageRoutes from "./routes/pageRoutes";
 
 const app = express();
@@ -18,6 +19,7 @@ app.get("/", (_req, res) => {
 
 app.use("/api/pages", pageRoutes);
 
+app.use(notFoundHandler);
 app.use(errorHandler);
 
 export default app;

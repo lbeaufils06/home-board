@@ -1,5 +1,6 @@
 export type ErrorCode =
   | "INVALID_REQUEST"
+  | "ROUTE_NOT_FOUND"
   | "PAGE_NOT_FOUND"
   | "PAGE_ALREADY_EXISTS"
   | "INTERNAL_ERROR";
