@@ -21,11 +21,6 @@ if (!allowedLogLevels.has(logLevel)) {
   );
 }
 
-const rawCorsOrigins = process.env.CORS_ORIGIN ?? "";
-const corsOrigins = rawCorsOrigins
-  ? rawCorsOrigins.split(",").map((s) => s.trim()).filter(Boolean)
-  : [];
-
 export const env = {
   port,
   databasePath:
@@ -33,6 +28,5 @@ export const env = {
   migrations: process.env.MIGRATIONS_PATH ?? "./migrations/",
   uploadsPath: process.env.UPLOADS_PATH ?? "./data",
   clientDistPath: process.env.CLIENT_DIST_PATH ?? "",
-  corsOrigins,
   logLevel: logLevel as "error" | "warn" | "info" | "debug",
 };

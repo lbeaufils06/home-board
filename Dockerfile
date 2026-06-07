@@ -40,7 +40,6 @@ ENV NODE_ENV=production \
     DATABASE_PATH=./data/database.sqlite \
     MIGRATIONS_PATH=./migrations/ \
     UPLOADS_PATH=./data \
-    CLIENT_DIST_PATH=/app/client/dist \
-    CORS_ORIGIN=
+    CLIENT_DIST_PATH=/app/client/dist
 
 CMD ["node", "dist/server.js"]

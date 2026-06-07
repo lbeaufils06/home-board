@@ -2,16 +2,12 @@ import type {
   ApiErrorResponse, ApiResponse, BoardLink, Category, Page, Settings,
 } from "./types";
 
-const apiBase = import.meta.env.DEV ? "http://127.0.0.1:5151" : "";
-
 export function resolveAssetUrl(value: string): string {
-  return value.startsWith("/") && import.meta.env.DEV
-    ? `${apiBase}${value}`
-    : value;
+  return value;
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${apiBase}${path}`, {
+  const response = await fetch(path, {
     ...options,
     headers: options?.body
       ? { "Content-Type": "application/json", ...options.headers }
@@ -58,7 +54,7 @@ export const api = {
     }),
     remove: (id: string) => request<void>(`/api/links/${id}`, { method: "DELETE" }),
     uploadIcon: async (id: string, image: Blob) => {
-      const response = await fetch(`${apiBase}/api/links/${id}/icon`, {
+      const response = await fetch(`/api/links/${id}/icon`, {
         method: "POST",
         headers: { "Content-Type": image.type },
         body: image,
@@ -86,7 +82,7 @@ export const api = {
     update: (item: Settings) => request<Settings>("/api/settings", { method: "PUT", body: json(item) }),
     uploadBackground: async (theme: Settings["theme"], file: File) => {
       const response = await fetch(
-        `${apiBase}/api/settings/background?theme=${theme}`,
+        `/api/settings/background?theme=${theme}`,
         {
           method: "POST",
           headers: { "Content-Type": file.type },
@@ -107,7 +103,7 @@ export const api = {
     },
     uploadLogo: async (image: Blob) => {
       const response = await fetch(
-        `${apiBase}/api/settings/logo`,
+        `/api/settings/logo`,
         {
           method: "POST",
           headers: { "Content-Type": image.type },
