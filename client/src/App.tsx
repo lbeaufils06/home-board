@@ -42,8 +42,12 @@ export default function App() {
       setSettings(nextSettings);
       setActiveId((current) => {
         if (nextPages.some((page) => page.id === current)) return current;
-        const hash = window.location.hash.slice(1);
-        return nextPages.find((page) => page.id === hash)?.id ?? nextPages[0]?.id ?? null;
+        const hash = decodeURIComponent(window.location.hash.slice(1));
+        return (
+          nextPages.find((page) => page.name === hash)?.id ??
+          nextPages.find((page) => page.id === hash)?.id ?? // fallback anciens liens UUID
+          nextPages[0]?.id ?? null
+        );
       });
       setError(null);
     } catch (reason) {
@@ -82,14 +86,32 @@ export default function App() {
     () => [...pages].sort((a, b) => a.position - b.position),
     [pages],
   );
-  const visibleCount = activeCategories.reduce((total, category) =>
+  // Catégories à afficher : page active en navigation, toutes les pages en recherche.
+  const displayCategories = useMemo(() => {
+    if (!query) return activeCategories;
+    const q = query.toLowerCase();
+    return categories
+      .filter((cat) => links.some((link) =>
+        link.categoryId === cat.id &&
+        `${link.title} ${link.description ?? ""}`.toLowerCase().includes(q),
+      ))
+      .sort((a, b) => {
+        const posA = pages.find((p) => p.id === a.pageId)?.position ?? 0;
+        const posB = pages.find((p) => p.id === b.pageId)?.position ?? 0;
+        return posA !== posB ? posA - posB : a.position - b.position;
+      });
+  }, [query, categories, links, pages, activeCategories]);
+  const visibleCount = displayCategories.reduce((total, category) =>
     total + links.filter((link) => link.categoryId === category.id && `${link.title} ${link.description ?? ""}`.toLowerCase().includes(query.toLowerCase())).length, 0);
 
   // Synchronise l'URL avec la page active (remplace l'entrée d'historique, sans l'empiler).
+  // Utilise le nom de la page comme ancre plutôt que l'UUID opaque.
   useEffect(() => {
     if (settingsOpen || nameEditor || linkEditor || !activeId) return;
-    history.replaceState(null, "", `#${activeId}`);
-  }, [activeId, settingsOpen, nameEditor, linkEditor]);
+    const page = pages.find((p) => p.id === activeId);
+    const hash = page ? encodeURIComponent(page.name) : activeId;
+    history.replaceState(null, "", `#${hash}`);
+  }, [activeId, pages, settingsOpen, nameEditor, linkEditor]);
 
   // Ferme la modale ouverte ou navigue vers la page du hash quand l'utilisateur
   // appuie sur « Précédent » / « Suivant ».
@@ -98,9 +120,11 @@ export default function App() {
       if (settingsOpen) { setSettingsOpen(false); return; }
       if (nameEditor) { setNameEditor(null); return; }
       if (linkEditor) { setLinkEditor(null); return; }
-      // Navigation entre pages via le hash.
-      const hash = window.location.hash.slice(1);
-      const target = pagesRef.current.find((p) => p.id === hash);
+      // Navigation entre pages via le hash (nom ou UUID pour les vieux liens).
+      const hash = decodeURIComponent(window.location.hash.slice(1));
+      const target =
+        pagesRef.current.find((p) => p.name === hash) ??
+        pagesRef.current.find((p) => p.id === hash);
       if (target) setActiveId(target.id);
     };
     window.addEventListener("popstate", onPop);
@@ -179,7 +203,12 @@ export default function App() {
 
   // Naviguer vers une page : empile une entrée d'historique pour que le bouton
   // « Précédent » revienne à la page précédente.
-  const selectPage = (id: string) => { history.pushState(null, "", `#${id}`); setActiveId(id); };
+  const selectPage = (id: string) => {
+    const page = pagesRef.current.find((p) => p.id === id);
+    const hash = page ? encodeURIComponent(page.name) : id;
+    history.pushState(null, "", `#${hash}`);
+    setActiveId(id);
+  };
 
   // Helpers d'ouverture des modales : empilent une entrée d'historique pour que
   // le bouton « Précédent » du navigateur ferme la modale.
@@ -251,9 +280,9 @@ export default function App() {
         <Hero visible={settings.showClock && !query} />
         <Tabs pages={sortedPages} activeId={activeId} editable={editable} dnd={dnd} draggingPageId={dnd.draggingPageId} onSelect={selectPage} onAdd={() => openNameEditor({ kind: "page" })} onEdit={(item) => openNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />
         {pages.length === 0 ? <Empty title="Votre tableau est prêt" text="Créez une première page pour organiser vos liens."><button className="btn btn-primary" onClick={() => setNameEditor({ kind: "page" })}><PlusIcon /> Créer une page</button></Empty> : <>
-          {activeCategories.map((category) => <CategorySection key={category.id} category={category} query={query} editable={editable} dnd={dnd} draggingId={dnd.draggingId} draggingCatId={dnd.draggingCatId} links={links.filter((link) => link.categoryId === category.id)} onAdd={(item) => openNewLink(item.id)} onEditCategory={(item) => openNameEditor({ kind: "category", item })} onDeleteCategory={(item) => void deleteCategory(item)} onEditLink={(item) => openLinkEditor({ item, categoryId: item.categoryId })} />)}
+          {displayCategories.map((category) => <CategorySection key={category.id} category={category} query={query} editable={editable} dnd={dnd} draggingId={dnd.draggingId} draggingCatId={dnd.draggingCatId} links={links.filter((link) => link.categoryId === category.id)} onAdd={(item) => openNewLink(item.id)} onEditCategory={(item) => openNameEditor({ kind: "category", item })} onDeleteCategory={(item) => void deleteCategory(item)} onEditLink={(item) => openLinkEditor({ item, categoryId: item.categoryId })} />)}
           {editable && !query && <button className="add-category" onClick={() => openNameEditor({ kind: "category" })}><PlusIcon /> Nouvelle catégorie</button>}
-          {activeCategories.length === 0 && <Empty title="Cette page est vide" text="Ajoutez une catégorie pour commencer à construire votre tableau." />}
+          {!query && activeCategories.length === 0 && <Empty title="Cette page est vide" text="Ajoutez une catégorie pour commencer à construire votre tableau." />}
           {query && visibleCount === 0 && <Empty title="Aucun résultat" text={`Aucun lien ne correspond à « ${query} ».`} />}
         </>}
       </>}
