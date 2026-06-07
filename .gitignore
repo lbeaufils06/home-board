@@ -1,5 +1,6 @@
 # Environment
 .env
+.claude
 
 # Node
 server/node_modules/
