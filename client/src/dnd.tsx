@@ -255,9 +255,8 @@ type Session = {
   started: boolean;
   suppress: boolean;
   timer: number | null;
-  scrolling: boolean; // scroll manuel quand touch-action:none bloque le natif
-  prevX: number;
-  prevY: number;
+  captureEl: Element | null; // élément sur lequel setPointerCapture est appelé
+  pointerId: number;
   link?: BoardLink;
   fromCat?: string;
   category?: Category;
@@ -296,6 +295,12 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       if (s.started) return;
       s.started = true;
       document.body.classList.add("dnd-active");
+      // En mode tactile : capture explicite du pointeur pour empêcher le navigateur
+      // de traiter le toucher comme un scroll (le setPointerCapture mid-série est respecté
+      // contrairement à un changement de touch-action).
+      if (s.pointerType === "touch" && s.captureEl) {
+        try { s.captureEl.setPointerCapture(s.pointerId); } catch { /* pointerId expiré */ }
+      }
       if (navigator.vibrate) { try { navigator.vibrate(12); } catch { /* ignore */ } }
       setDrag(
         s.mode === "cat" ? { mode: "cat", category: s.category! } :
@@ -309,24 +314,14 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       const dx = event.clientX - s.x0;
       const dy = event.clientY - s.y0;
       if (!s.started) {
-        if (s.pointerType === "touch" && s.scrolling) {
-          // Scroll manuel : touch-action:none bloque le scroll natif sur les
-          // éléments draggables, on le restitue à la main ici.
-          window.scrollBy(s.prevX - event.clientX, s.prevY - event.clientY);
-          s.prevX = event.clientX;
-          s.prevY = event.clientY;
-          return;
-        }
         if (s.pointerType !== "touch") {
           if (Math.hypot(dx, dy) > 6) start(event.clientX, event.clientY);
         } else if (Math.hypot(dx, dy) > 14 && s.timer) {
-          // Mouvement rapide → l'utilisateur fait défiler, pas un long-press.
-          // On annule le timer et on bascule en mode scroll manuel sans détacher.
+          // Mouvement rapide avant 360 ms → défilement, pas un long-press.
+          // On abandonne le DnD et on restitue le toucher au navigateur.
           clearTimeout(s.timer);
           s.timer = null;
-          s.scrolling = true;
-          s.prevX = event.clientX;
-          s.prevY = event.clientY;
+          detach();
           return;
         }
         if (!s.started) return;
@@ -361,7 +356,6 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
 
     const onUp = () => {
       if (s.timer) { clearTimeout(s.timer); s.timer = null; }
-      s.scrolling = false;
       detach();
       if (s.started) {
         s.suppress = true;
@@ -406,7 +400,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       Object.assign(s, {
         mode: "card", x0: event.clientX, y0: event.clientY, fromCat: catId, link,
         category: undefined, started: false, pointerType: event.pointerType, target: null,
-        scrolling: false, prevX: 0, prevY: 0,
+        captureEl: event.currentTarget as Element, pointerId: event.pointerId,
       });
       attach();
       if (event.pointerType === "touch") {
@@ -419,7 +413,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       Object.assign(s, {
         mode: "cat", x0: event.clientX, y0: event.clientY, category, link: undefined,
         started: false, pointerType: event.pointerType, target: null,
-        scrolling: false, prevX: 0, prevY: 0,
+        captureEl: event.currentTarget as Element, pointerId: event.pointerId,
       });
       attach();
       if (event.pointerType === "touch") {
@@ -432,7 +426,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       Object.assign(s, {
         mode: "tab", x0: event.clientX, y0: event.clientY, page, link: undefined,
         category: undefined, started: false, pointerType: event.pointerType, target: null,
-        scrolling: false, prevX: 0, prevY: 0,
+        captureEl: event.currentTarget as Element, pointerId: event.pointerId,
       });
       attach();
       if (event.pointerType === "touch") {

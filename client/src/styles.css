@@ -449,7 +449,7 @@ body.dnd-active { -webkit-user-select: none; user-select: none; touch-action: no
 body.dnd-active * { cursor: grabbing !important; }
 .card { -webkit-user-drag: none; -webkit-touch-callout: none; }
 .tile img { -webkit-user-drag: none; pointer-events: none; }
-.app.editable .card { cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+.app.editable .card { cursor: pointer; user-select: none; -webkit-user-select: none; }
 /* touch-action: none sur les onglets : évite que le navigateur interprète
    le long-press comme un scroll avant que le DnD démarre. Les onglets
    sont petits, le scroll depuis un onglet n'est pas un cas d'usage. */
