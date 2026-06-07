@@ -255,6 +255,9 @@ type Session = {
   started: boolean;
   suppress: boolean;
   timer: number | null;
+  scrolling: boolean; // scroll manuel quand touch-action:none bloque le natif
+  prevX: number;
+  prevY: number;
   link?: BoardLink;
   fromCat?: string;
   category?: Category;
@@ -306,13 +309,24 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       const dx = event.clientX - s.x0;
       const dy = event.clientY - s.y0;
       if (!s.started) {
+        if (s.pointerType === "touch" && s.scrolling) {
+          // Scroll manuel : touch-action:none bloque le scroll natif sur les
+          // éléments draggables, on le restitue à la main ici.
+          window.scrollBy(s.prevX - event.clientX, s.prevY - event.clientY);
+          s.prevX = event.clientX;
+          s.prevY = event.clientY;
+          return;
+        }
         if (s.pointerType !== "touch") {
           if (Math.hypot(dx, dy) > 6) start(event.clientX, event.clientY);
         } else if (Math.hypot(dx, dy) > 14 && s.timer) {
+          // Mouvement rapide → l'utilisateur fait défiler, pas un long-press.
+          // On annule le timer et on bascule en mode scroll manuel sans détacher.
           clearTimeout(s.timer);
           s.timer = null;
-          detach();
-          document.body.classList.remove("dnd-active");
+          s.scrolling = true;
+          s.prevX = event.clientX;
+          s.prevY = event.clientY;
           return;
         }
         if (!s.started) return;
@@ -347,6 +361,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
 
     const onUp = () => {
       if (s.timer) { clearTimeout(s.timer); s.timer = null; }
+      s.scrolling = false;
       detach();
       if (s.started) {
         s.suppress = true;
@@ -391,6 +406,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       Object.assign(s, {
         mode: "card", x0: event.clientX, y0: event.clientY, fromCat: catId, link,
         category: undefined, started: false, pointerType: event.pointerType, target: null,
+        scrolling: false, prevX: 0, prevY: 0,
       });
       attach();
       if (event.pointerType === "touch") {
@@ -403,6 +419,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       Object.assign(s, {
         mode: "cat", x0: event.clientX, y0: event.clientY, category, link: undefined,
         started: false, pointerType: event.pointerType, target: null,
+        scrolling: false, prevX: 0, prevY: 0,
       });
       attach();
       if (event.pointerType === "touch") {
@@ -415,6 +432,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       Object.assign(s, {
         mode: "tab", x0: event.clientX, y0: event.clientY, page, link: undefined,
         category: undefined, started: false, pointerType: event.pointerType, target: null,
+        scrolling: false, prevX: 0, prevY: 0,
       });
       attach();
       if (event.pointerType === "touch") {
