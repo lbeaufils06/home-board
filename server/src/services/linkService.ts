@@ -6,8 +6,13 @@ import {
   findAllLinks,
   findLinkById,
   type Link,
+  updateLinkIcon,
   updateLink,
 } from "../repositories/linkRepository";
+import {
+  deleteLinkIcon,
+  saveLinkIcon,
+} from "./linkIconService";
 
 function ensureCategoryExists(categoryId: string): void {
   if (!findCategoryById(categoryId)) {
@@ -46,6 +51,7 @@ export function editLink(
   data: Omit<Link, "id">,
 ): Link {
   ensureCategoryExists(data.categoryId);
+  const previousLink = findLinkById(id);
 
   const link = updateLink(id, data);
 
@@ -53,11 +59,41 @@ export function editLink(
     throw new AppError(404, "LINK_NOT_FOUND", "Lien introuvable");
   }
 
+  if (previousLink?.icon !== link.icon) {
+    deleteLinkIcon(previousLink?.icon ?? null);
+  }
+
   return link;
 }
 
 export function removeLinkById(id: string): void {
+  const link = findLinkById(id);
+
   if (!deleteLink(id)) {
     throw new AppError(404, "LINK_NOT_FOUND", "Lien introuvable");
+  }
+
+  deleteLinkIcon(link?.icon ?? null);
+}
+
+export function uploadLinkIcon(
+  id: string,
+  contentType: string | undefined,
+  image: Buffer,
+): string {
+  return saveLinkIcon(id, contentType, image);
+}
+
+export function deleteUploadedLinkIcon(
+  id: string,
+  iconToDelete?: string,
+): void {
+  const link = findLinkById(id);
+  const icon = iconToDelete ?? link?.icon ?? null;
+
+  deleteLinkIcon(icon);
+
+  if (link && link.icon === icon) {
+    updateLinkIcon(id, null);
   }
 }

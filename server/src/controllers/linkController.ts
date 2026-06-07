@@ -11,6 +11,10 @@ import {
   parseLinkUpdate,
   parseOptionalCategoryId,
 } from "../validation/linkValidation";
+import {
+  deleteUploadedLinkIcon,
+  uploadLinkIcon,
+} from "../services/linkService";
 
 export function getLinks(
   req: Request,
@@ -71,6 +75,41 @@ export function removeLink(
 ) {
   try {
     removeLinkById(parseLinkId(req.params.id));
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export function postLinkIcon(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const id = parseLinkId(req.params.id);
+    const image = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    const url = uploadLinkIcon(id, req.headers["content-type"], image);
+
+    res.status(201).json({
+      success: true,
+      data: { url },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export function removeLinkIcon(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const icon = typeof req.query.url === "string"
+      ? req.query.url
+      : undefined;
+    deleteUploadedLinkIcon(parseLinkId(req.params.id), icon);
     res.status(204).send();
   } catch (error) {
     next(error);

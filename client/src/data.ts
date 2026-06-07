@@ -1,4 +1,5 @@
 import type { Settings } from "./types";
+import { resolveAssetUrl } from "./api";
 
 export const accents = [
   { id: "a-blue", name: "Bleu", css: "oklch(0.68 0.16 245)" },
@@ -42,10 +43,7 @@ export function getBackground(settings: Settings): string {
   const value = theme === "dark" ? settings.darkBgValue : settings.lightBgValue;
   const type = theme === "dark" ? settings.darkBgType : settings.lightBgType;
   if (type === "image") {
-    const source = value.startsWith("/") && import.meta.env.DEV
-      ? `http://127.0.0.1:5151${value}`
-      : value;
-    return `url("${source}")`;
+    return `url("${resolveAssetUrl(value)}")`;
   }
   return backgrounds[theme].find((item) => item.id === value)?.css
     ?? backgrounds[theme][0].css;

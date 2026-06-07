@@ -28,6 +28,20 @@ const link = {
 };
 
 describe("API links", () => {
+  async function uploadIcon(id: string) {
+    const response = await request(app)
+      .post(`/api/links/${id}/icon`)
+      .set("Content-Type", "image/webp")
+      .send(Buffer.from([0x52, 0x49, 0x46, 0x46]));
+
+    expect(response.status).toBe(201);
+    expect(response.body.data.url).toMatch(
+      new RegExp(`^/uploads/icons/link-${id}-[a-f0-9-]+\\.webp$`),
+    );
+
+    return response.body.data.url as string;
+  }
+
   it("crée, liste, modifie et supprime un lien", async () => {
     await createCategory();
 
@@ -158,5 +172,70 @@ describe("API links", () => {
 
     expect((await request(app).get("/api/links")).body.data)
       .toEqual([]);
+  });
+
+  it("télécharge et sert une icône de lien", async () => {
+    const icon = await uploadIcon("github");
+    const response = await request(app).get(icon);
+
+    expect(response.status).toBe(200);
+    expect(response.headers["content-type"]).toContain("image/webp");
+  });
+
+  it("supprime l'icône avec la carte lien", async () => {
+    await createCategory();
+    const icon = await uploadIcon("github");
+
+    await request(app).post("/api/links").send({ ...link, icon });
+    expect((await request(app).get(icon)).status).toBe(200);
+
+    expect((await request(app).delete("/api/links/github")).status)
+      .toBe(204);
+    expect((await request(app).get(icon)).status).toBe(404);
+  });
+
+  it("permet de retirer l'icône pendant l'édition", async () => {
+    await createCategory();
+    const icon = await uploadIcon("github");
+    await request(app).post("/api/links").send({ ...link, icon });
+
+    const deleteResponse = await request(app)
+      .delete("/api/links/github/icon")
+      .query({ url: icon });
+
+    expect(deleteResponse.status).toBe(204);
+    expect((await request(app).get(icon)).status).toBe(404);
+
+    const linksResponse = await request(app).get("/api/links");
+    expect(linksResponse.body.data[0].icon).toBeNull();
+  });
+
+  it("supprime l'ancienne icône après remplacement", async () => {
+    await createCategory();
+    const firstIcon = await uploadIcon("github");
+    await request(app).post("/api/links").send({
+      ...link,
+      icon: firstIcon,
+    });
+
+    const secondIcon = await uploadIcon("github");
+    await request(app).put("/api/links/github").send({
+      ...link,
+      id: undefined,
+      icon: secondIcon,
+    });
+
+    expect((await request(app).get(firstIcon)).status).toBe(404);
+    expect((await request(app).get(secondIcon)).status).toBe(200);
+  });
+
+  it("supprime l'icône avec la catégorie", async () => {
+    await createCategory();
+    const icon = await uploadIcon("github");
+    await request(app).post("/api/links").send({ ...link, icon });
+
+    await request(app).delete("/api/categories/tools");
+
+    expect((await request(app).get(icon)).status).toBe(404);
   });
 });

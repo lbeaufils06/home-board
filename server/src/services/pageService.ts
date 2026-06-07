@@ -7,6 +7,9 @@ import {
   type Page,
   updatePage,
 } from "../repositories/pageRepository";
+import { findAllCategories } from "../repositories/categoryRepository";
+import { findAllLinks } from "../repositories/linkRepository";
+import { deleteLinkIcon } from "./linkIconService";
 
 export function listPages(): Page[] {
   return findAllPages();
@@ -38,7 +41,15 @@ export function editPage(
 }
 
 export function removePageById(id: string): void {
+  const icons = findAllCategories(id)
+    .flatMap((category) => findAllLinks(category.id))
+    .map((link) => link.icon);
+
   if (!deletePage(id)) {
     throw new AppError(404, "PAGE_NOT_FOUND", "Page introuvable");
+  }
+
+  for (const icon of icons) {
+    deleteLinkIcon(icon);
   }
 }

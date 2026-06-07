@@ -8,6 +8,8 @@ import {
   updateCategory,
 } from "../repositories/categoryRepository";
 import { findPageById } from "../repositories/pageRepository";
+import { findAllLinks } from "../repositories/linkRepository";
+import { deleteLinkIcon } from "./linkIconService";
 
 function ensurePageExists(pageId: string): void {
   if (!findPageById(pageId)) {
@@ -57,11 +59,17 @@ export function editCategory(
 }
 
 export function removeCategoryById(id: string): void {
+  const links = findAllLinks(id);
+
   if (!deleteCategory(id)) {
     throw new AppError(
       404,
       "CATEGORY_NOT_FOUND",
       "Catégorie introuvable",
     );
+  }
+
+  for (const link of links) {
+    deleteLinkIcon(link.icon);
   }
 }

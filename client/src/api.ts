@@ -4,6 +4,12 @@ import type {
 
 const apiBase = import.meta.env.DEV ? "http://127.0.0.1:5151" : "";
 
+export function resolveAssetUrl(value: string): string {
+  return value.startsWith("/") && import.meta.env.DEV
+    ? `${apiBase}${value}`
+    : value;
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${apiBase}${path}`, {
     ...options,
@@ -51,6 +57,29 @@ export const api = {
       }),
     }),
     remove: (id: string) => request<void>(`/api/links/${id}`, { method: "DELETE" }),
+    uploadIcon: async (id: string, image: Blob) => {
+      const response = await fetch(`${apiBase}/api/links/${id}/icon`, {
+        method: "POST",
+        headers: { "Content-Type": image.type },
+        body: image,
+      });
+      const body = (await response.json()) as
+        | ApiResponse<{ url: string }>
+        | ApiErrorResponse;
+
+      if (!response.ok || !body.success) {
+        throw new Error(
+          body.success ? "Échec du téléchargement" : body.error.message,
+        );
+      }
+
+      return body.data;
+    },
+    removeIcon: (id: string, url?: string) =>
+      request<void>(
+        `/api/links/${id}/icon${url ? `?url=${encodeURIComponent(url)}` : ""}`,
+        { method: "DELETE" },
+      ),
   },
   settings: {
     get: () => request<Settings>("/api/settings"),

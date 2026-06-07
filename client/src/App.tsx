@@ -140,7 +140,19 @@ export default function App() {
       }}
     />
     {nameEditor && <NameModal kind={nameEditor.kind} initial={nameEditor.item?.name} onClose={() => setNameEditor(null)} onSave={saveName} />}
-    {linkEditor && <LinkModal initial={linkEditor.item} categories={activeCategories} defaultCategoryId={linkEditor.categoryId} onClose={() => setLinkEditor(null)} onSave={saveLink} onDelete={linkEditor.item ? deleteLink : undefined} />}
+    {linkEditor && <LinkModal
+      initial={linkEditor.item}
+      categories={activeCategories}
+      defaultCategoryId={linkEditor.categoryId}
+      onClose={() => setLinkEditor(null)}
+      onSave={saveLink}
+      onDelete={linkEditor.item ? deleteLink : undefined}
+      onUploadIcon={async (id, image) => {
+        const result = await api.links.uploadIcon(id, image);
+        return result.url;
+      }}
+      onRemoveIcon={(id, url) => api.links.removeIcon(id, url)}
+    />}
   </div>;
 }
 

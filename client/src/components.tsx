@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { accents, backgrounds } from "./data";
 import { CheckIcon, CloseIcon, GearIcon, MoonIcon, PencilIcon, PlusIcon, SearchIcon, SunIcon, TrashIcon } from "./icons";
 import type { BoardLink, Category, Page, Settings } from "./types";
+import { resolveAssetUrl } from "./api";
+import { cropSquareImage } from "./image";
 
 export function Topbar({ settings, query, onQuery, onAdd, onTheme, onSettings }: {
   settings: Settings; query: string; onQuery: (value: string) => void;
@@ -58,7 +60,11 @@ function initials(text: string) {
 
 export function IconTile({ link }: { link: BoardLink }) {
   const [failed, setFailed] = useState(false);
-  const source = link.icon || (link.domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(link.domain)}&sz=128` : null);
+  const source = link.icon
+    ? resolveAssetUrl(link.icon)
+    : link.domain
+      ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(link.domain)}&sz=128`
+      : null;
   useEffect(() => setFailed(false), [source]);
   return <div className="tile">{source && !failed
     ? <img src={source} alt="" onError={() => setFailed(true)} />
@@ -122,15 +128,30 @@ export function NameModal({ kind, initial, onClose, onSave }: {
   </form></Modal>;
 }
 
-export function LinkModal({ initial, categories, defaultCategoryId, onClose, onSave, onDelete }: {
+export function LinkModal({
+  initial,
+  categories,
+  defaultCategoryId,
+  onClose,
+  onSave,
+  onDelete,
+  onUploadIcon,
+  onRemoveIcon,
+}: {
   initial?: BoardLink; categories: Category[]; defaultCategoryId: string;
-  onClose: () => void; onSave: (link: BoardLink) => Promise<void>; onDelete?: () => Promise<void>;
+  onClose: () => void; onSave: (link: BoardLink) => Promise<void>;
+  onDelete?: () => Promise<void>;
+  onUploadIcon: (id: string, image: Blob) => Promise<string>;
+  onRemoveIcon: (id: string, url?: string) => Promise<void>;
 }) {
   const [form, setForm] = useState<BoardLink>(initial ?? {
     id: crypto.randomUUID(), categoryId: defaultCategoryId, title: "",
     description: "", url: "", domain: "", icon: "", position: 0,
   });
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [temporaryIcon, setTemporaryIcon] = useState<string | null>(null);
+  const iconInput = useRef<HTMLInputElement>(null);
   const change = <K extends keyof BoardLink>(key: K, value: BoardLink[K]) => setForm((current) => ({ ...current, [key]: value }));
   const changeUrl = (value: string) => {
     let domain = form.domain;
@@ -143,10 +164,20 @@ export function LinkModal({ initial, categories, defaultCategoryId, onClose, onS
     setSaving(true);
     try {
       const url = /^https?:\/\//.test(form.url) ? form.url : `https://${form.url}`;
+      if (temporaryIcon && form.icon !== temporaryIcon) {
+        await onRemoveIcon(form.id, temporaryIcon);
+        setTemporaryIcon(null);
+      }
       await onSave({ ...form, title: form.title.trim(), url, description: form.description?.trim() || null, domain: form.domain?.trim() || null, icon: form.icon?.trim() || null });
     } finally { setSaving(false); }
   };
-  return <Modal onClose={onClose}><form onSubmit={submit}>
+  const close = async () => {
+    if (temporaryIcon) {
+      await onRemoveIcon(form.id, temporaryIcon);
+    }
+    onClose();
+  };
+  return <Modal onClose={() => void close()}><form onSubmit={submit}>
     <div className="modal-kicker">{initial ? "Modification" : "Nouveau raccourci"}</div>
     <h3>{initial ? "Modifier le lien" : "Ajouter un lien"}</h3>
     <p className="modal-sub">Renseignez l’adresse et quelques détails utiles.</p>
@@ -157,8 +188,46 @@ export function LinkModal({ initial, categories, defaultCategoryId, onClose, onS
       <label className="form-row"><span>Catégorie</span><select className="text-input" value={form.categoryId} onChange={(event) => change("categoryId", event.target.value)}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
     </div>
     <label className="form-row"><span>Description</span><input className="text-input" value={form.description ?? ""} onChange={(event) => change("description", event.target.value)} /></label>
-    <label className="form-row"><span>Logo personnalisé (optionnel)</span><input className="text-input" value={form.icon ?? ""} onChange={(event) => change("icon", event.target.value)} /></label>
-    <div className="modal-actions">{onDelete && <button type="button" className="btn btn-danger" onClick={onDelete}>Supprimer</button>}<button type="button" className="btn" onClick={onClose}>Annuler</button><button className="btn btn-primary" disabled={saving || !form.title.trim() || !form.url.trim()}>{saving ? "Enregistrement..." : "Enregistrer"}</button></div>
+    <label className="form-row"><span>Logo personnalisé (URL optionnelle)</span><input className="text-input" value={form.icon ?? ""} onChange={(event) => change("icon", event.target.value)} placeholder="https://..." /></label>
+    <div className="icon-upload-row">
+      <button type="button" className="upload-btn" disabled={uploading} onClick={() => iconInput.current?.click()}>
+        {uploading ? "Préparation..." : "Télécharger une image"}
+      </button>
+      {form.icon && (
+        <button type="button" className="btn btn-danger icon-remove" onClick={async () => {
+          if (form.icon?.startsWith("/uploads/icons/")) {
+            await onRemoveIcon(form.id, form.icon);
+          }
+          setTemporaryIcon(null);
+          change("icon", null);
+        }}>Supprimer l’image</button>
+      )}
+    </div>
+    <input
+      ref={iconInput}
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      hidden
+      onChange={async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        setUploading(true);
+        try {
+          if (temporaryIcon) {
+            await onRemoveIcon(form.id, temporaryIcon);
+          }
+          const image = await cropSquareImage(file);
+          const url = await onUploadIcon(form.id, image);
+          setTemporaryIcon(url);
+          change("icon", url);
+        } finally {
+          setUploading(false);
+          event.target.value = "";
+        }
+      }}
+    />
+    <p className="field-help">L’image est recadrée automatiquement au centre en format carré.</p>
+    <div className="modal-actions">{onDelete && <button type="button" className="btn btn-danger" onClick={onDelete}>Supprimer</button>}<button type="button" className="btn" onClick={() => void close()}>Annuler</button><button className="btn btn-primary" disabled={saving || uploading || !form.title.trim() || !form.url.trim()}>{saving ? "Enregistrement..." : "Enregistrer"}</button></div>
   </form></Modal>;
 }
 
@@ -182,9 +251,7 @@ export function SettingsPanel({
   const theme = draft.theme;
   const bgKey = theme === "dark" ? "darkBgValue" : "lightBgValue";
   const bgTypeKey = theme === "dark" ? "darkBgType" : "lightBgType";
-  const imageSource = draft[bgKey].startsWith("/") && import.meta.env.DEV
-    ? `http://127.0.0.1:5151${draft[bgKey]}`
-    : draft[bgKey];
+  const imageSource = resolveAssetUrl(draft[bgKey]);
   return <>
     <div className={`scrim ${open ? "open" : ""}`} onClick={onClose} />
     <aside className={`panel ${open ? "open" : ""}`}>

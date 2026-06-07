@@ -132,3 +132,20 @@ export function deleteLink(id: string): boolean {
 
   return result.changes > 0;
 }
+
+export function updateLinkIcon(
+  id: string,
+  icon: string | null,
+): boolean {
+  const result = db
+    .prepare(
+      `
+      UPDATE links
+      SET icon = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+      `,
+    )
+    .run(icon, id);
+
+  return result.changes > 0;
+}
