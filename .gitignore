@@ -1,0 +1,29 @@
+# Environment
+.env
+
+# Node
+server/node_modules/
+
+# Build
+server/dist/
+server/coverage/
+server/*.tsbuildinfo
+
+# Database
+server/data/
+
+# Logs
+server/*.log
+server/logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Doc
+doc/
