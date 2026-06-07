@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { db } from "../../src/db/database";
+
+describe("Migrations", () => {
+  it("crée les tables principales", () => {
+    const tables = db
+      .prepare(
+        `
+        SELECT name
+        FROM sqlite_master
+        WHERE type = 'table'
+        `,
+      )
+      .all() as { name: string }[];
+
+    expect(tables.map((table) => table.name)).toEqual(
+      expect.arrayContaining([
+        "migrations",
+        "settings",
+        "pages",
+        "categories",
+        "links",
+      ]),
+    );
+  });
+
+  it("enregistre la migration exécutée", () => {
+    const migrations = db
+      .prepare("SELECT filename FROM migrations ORDER BY filename")
+      .all();
+
+    expect(migrations).toEqual([
+      {
+        filename: "001_create_home_board_schema.sql",
+      },
+    ]);
+  });
+});
