@@ -105,21 +105,28 @@ export default function App() {
     total + links.filter((link) => link.categoryId === category.id && `${link.title} ${link.description ?? ""}`.toLowerCase().includes(query.toLowerCase())).length, 0);
 
   // Synchronise l'URL avec la page active (remplace l'entrée d'historique, sans l'empiler).
-  // Utilise le nom de la page comme ancre plutôt que l'UUID opaque.
+  // Ignoré pendant la recherche : l'ancre #search reste en place jusqu'à la fin.
   useEffect(() => {
-    if (settingsOpen || nameEditor || linkEditor || !activeId) return;
+    if (query || settingsOpen || nameEditor || linkEditor || !activeId) return;
     const page = pages.find((p) => p.id === activeId);
     const hash = page ? encodeURIComponent(page.name) : activeId;
     history.replaceState(null, "", `#${hash}`);
-  }, [activeId, pages, settingsOpen, nameEditor, linkEditor]);
+  }, [activeId, pages, query, settingsOpen, nameEditor, linkEditor]);
 
-  // Ferme la modale ouverte ou navigue vers la page du hash quand l'utilisateur
-  // appuie sur « Précédent » / « Suivant ».
+  // Empile #search une seule fois quand la recherche démarre.
+  useEffect(() => {
+    if (query && !prevQueryRef.current) history.pushState(null, "", "#search");
+    prevQueryRef.current = query;
+  }, [query]);
+
+  // Ferme la modale, efface la recherche ou navigue entre pages sur « Précédent ».
   useEffect(() => {
     const onPop = () => {
       if (settingsOpen) { setSettingsOpen(false); return; }
       if (nameEditor) { setNameEditor(null); return; }
       if (linkEditor) { setLinkEditor(null); return; }
+      // Si une recherche est active, le retour l'efface (sans changer de page).
+      if (queryRef.current) { setQuery(""); return; }
       // Navigation entre pages via le hash (nom ou UUID pour les vieux liens).
       const hash = decodeURIComponent(window.location.hash.slice(1));
       const target =
@@ -131,15 +138,18 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, [settingsOpen, nameEditor, linkEditor]);
 
-  // Références « toujours à jour » pour le glisser-déposer (closures stables).
+  // Références « toujours à jour » pour le glisser-déposer et les handlers d'historique.
   const linksRef = useRef(links);
   const categoriesRef = useRef(categories);
   const activeIdRef = useRef(activeId);
   const pagesRef = useRef(pages);
+  const queryRef = useRef(query);
+  const prevQueryRef = useRef("");
   linksRef.current = links;
   categoriesRef.current = categories;
   activeIdRef.current = activeId;
   pagesRef.current = pages;
+  queryRef.current = query;
 
   const persistError = useCallback(async (reason: unknown) => {
     setError(reason instanceof Error ? reason.message : "Échec de l’enregistrement");
@@ -278,7 +288,7 @@ export default function App() {
       {error && <div className="notice"><div><strong>Connexion au serveur impossible</strong><span>{error}</span></div><button className="btn" onClick={() => void load()}>Réessayer</button></div>}
       {loading ? <div className="loading"><span /><p>Chargement du tableau...</p></div> : <>
         <Hero visible={settings.showClock && !query} />
-        <Tabs pages={sortedPages} activeId={activeId} editable={editable} dnd={dnd} draggingPageId={dnd.draggingPageId} onSelect={selectPage} onAdd={() => openNameEditor({ kind: "page" })} onEdit={(item) => openNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />
+        {!query && <Tabs pages={sortedPages} activeId={activeId} editable={editable} dnd={dnd} draggingPageId={dnd.draggingPageId} onSelect={selectPage} onAdd={() => openNameEditor({ kind: "page" })} onEdit={(item) => openNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />}
         {pages.length === 0 ? <Empty title="Votre tableau est prêt" text="Créez une première page pour organiser vos liens."><button className="btn btn-primary" onClick={() => setNameEditor({ kind: "page" })}><PlusIcon /> Créer une page</button></Empty> : <>
           {displayCategories.map((category) => <CategorySection key={category.id} category={category} query={query} editable={editable} dnd={dnd} draggingId={dnd.draggingId} draggingCatId={dnd.draggingCatId} links={links.filter((link) => link.categoryId === category.id)} onAdd={(item) => openNewLink(item.id)} onEditCategory={(item) => openNameEditor({ kind: "category", item })} onDeleteCategory={(item) => void deleteCategory(item)} onEditLink={(item) => openLinkEditor({ item, categoryId: item.categoryId })} />)}
           {editable && !query && <button className="add-category" onClick={() => openNameEditor({ kind: "category" })}><PlusIcon /> Nouvelle catégorie</button>}
