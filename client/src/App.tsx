@@ -42,9 +42,9 @@ export default function App() {
       setSettings(nextSettings);
       setActiveId((current) => {
         if (nextPages.some((page) => page.id === current)) return current;
-        const hash = decodeURIComponent(window.location.hash.slice(1));
+        const hash = decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
         return (
-          nextPages.find((page) => page.name === hash)?.id ??
+          nextPages.find((page) => page.name.toLowerCase() === hash)?.id ??
           nextPages.find((page) => page.id === hash)?.id ?? // fallback anciens liens UUID
           nextPages[0]?.id ?? null
         );
@@ -109,7 +109,7 @@ export default function App() {
   useEffect(() => {
     if (query || settingsOpen || nameEditor || linkEditor || !activeId) return;
     const page = pages.find((p) => p.id === activeId);
-    const hash = page ? encodeURIComponent(page.name) : activeId;
+    const hash = page ? encodeURIComponent(page.name.toLowerCase()) : activeId;
     history.replaceState(null, "", `#${hash}`);
   }, [activeId, pages, query, settingsOpen, nameEditor, linkEditor]);
 
@@ -128,9 +128,9 @@ export default function App() {
       // Si une recherche est active, le retour l'efface (sans changer de page).
       if (queryRef.current) { setQuery(""); return; }
       // Navigation entre pages via le hash (nom ou UUID pour les vieux liens).
-      const hash = decodeURIComponent(window.location.hash.slice(1));
+      const hash = decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
       const target =
-        pagesRef.current.find((p) => p.name === hash) ??
+        pagesRef.current.find((p) => p.name.toLowerCase() === hash) ??
         pagesRef.current.find((p) => p.id === hash);
       if (target) setActiveId(target.id);
     };
@@ -215,7 +215,7 @@ export default function App() {
   // « Précédent » revienne à la page précédente.
   const selectPage = (id: string) => {
     const page = pagesRef.current.find((p) => p.id === id);
-    const hash = page ? encodeURIComponent(page.name) : id;
+    const hash = page ? encodeURIComponent(page.name.toLowerCase()) : id;
     history.pushState(null, "", `#${hash}`);
     setActiveId(id);
   };
