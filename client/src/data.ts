@@ -33,6 +33,7 @@ export const defaultSettings: Settings = {
   title: "home-board", description: "Tableau de bord personnel",
   theme: "dark", accent: "a-blue",
   cardStyle: "glass", showClock: true,
+  logo: "",
   darkBgType: "gradient", darkBgValue: "g-midnight",
   lightBgType: "gradient", lightBgValue: "lg-daylight",
   darkOverlay: 0.35, lightOverlay: 0.3,

@@ -88,7 +88,6 @@ button { color: inherit; }
   color: white;
   font: 700 19px var(--display);
   background: linear-gradient(145deg, var(--accent), color-mix(in oklch, var(--accent) 52%, #000));
-  box-shadow: 0 8px 20px -8px var(--accent), inset 0 1px rgba(255,255,255,.3);
 }
 .brand-name { font: 600 21px/1 var(--display); letter-spacing: -.4px; }
 .brand-sub { margin-top: 5px; color: var(--muted); font-size: 12px; }
@@ -393,6 +392,18 @@ button { color: inherit; }
   background-size: cover;
   border: 1px solid var(--border);
   border-radius: 12px;
+}
+.brand-logo { object-fit: cover; padding: 0; }
+.branding-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.branding-upload .upload-btn { flex: 1; margin-top: 0; min-width: 150px; }
+.branding-upload .btn-danger { flex: 0 0 auto; }
+.branding-upload .field-help { flex-basis: 100%; }
+.branding-preview {
+  width: 47px;
+  height: 47px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border);
 }
 input[type="range"] { width: 100%; accent-color: var(--accent); }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; }

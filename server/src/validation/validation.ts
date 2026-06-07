@@ -34,6 +34,17 @@ export function readNullableString(
   return readNonEmptyString(value, fieldName);
 }
 
+export function readOptionalString(
+  value: unknown,
+  fieldName: string,
+): string {
+  if (value === null || value === undefined || value === "") {
+    return "";
+  }
+
+  return readNonEmptyString(value, fieldName);
+}
+
 export function readPosition(value: unknown): number {
   if (
     typeof value !== "number" ||

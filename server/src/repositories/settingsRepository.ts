@@ -10,6 +10,7 @@ export type Settings = {
   accent: string;
   cardStyle: CardStyle;
   showClock: boolean;
+  logo: string;
   darkBgType: string;
   darkBgValue: string;
   lightBgType: string;
@@ -25,6 +26,7 @@ type SettingsRow = {
   accent: string;
   card_style: CardStyle;
   show_clock: number;
+  logo: string;
   dark_bg_type: string;
   dark_bg_value: string;
   light_bg_type: string;
@@ -41,6 +43,7 @@ function mapSettings(row: SettingsRow): Settings {
     accent: row.accent,
     cardStyle: row.card_style,
     showClock: row.show_clock === 1,
+    logo: row.logo,
     darkBgType: row.dark_bg_type,
     darkBgValue: row.dark_bg_value,
     lightBgType: row.light_bg_type,
@@ -57,7 +60,7 @@ export function findSettings(): Settings {
     .prepare(
       `
       SELECT title, description, theme, accent, card_style, show_clock,
-             dark_bg_type, dark_bg_value, light_bg_type,
+             logo, dark_bg_type, dark_bg_value, light_bg_type,
              light_bg_value, dark_overlay, light_overlay
       FROM settings
       WHERE id = 1
@@ -73,10 +76,10 @@ export function updateSettings(settings: Settings): Settings {
     `
     INSERT INTO settings (
       id, title, description, theme, accent, card_style, show_clock,
-      dark_bg_type, dark_bg_value, light_bg_type, light_bg_value,
-      dark_overlay, light_overlay
+      logo, dark_bg_type, dark_bg_value, light_bg_type,
+      light_bg_value, dark_overlay, light_overlay
     )
-    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       title = excluded.title,
       description = excluded.description,
@@ -84,6 +87,7 @@ export function updateSettings(settings: Settings): Settings {
       accent = excluded.accent,
       card_style = excluded.card_style,
       show_clock = excluded.show_clock,
+      logo = excluded.logo,
       dark_bg_type = excluded.dark_bg_type,
       dark_bg_value = excluded.dark_bg_value,
       light_bg_type = excluded.light_bg_type,
@@ -99,6 +103,7 @@ export function updateSettings(settings: Settings): Settings {
     settings.accent,
     settings.cardStyle,
     settings.showClock ? 1 : 0,
+    settings.logo,
     settings.darkBgType,
     settings.darkBgValue,
     settings.lightBgType,

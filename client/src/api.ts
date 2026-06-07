@@ -105,5 +105,26 @@ export const api = {
 
       return body.data;
     },
+    uploadLogo: async (image: Blob) => {
+      const response = await fetch(
+        `${apiBase}/api/settings/logo`,
+        {
+          method: "POST",
+          headers: { "Content-Type": image.type },
+          body: image,
+        },
+      );
+      const body = (await response.json()) as
+        | ApiResponse<{ url: string }>
+        | ApiErrorResponse;
+
+      if (!response.ok || !body.success) {
+        throw new Error(
+          body.success ? "Échec du téléchargement" : body.error.message,
+        );
+      }
+
+      return body.data;
+    },
   },
 };

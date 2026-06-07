@@ -11,7 +11,9 @@ export function Topbar({ settings, query, onQuery, onAdd, onTheme, onSettings }:
 }) {
   return <header className="topbar">
     <div className="brand">
-      <div className="brand-mark">{settings.title.charAt(0).toLowerCase() || "h"}</div>
+      {settings.logo
+        ? <img className="brand-mark brand-logo" src={resolveAssetUrl(settings.logo)} alt={settings.title} />
+        : <div className="brand-mark">{settings.title.charAt(0).toLowerCase() || "h"}</div>}
       <div><div className="brand-name">{settings.title}</div><div className="brand-sub">{settings.description}</div></div>
     </div>
     <label className="search"><SearchIcon /><input value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Rechercher un lien..." /></label>
@@ -237,10 +239,12 @@ export function SettingsPanel({
   onClose,
   onSave,
   onUpload,
+  onUploadLogo,
 }: {
   open: boolean; settings: Settings; onClose: () => void;
   onSave: (settings: Settings) => Promise<void>;
   onUpload: (theme: Settings["theme"], file: File) => Promise<string>;
+  onUploadLogo: (image: Blob) => Promise<string>;
 }) {
   const [draft, setDraft] = useState(settings);
   const [saving, setSaving] = useState(false);
@@ -259,6 +263,9 @@ export function SettingsPanel({
       <div className="panel-body">
         <Field label="Nom du tableau"><input className="text-input" value={draft.title} onChange={(event) => patch({ title: event.target.value })} /></Field>
         <Field label="Description"><input className="text-input" value={draft.description} onChange={(event) => patch({ description: event.target.value })} maxLength={80} /></Field>
+        <Field label="Logo (tableau et favicon)">
+          <BrandingUpload value={draft.logo} onUpload={onUploadLogo} onChange={(value) => patch({ logo: value })} />
+        </Field>
         <Field label="Apparence"><Segment options={[["light", "Jour"], ["dark", "Nuit"]]} value={draft.theme} onChange={(value) => patch({ theme: value as Settings["theme"] })} /></Field>
         <Field label="Couleur d'accent"><div className="swatches">{accents.map((accent) => <button key={accent.id} className={`swatch ${draft.accent === accent.id ? "active" : ""}`} style={{ background: accent.css }} onClick={() => patch({ accent: accent.id })} title={accent.name}>{draft.accent === accent.id && <CheckIcon />}</button>)}</div></Field>
         <Field label={`Fond du mode ${theme === "dark" ? "nuit" : "jour"}`}>
@@ -295,6 +302,39 @@ export function SettingsPanel({
       <div className="panel-footer"><button className="btn" onClick={onClose}>Annuler</button><button className="btn btn-primary" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(draft); onClose(); } finally { setSaving(false); } }}>{saving ? "Enregistrement..." : "Enregistrer"}</button></div>
     </aside>
   </>;
+}
+
+function BrandingUpload({ value, onUpload, onChange }: {
+  value: string; onUpload: (image: Blob) => Promise<string>; onChange: (value: string) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  return <div className="branding-upload">
+    {value && <img className="branding-preview" src={resolveAssetUrl(value)} alt="" />}
+    <button type="button" className="upload-btn" disabled={uploading} onClick={() => input.current?.click()}>
+      {uploading ? "Préparation..." : value ? "Remplacer l’image" : "Télécharger une image"}
+    </button>
+    {value && <button type="button" className="btn btn-danger" onClick={() => onChange("")}>Retirer</button>}
+    <input
+      ref={input}
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      hidden
+      onChange={async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        setUploading(true);
+        try {
+          const image = await cropSquareImage(file);
+          onChange(await onUpload(image));
+        } finally {
+          setUploading(false);
+          event.target.value = "";
+        }
+      }}
+    />
+    <p className="field-help">L’image est recadrée au centre en format carré, puis utilisée comme logo du tableau et comme favicon de la page.</p>
+  </div>;
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {

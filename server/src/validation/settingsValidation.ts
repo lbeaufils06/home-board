@@ -5,6 +5,7 @@ import {
   readNonEmptyString,
   readNumberInRange,
   readObject,
+  readOptionalString,
 } from "./validation";
 
 const themes = ["dark", "light"] as const;
@@ -20,6 +21,7 @@ export function parseSettings(body: unknown): Settings {
     accent: readNonEmptyString(data.accent, "accent"),
     cardStyle: readEnum(data.cardStyle, "cardStyle", cardStyles),
     showClock: readBoolean(data.showClock, "showClock"),
+    logo: readOptionalString(data.logo, "logo"),
     darkBgType: readNonEmptyString(data.darkBgType, "darkBgType"),
     darkBgValue: readNonEmptyString(data.darkBgValue, "darkBgValue"),
     lightBgType: readNonEmptyString(data.lightBgType, "lightBgType"),

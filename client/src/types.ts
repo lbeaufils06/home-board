@@ -28,6 +28,7 @@ export type Settings = {
   accent: string;
   cardStyle: CardStyle;
   showClock: boolean;
+  logo: string;
   darkBgType: string;
   darkBgValue: string;
   lightBgType: string;

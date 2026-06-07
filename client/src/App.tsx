@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "./api";
+import { api, resolveAssetUrl } from "./api";
 import { CategorySection, Hero, LinkModal, NameModal, SettingsPanel, Tabs, Topbar } from "./components";
 import { accents, defaultSettings, getBackground } from "./data";
 import { PlusIcon } from "./icons";
@@ -45,6 +45,18 @@ export default function App() {
     root.dataset.card = settings.cardStyle;
     root.style.setProperty("--accent", accents.find((item) => item.id === settings.accent)?.css ?? accents[0].css);
     document.title = settings.title || "home-board";
+
+    let icon = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+    if (settings.logo) {
+      if (!icon) {
+        icon = document.createElement("link");
+        icon.rel = "icon";
+        document.head.appendChild(icon);
+      }
+      icon.href = resolveAssetUrl(settings.logo);
+    } else {
+      icon?.remove();
+    }
   }, [settings]);
 
   const activeCategories = useMemo(
@@ -136,6 +148,10 @@ export default function App() {
       }}
       onUpload={async (theme, file) => {
         const result = await api.settings.uploadBackground(theme, file);
+        return result.url;
+      }}
+      onUploadLogo={async (image) => {
+        const result = await api.settings.uploadLogo(image);
         return result.url;
       }}
     />

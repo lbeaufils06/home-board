@@ -9,6 +9,7 @@ const settings = {
   accent: "a-green",
   cardStyle: "solid",
   showClock: false,
+  logo: "/uploads/branding/logo.webp",
   darkBgType: "image",
   darkBgValue: "dark.jpg",
   lightBgType: "color",
@@ -29,6 +30,7 @@ describe("API settings", () => {
       accent: "a-blue",
       cardStyle: "glass",
       showClock: true,
+      logo: "",
       darkBgType: "gradient",
       darkBgValue: "g-midnight",
       lightBgType: "gradient",
@@ -93,6 +95,38 @@ describe("API settings", () => {
   it("refuse un fichier qui n'est pas une image", async () => {
     const response = await request(app)
       .post("/api/settings/background?theme=light")
+      .set("Content-Type", "text/plain")
+      .send("not an image");
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("INVALID_REQUEST");
+  });
+
+  it("télécharge un logo", async () => {
+    const image = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ]);
+
+    const response = await request(app)
+      .post("/api/settings/logo")
+      .set("Content-Type", "image/png")
+      .send(image);
+
+    expect(response.status).toBe(201);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.url).toMatch(
+      /^\/uploads\/branding\/logo\.png\?v=\d+$/,
+    );
+
+    const imageResponse = await request(app).get(response.body.data.url);
+
+    expect(imageResponse.status).toBe(200);
+    expect(imageResponse.headers["content-type"]).toContain("image/png");
+  });
+
+  it("refuse un logo qui n'est pas une image", async () => {
+    const response = await request(app)
+      .post("/api/settings/logo")
       .set("Content-Type", "text/plain")
       .send("not an image");
 
