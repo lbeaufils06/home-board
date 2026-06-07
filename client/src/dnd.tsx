@@ -215,7 +215,9 @@ function hitTestTabDrop(x: number, y: number): { index: number; indicator: Indic
   if (tabs.length === 0) return { index: 0, indicator: { left: 0, top: 0 } };
   for (let i = 0; i < tabs.length; i++) {
     const rect = tabs[i].getBoundingClientRect();
-    if (x < rect.left + rect.width / 2) {
+    // Même motif que hitTestDrop : on tient compte de y pour les layouts
+    // multi-lignes (flex-wrap) où le x seul donne un index erroné.
+    if (y < rect.top || (y <= rect.bottom && x < rect.left + rect.width / 2)) {
       return { index: i, indicator: { left: rect.left - 3, top: rect.top + 4, height: rect.height - 8 } };
     }
   }
@@ -358,7 +360,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
         } else if (s.mode === "tab" && s.page) {
           if (target?.kind === "tab") commit.movePage(s.page.id, target.index);
         }
-        setTimeout(() => { s.suppress = false; }, 80);
+        setTimeout(() => { s.suppress = false; }, 400);
       }
       document.body.classList.remove("dnd-active");
       s.started = false;
@@ -366,16 +368,21 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       setDrag(null);
     };
 
+    // Empêche le menu contextuel Android (long-press) pendant un drag potentiel.
+    const onContextMenu = (e: Event) => e.preventDefault();
+
     const detach = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("contextmenu", onContextMenu);
     };
 
     const attach = () => {
       window.addEventListener("pointermove", onMove, { passive: false });
       window.addEventListener("pointerup", onUp);
       window.addEventListener("pointercancel", onUp);
+      window.addEventListener("contextmenu", onContextMenu);
     };
 
     const onCardPointerDown = (event: ReactPointerEvent, catId: string, link: BoardLink) => {
