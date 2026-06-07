@@ -1,6 +1,5 @@
 export type ErrorCode =
-  | "USER_NOT_FOUND"
-  | "INVALID_EMAIL"
-  | "UNAUTHORIZED"
-  | "FORBIDDEN"
+  | "INVALID_REQUEST"
+  | "PAGE_NOT_FOUND"
+  | "PAGE_ALREADY_EXISTS"
   | "INTERNAL_ERROR";

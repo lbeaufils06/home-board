@@ -1,6 +1,6 @@
 import express from "express";
 import { errorHandler } from "./middlewares/errorHandler";
-import { env } from "./config/env";
+import pageRoutes from "./routes/pageRoutes";
 
 const app = express();
 
@@ -15,6 +15,8 @@ app.get("/", (_req, res) => {
     },
   });
 });
+
+app.use("/api/pages", pageRoutes);
 
 app.use(errorHandler);
 

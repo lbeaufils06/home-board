@@ -2,12 +2,10 @@ import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 import { env } from "../config/env";
+import { resolveFromServerRoot } from "../config/paths";
 import { logger } from "../utils/logger";
 
-const absoluteDatabasePath = path.resolve(
-  process.cwd(),
-  env.databasePath,
-);
+const absoluteDatabasePath = resolveFromServerRoot(env.databasePath);
 
 fs.mkdirSync(path.dirname(absoluteDatabasePath), {
   recursive: true,
@@ -15,4 +13,4 @@ fs.mkdirSync(path.dirname(absoluteDatabasePath), {
 
 export const db = new Database(absoluteDatabasePath);
 
-logger.info(`Base ouverte : ${env.databasePath}`);
+logger.info(`Base ouverte : ${absoluteDatabasePath}`);

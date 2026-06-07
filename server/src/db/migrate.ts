@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { resolveFromServerRoot } from "../config/paths";
 import { db } from "./database";
 import { env } from "../config/env";
 import { logger } from "../utils/logger";
@@ -13,8 +14,8 @@ export function migrate() {
     );
   `);
 
-  const migrationsDir = path.resolve(process.cwd(), env.migrations);
-  
+  const migrationsDir = resolveFromServerRoot(env.migrations);
+
   if (!fs.existsSync(migrationsDir)) {
     throw new Error(
       `Dossier de migrations introuvable : ${migrationsDir}`,
