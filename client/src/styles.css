@@ -451,6 +451,7 @@ body.dnd-active * { cursor: grabbing !important; }
 .tile img { -webkit-user-drag: none; pointer-events: none; }
 .app.editable .card { cursor: pointer; }
 .card.dnd-source { opacity: .32; }
+.tab.dnd-source { opacity: .4; }
 .section.cat-dragging { opacity: .4; }
 .drop-indicator {
   position: fixed;

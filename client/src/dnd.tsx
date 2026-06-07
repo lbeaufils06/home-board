@@ -5,7 +5,7 @@
 // Le fantôme et l'indicateur d'insertion sont positionnés par écritures DOM
 // directes (pas de re-rendu React à chaque mouvement) pour la fluidité.
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import type { BoardLink, Category } from "./types";
+import type { BoardLink, Category, Page } from "./types";
 import { IconTile } from "./components";
 
 const byPos = (a: { position: number }, b: { position: number }) =>
@@ -14,6 +14,7 @@ const clamp = (value: number, max: number) => Math.max(0, Math.min(value, max));
 
 export type LinkMove = { links: BoardLink[]; changedIds: string[] };
 export type CategoryMove = { categories: Category[]; changedIds: string[] };
+export type PageMove = { pages: Page[]; changedIds: string[] };
 
 export function reorderLink(
   links: BoardLink[],
@@ -135,6 +136,25 @@ export function moveCategoryToPage(
   return { categories: next, changedIds };
 }
 
+export function reorderPage(pages: Page[], id: string, toIndex: number): PageMove {
+  const list = [...pages].sort(byPos);
+  const current = list.findIndex((p) => p.id === id);
+  if (current < 0) return { pages, changedIds: [] };
+  const [moved] = list.splice(current, 1);
+  let index = toIndex;
+  if (current < index) index -= 1;
+  list.splice(clamp(index, list.length), 0, moved);
+  const position = new Map(list.map((p, i) => [p.id, i]));
+  const changedIds: string[] = [];
+  const next = pages.map((p) => {
+    const nextPos = position.get(p.id);
+    if (nextPos == null || nextPos === p.position) return p;
+    changedIds.push(p.id);
+    return { ...p, position: nextPos };
+  });
+  return { pages: next, changedIds };
+}
+
 // ---- Hit-testing (lit le DOM rendu) ----------------------------------------
 type Indicator = { left: number; top: number; width?: number; height?: number; box?: boolean };
 
@@ -190,16 +210,31 @@ function hitTestCat(x: number, y: number): { index: number; indicator?: Indicato
   };
 }
 
+function hitTestTabDrop(x: number, y: number): { index: number; indicator: Indicator } {
+  const tabs = [...document.querySelectorAll<HTMLElement>("[data-page-tab]")];
+  if (tabs.length === 0) return { index: 0, indicator: { left: 0, top: 0 } };
+  for (let i = 0; i < tabs.length; i++) {
+    const rect = tabs[i].getBoundingClientRect();
+    if (x < rect.left + rect.width / 2) {
+      return { index: i, indicator: { left: rect.left - 3, top: rect.top + 4, height: rect.height - 8 } };
+    }
+  }
+  const last = tabs[tabs.length - 1].getBoundingClientRect();
+  return { index: tabs.length, indicator: { left: last.right + 2, top: last.top + 4, height: last.height - 8 } };
+}
+
 // ---- Hook -------------------------------------------------------------------
 type Target =
   | { kind: "card"; catId: string; index: number }
   | { kind: "cat"; index: number }
+  | { kind: "tab"; index: number }
   | { kind: "page"; pageId: string }
   | null;
 
 type Drag =
   | { mode: "card"; link: BoardLink }
   | { mode: "cat"; category: Category }
+  | { mode: "tab"; page: Page }
   | null;
 
 export type DnDCommit = {
@@ -207,10 +242,11 @@ export type DnDCommit = {
   moveCategory: (id: string, toIndex: number) => void;
   moveLinkToPage: (id: string, toPageId: string) => void;
   moveCategoryToPage: (id: string, toPageId: string) => void;
+  movePage: (id: string, toIndex: number) => void;
 };
 
 type Session = {
-  mode: "card" | "cat";
+  mode: "card" | "cat" | "tab";
   x0: number;
   y0: number;
   pointerType: string;
@@ -220,6 +256,7 @@ type Session = {
   link?: BoardLink;
   fromCat?: string;
   category?: Category;
+  page?: Page;
   target: Target;
 };
 
@@ -255,7 +292,11 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       s.started = true;
       document.body.classList.add("dnd-active");
       if (navigator.vibrate) { try { navigator.vibrate(12); } catch { /* ignore */ } }
-      setDrag(s.mode === "cat" ? { mode: "cat", category: s.category! } : { mode: "card", link: s.link! });
+      setDrag(
+        s.mode === "cat" ? { mode: "cat", category: s.category! } :
+        s.mode === "tab" ? { mode: "tab", page: s.page! } :
+        { mode: "card", link: s.link! },
+      );
       requestAnimationFrame(() => positionGhost(x, y));
     };
 
@@ -277,18 +318,24 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       event.preventDefault();
       positionGhost(event.clientX, event.clientY);
 
-      const tab = hitTestTab(event.clientX, event.clientY);
-      if (tab) {
-        s.target = { kind: "page", pageId: tab.pageId };
-        showIndicator(tab.indicator);
-      } else if (s.mode === "cat") {
-        const hit = hitTestCat(event.clientX, event.clientY);
-        s.target = { kind: "cat", index: hit.index };
+      if (s.mode === "tab") {
+        const hit = hitTestTabDrop(event.clientX, event.clientY);
+        s.target = { kind: "tab", index: hit.index };
         showIndicator(hit.indicator);
       } else {
-        const hit = hitTestDrop(event.clientX, event.clientY);
-        s.target = hit.catId != null ? { kind: "card", catId: hit.catId, index: hit.index } : null;
-        showIndicator(hit.catId != null ? hit.indicator : null);
+        const tab = hitTestTab(event.clientX, event.clientY);
+        if (tab) {
+          s.target = { kind: "page", pageId: tab.pageId };
+          showIndicator(tab.indicator);
+        } else if (s.mode === "cat") {
+          const hit = hitTestCat(event.clientX, event.clientY);
+          s.target = { kind: "cat", index: hit.index };
+          showIndicator(hit.indicator);
+        } else {
+          const hit = hitTestDrop(event.clientX, event.clientY);
+          s.target = hit.catId != null ? { kind: "card", catId: hit.catId, index: hit.index } : null;
+          showIndicator(hit.catId != null ? hit.indicator : null);
+        }
       }
 
       const margin = 90;
@@ -308,6 +355,8 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
         } else if (s.mode === "cat" && s.category) {
           if (target?.kind === "page") commit.moveCategoryToPage(s.category.id, target.pageId);
           else if (target?.kind === "cat") commit.moveCategory(s.category.id, target.index);
+        } else if (s.mode === "tab" && s.page) {
+          if (target?.kind === "tab") commit.movePage(s.page.id, target.index);
         }
         setTimeout(() => { s.suppress = false; }, 80);
       }
@@ -354,15 +403,28 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       }
     };
 
+    const onTabPointerDown = (event: ReactPointerEvent, page: Page) => {
+      if (event.button === 1 || event.button === 2) return;
+      Object.assign(s, {
+        mode: "tab", x0: event.clientX, y0: event.clientY, page, link: undefined,
+        category: undefined, started: false, pointerType: event.pointerType, target: null,
+      });
+      attach();
+      if (event.pointerType === "touch") {
+        s.timer = window.setTimeout(() => start(event.clientX, event.clientY), 360);
+      }
+    };
+
     const suppressClick = () => s.suppress;
 
-    return { onCardPointerDown, onCatPointerDown, suppressClick };
+    return { onCardPointerDown, onCatPointerDown, onTabPointerDown, suppressClick };
   }, [commit]);
 
   const noop = useMemo(
     () => ({
       onCardPointerDown: (_event: ReactPointerEvent, _catId: string, _link: BoardLink) => {},
       onCatPointerDown: (_event: ReactPointerEvent, _category: Category) => {},
+      onTabPointerDown: (_event: ReactPointerEvent, _page: Page) => {},
       suppressClick: () => false,
     }),
     [],
@@ -375,6 +437,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
     indicatorRef,
     draggingId: drag?.mode === "card" ? drag.link.id : null,
     draggingCatId: drag?.mode === "cat" ? drag.category.id : null,
+    draggingPageId: drag?.mode === "tab" ? drag.page.id : null,
   };
 }
 
@@ -397,6 +460,11 @@ export function DragOverlay({ drag, ghostRef, indicatorRef }: Pick<DnD, "drag" |
     {drag?.mode === "cat" && (
       <div ref={ghostRef} className="cat-ghost" style={{ transform: "translate(-9999px,-9999px)" }}>
         <div className="cat-pill">{drag.category.name}</div>
+      </div>
+    )}
+    {drag?.mode === "tab" && (
+      <div ref={ghostRef} className="cat-ghost" style={{ transform: "translate(-9999px,-9999px)" }}>
+        <div className="cat-pill">{drag.page.name}</div>
       </div>
     )}
   </>;

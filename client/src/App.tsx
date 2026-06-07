@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, resolveAssetUrl } from "./api";
 import { CategorySection, Hero, LinkModal, NameModal, SettingsPanel, Tabs, Topbar } from "./components";
 import { accents, defaultSettings, getBackground } from "./data";
-import { DragOverlay, moveCategoryToPage, moveLinkToPage, reorderCategory, reorderLink, useDnD, type DnDCommit } from "./dnd";
+import { DragOverlay, moveCategoryToPage, moveLinkToPage, reorderCategory, reorderLink, reorderPage, useDnD, type DnDCommit } from "./dnd";
 import { PlusIcon } from "./icons";
 import type { BoardLink, Category, Page, Settings } from "./types";
 
@@ -40,7 +40,11 @@ export default function App() {
       setCategories(nextCategories);
       setLinks(nextLinks);
       setSettings(nextSettings);
-      setActiveId((current) => nextPages.some((page) => page.id === current) ? current : nextPages[0]?.id ?? null);
+      setActiveId((current) => {
+        if (nextPages.some((page) => page.id === current)) return current;
+        const hash = window.location.hash.slice(1);
+        return nextPages.find((page) => page.id === hash)?.id ?? nextPages[0]?.id ?? null;
+      });
       setError(null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Impossible de charger le tableau");
@@ -75,13 +79,32 @@ export default function App() {
   const visibleCount = activeCategories.reduce((total, category) =>
     total + links.filter((link) => link.categoryId === category.id && `${link.title} ${link.description ?? ""}`.toLowerCase().includes(query.toLowerCase())).length, 0);
 
+  // Synchronise l'URL avec la page active (remplace l'entrée d'historique, sans l'empiler).
+  useEffect(() => {
+    if (settingsOpen || nameEditor || linkEditor || !activeId) return;
+    history.replaceState(null, "", `#${activeId}`);
+  }, [activeId, settingsOpen, nameEditor, linkEditor]);
+
+  // Ferme la modale ouverte quand l'utilisateur appuie sur « Précédent ».
+  useEffect(() => {
+    const onPop = () => {
+      if (settingsOpen) { setSettingsOpen(false); return; }
+      if (nameEditor) { setNameEditor(null); return; }
+      if (linkEditor) { setLinkEditor(null); return; }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [settingsOpen, nameEditor, linkEditor]);
+
   // Références « toujours à jour » pour le glisser-déposer (closures stables).
   const linksRef = useRef(links);
   const categoriesRef = useRef(categories);
   const activeIdRef = useRef(activeId);
+  const pagesRef = useRef(pages);
   linksRef.current = links;
   categoriesRef.current = categories;
   activeIdRef.current = activeId;
+  pagesRef.current = pages;
 
   const persistError = useCallback(async (reason: unknown) => {
     setError(reason instanceof Error ? reason.message : "Échec de l’enregistrement");
@@ -101,6 +124,13 @@ export default function App() {
       void Promise.all(changedIds.map((id) => {
         const category = next.find((item) => item.id === id);
         return category ? api.categories.update(category) : Promise.resolve();
+      })).catch(persistError);
+    };
+    const savePages = (changedIds: string[], next: Page[]) => {
+      if (changedIds.length === 0) return;
+      void Promise.all(changedIds.map((id) => {
+        const page = next.find((item) => item.id === id);
+        return page ? api.pages.update(page) : Promise.resolve();
       })).catch(persistError);
     };
     return {
@@ -126,10 +156,21 @@ export default function App() {
         setCategories(result.categories);
         saveCategories(result.changedIds, result.categories);
       },
+      movePage: (id, toIndex) => {
+        const result = reorderPage(pagesRef.current, id, toIndex);
+        setPages(result.pages);
+        savePages(result.changedIds, result.pages);
+      },
     };
   }, [persistError]);
 
   const dnd = useDnD(editable && !query, commit);
+
+  // Helpers d'ouverture des modales : empilent une entrée d'historique pour que
+  // le bouton « Précédent » du navigateur ferme la modale.
+  const openSettings = () => { history.pushState(null, "", "#settings"); setSettingsOpen(true); };
+  const openNameEditor = (editor: NameEditor) => { history.pushState(null, "", "#edit"); setNameEditor(editor); };
+  const openLinkEditor = (editor: LinkEditor) => { history.pushState(null, "", "#edit"); setLinkEditor(editor); };
 
   const saveName = async (name: string) => {
     if (!nameEditor) return;
@@ -175,8 +216,8 @@ export default function App() {
   };
   const openNewLink = (categoryId?: string) => {
     const target = categoryId ?? activeCategories[0]?.id;
-    if (!target) { setNameEditor({ kind: "category" }); return; }
-    setLinkEditor({ categoryId: target });
+    if (!target) { openNameEditor({ kind: "category" }); return; }
+    openLinkEditor({ categoryId: target });
   };
 
   const overlay = settings.theme === "dark" ? settings.darkOverlay : settings.lightOverlay;
@@ -188,15 +229,15 @@ export default function App() {
         const next = { ...settings, theme: settings.theme === "dark" ? "light" as const : "dark" as const };
         setSettings(next);
         try { setSettings(await api.settings.update(next)); } catch (reason) { setError(reason instanceof Error ? reason.message : "Échec du changement de thème"); }
-      }} onSettings={() => setSettingsOpen(true)} />
+      }} onSettings={openSettings} />
 
       {error && <div className="notice"><div><strong>Connexion au serveur impossible</strong><span>{error}</span></div><button className="btn" onClick={() => void load()}>Réessayer</button></div>}
       {loading ? <div className="loading"><span /><p>Chargement du tableau...</p></div> : <>
         <Hero visible={settings.showClock && !query} />
-        <Tabs pages={pages} activeId={activeId} editable={editable} onSelect={setActiveId} onAdd={() => setNameEditor({ kind: "page" })} onEdit={(item) => setNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />
+        <Tabs pages={pages} activeId={activeId} editable={editable} dnd={dnd} draggingPageId={dnd.draggingPageId} onSelect={setActiveId} onAdd={() => openNameEditor({ kind: "page" })} onEdit={(item) => openNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />
         {pages.length === 0 ? <Empty title="Votre tableau est prêt" text="Créez une première page pour organiser vos liens."><button className="btn btn-primary" onClick={() => setNameEditor({ kind: "page" })}><PlusIcon /> Créer une page</button></Empty> : <>
-          {activeCategories.map((category) => <CategorySection key={category.id} category={category} query={query} editable={editable} dnd={dnd} draggingId={dnd.draggingId} draggingCatId={dnd.draggingCatId} links={links.filter((link) => link.categoryId === category.id)} onAdd={(item) => openNewLink(item.id)} onEditCategory={(item) => setNameEditor({ kind: "category", item })} onDeleteCategory={(item) => void deleteCategory(item)} onEditLink={(item) => setLinkEditor({ item, categoryId: item.categoryId })} />)}
-          {editable && !query && <button className="add-category" onClick={() => setNameEditor({ kind: "category" })}><PlusIcon /> Nouvelle catégorie</button>}
+          {activeCategories.map((category) => <CategorySection key={category.id} category={category} query={query} editable={editable} dnd={dnd} draggingId={dnd.draggingId} draggingCatId={dnd.draggingCatId} links={links.filter((link) => link.categoryId === category.id)} onAdd={(item) => openNewLink(item.id)} onEditCategory={(item) => openNameEditor({ kind: "category", item })} onDeleteCategory={(item) => void deleteCategory(item)} onEditLink={(item) => openLinkEditor({ item, categoryId: item.categoryId })} />)}
+          {editable && !query && <button className="add-category" onClick={() => openNameEditor({ kind: "category" })}><PlusIcon /> Nouvelle catégorie</button>}
           {activeCategories.length === 0 && <Empty title="Cette page est vide" text="Ajoutez une catégorie pour commencer à construire votre tableau." />}
           {query && visibleCount === 0 && <Empty title="Aucun résultat" text={`Aucun lien ne correspond à « ${query} ».`} />}
         </>}
