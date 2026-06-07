@@ -122,7 +122,7 @@ export function CategorySection({ category, links, query, editable, dnd, draggin
         title={editable ? "Glisser pour déplacer" : undefined}
         onPointerDown={editable ? (event) => dnd.onCatPointerDown(event, category) : undefined}
       >{category.name}</h2>
-      <span className="section-count">{links.length}</span><div className="section-line" />
+      <span className="section-count">{query ? filtered.length : links.length}</span><div className="section-line" />
       {editable && <>
         <button className="sec-tool" title="Renommer" onClick={() => onEditCategory(category)}><PencilIcon /></button>
         <button className="sec-tool danger" title="Supprimer" onClick={() => onDeleteCategory(category)}><TrashIcon /></button>
