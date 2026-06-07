@@ -2,7 +2,7 @@
 <Container version="2">
   <!-- ── Identité ─────────────────────────────────────────────────────────── -->
   <Name>home-board</Name>
-  <Repository>lbeaufils/home-board:latest</Repository>
+  <Repository>home-board:latest</Repository>
   <Registry>https://hub.docker.com/r/lbeaufils/home-board/</Registry>
   <Network>bridge</Network>
   <Shell>sh</Shell>
