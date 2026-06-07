@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      # Persistance de la base de données SQLite et des fichiers uploadés (logos, backgrounds)
+      - ./server/data:/app/server/data
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      LOG_LEVEL: info

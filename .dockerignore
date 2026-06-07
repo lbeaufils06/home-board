@@ -1,0 +1,11 @@
+**/.git
+**/.env
+**/.claude
+**/node_modules
+server/data/
+server/dist/
+server/coverage/
+server/*.tsbuildinfo
+client/dist/
+client/*.tsbuildinfo
+**/*.log
