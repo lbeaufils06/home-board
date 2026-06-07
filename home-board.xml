@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <!-- ── Identité ─────────────────────────────────────────────────────────── -->
+  <Name>home-board</Name>
+  <Repository>lbeaufils/home-board:latest</Repository>
+  <Registry>https://hub.docker.com/r/lbeaufils/home-board/</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+
+  <!-- ── Présentation ─────────────────────────────────────────────────────── -->
+  <Overview>
+    Tableau de bord personnel de liens.
+    Organisez vos favoris par pages et catégories avec glisser-déposer,
+    mode verrouillé / édition, recherche globale et thème clair/sombre.
+    Données stockées dans une base SQLite locale.
+  </Overview>
+  <Category>Productivity:</Category>
+  <Icon/>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <TemplateURL/>
+  <Support/>
+  <Project/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <ExtraParams/>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <MyIP/>
+
+  <!-- ── Port ─────────────────────────────────────────────────────────────── -->
+  <!--
+    Le conteneur écoute toujours sur le port interne 3000.
+    Choisissez le port hôte selon votre configuration réseau.
+  -->
+  <Config
+    Name="Port Web"
+    Target="3000"
+    Default="3000"
+    Mode="tcp"
+    Description="Port HTTP exposé sur l'hôte. Le conteneur écoute toujours sur 3000 en interne."
+    Type="Port"
+    Display="always"
+    Required="true"
+    Mask="false">3000</Config>
+
+  <!-- ── Volume ───────────────────────────────────────────────────────────── -->
+  <!--
+    Contient la base SQLite (database.sqlite) et les fichiers uploadés
+    (logos, fonds d'écran). À monter sur un stockage persistant.
+  -->
+  <Config
+    Name="Données"
+    Target="/app/server/data"
+    Default="/mnt/user/appdata/home-board"
+    Mode="rw"
+    Description="Répertoire persistant : base SQLite et fichiers uploadés (logos, fonds d'écran)."
+    Type="Path"
+    Display="always"
+    Required="true"
+    Mask="false">/mnt/user/appdata/home-board</Config>
+
+  <!-- ── Variables d'environnement ────────────────────────────────────────── -->
+  <!--
+    Les valeurs ci-dessous correspondent aux défauts du Dockerfile.
+    Elles n'ont pas besoin d'être modifiées dans un usage standard.
+  -->
+  <Config
+    Name="Niveau de log"
+    Target="LOG_LEVEL"
+    Default="info"
+    Mode=""
+    Description="Verbosité des logs : error | warn | info | debug."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">info</Config>
+
+</Container>
