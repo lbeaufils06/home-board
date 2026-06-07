@@ -5,6 +5,8 @@ import categoryRoutes from "./routes/categoryRoutes";
 import linkRoutes from "./routes/linkRoutes";
 import pageRoutes from "./routes/pageRoutes";
 import settingsRoutes from "./routes/settingsRoutes";
+import { resolveFromServerRoot } from "./config/paths";
+import { env } from "./config/env";
 
 const app = express();
 
@@ -38,6 +40,10 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json());
+app.use(
+  "/uploads",
+  express.static(resolveFromServerRoot(env.uploadsPath)),
+);
 
 app.use("/api/pages", pageRoutes);
 app.use("/api/categories", categoryRoutes);

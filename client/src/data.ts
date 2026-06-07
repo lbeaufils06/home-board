@@ -29,7 +29,8 @@ export const backgrounds = {
 } as const;
 
 export const defaultSettings: Settings = {
-  title: "home-board", theme: "dark", accent: "a-blue",
+  title: "home-board", description: "Tableau de bord personnel",
+  theme: "dark", accent: "a-blue",
   cardStyle: "glass", showClock: true,
   darkBgType: "gradient", darkBgValue: "g-midnight",
   lightBgType: "gradient", lightBgValue: "lg-daylight",
@@ -40,7 +41,12 @@ export function getBackground(settings: Settings): string {
   const theme = settings.theme;
   const value = theme === "dark" ? settings.darkBgValue : settings.lightBgValue;
   const type = theme === "dark" ? settings.darkBgType : settings.lightBgType;
-  if (type === "image") return `url("${value}")`;
+  if (type === "image") {
+    const source = value.startsWith("/") && import.meta.env.DEV
+      ? `http://127.0.0.1:5151${value}`
+      : value;
+    return `url("${source}")`;
+  }
   return backgrounds[theme].find((item) => item.id === value)?.css
     ?? backgrounds[theme][0].css;
 }

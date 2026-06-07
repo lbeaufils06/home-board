@@ -126,7 +126,19 @@ export default function App() {
       </>}
     </main>
 
-    <SettingsPanel open={settingsOpen} settings={settings} onClose={() => setSettingsOpen(false)} onSave={async (next) => { const saved = await api.settings.update(next); setSettings(saved); }} />
+    <SettingsPanel
+      open={settingsOpen}
+      settings={settings}
+      onClose={() => setSettingsOpen(false)}
+      onSave={async (next) => {
+        const saved = await api.settings.update(next);
+        setSettings(saved);
+      }}
+      onUpload={async (theme, file) => {
+        const result = await api.settings.uploadBackground(theme, file);
+        return result.url;
+      }}
+    />
     {nameEditor && <NameModal kind={nameEditor.kind} initial={nameEditor.item?.name} onClose={() => setNameEditor(null)} onSave={saveName} />}
     {linkEditor && <LinkModal initial={linkEditor.item} categories={activeCategories} defaultCategoryId={linkEditor.categoryId} onClose={() => setLinkEditor(null)} onSave={saveLink} onDelete={linkEditor.item ? deleteLink : undefined} />}
   </div>;

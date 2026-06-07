@@ -26,5 +26,6 @@ export const env = {
   databasePath:
     process.env.DATABASE_PATH ?? "./data/database.sqlite",
   migrations: process.env.MIGRATIONS_PATH ?? "./migrations/",
+  uploadsPath: process.env.UPLOADS_PATH ?? "./data",
   logLevel: logLevel as "error" | "warn" | "info" | "debug",
 };

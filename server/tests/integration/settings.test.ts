@@ -4,6 +4,7 @@ import app from "../../src/app";
 
 const settings = {
   title: "Mon accueil",
+  description: "Mes services à portée de clic",
   theme: "light",
   accent: "a-green",
   cardStyle: "solid",
@@ -23,6 +24,7 @@ describe("API settings", () => {
     expect(response.status).toBe(200);
     expect(response.body.data).toEqual({
       title: "home-board",
+      description: "Tableau de bord personnel",
       theme: "dark",
       accent: "a-blue",
       cardStyle: "glass",
@@ -50,6 +52,7 @@ describe("API settings", () => {
 
   it.each([
     [{ ...settings, title: "" }],
+    [{ ...settings, description: "" }],
     [{ ...settings, theme: "blue" }],
     [{ ...settings, cardStyle: "transparent" }],
     [{ ...settings, showClock: 1 }],
@@ -59,6 +62,39 @@ describe("API settings", () => {
     const response = await request(app)
       .put("/api/settings")
       .send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("INVALID_REQUEST");
+  });
+
+  it("télécharge une image de fond", async () => {
+    const image = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ]);
+
+    const response = await request(app)
+      .post("/api/settings/background?theme=dark")
+      .set("Content-Type", "image/png")
+      .send(image);
+
+    expect(response.status).toBe(201);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.url).toMatch(
+      /^\/uploads\/backgrounds\/background-dark\.png\?v=\d+$/,
+    );
+
+    const imageResponse = await request(app)
+      .get(response.body.data.url);
+
+    expect(imageResponse.status).toBe(200);
+    expect(imageResponse.headers["content-type"]).toContain("image/png");
+  });
+
+  it("refuse un fichier qui n'est pas une image", async () => {
+    const response = await request(app)
+      .post("/api/settings/background?theme=light")
+      .set("Content-Type", "text/plain")
+      .send("not an image");
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("INVALID_REQUEST");

@@ -1,0 +1,2 @@
+ALTER TABLE settings
+ADD COLUMN description TEXT NOT NULL DEFAULT 'Tableau de bord personnel';

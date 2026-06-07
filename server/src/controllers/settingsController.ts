@@ -4,6 +4,10 @@ import {
   getSettings,
 } from "../services/settingsService";
 import { parseSettings } from "../validation/settingsValidation";
+import { saveBackground } from "../services/backgroundService";
+import { readEnum } from "../validation/validation";
+
+const themes = ["dark", "light"] as const;
 
 export function getAppSettings(
   _req: Request,
@@ -29,6 +33,25 @@ export function putAppSettings(
     res.json({
       success: true,
       data: editSettings(parseSettings(req.body)),
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export function postBackground(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const theme = readEnum(req.query.theme, "theme", themes);
+    const image = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    const url = saveBackground(theme, req.headers["content-type"], image);
+
+    res.status(201).json({
+      success: true,
+      data: { url },
     });
   } catch (error) {
     next(error);

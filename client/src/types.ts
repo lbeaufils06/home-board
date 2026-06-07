@@ -23,6 +23,7 @@ export type CardStyle = "glass" | "solid";
 
 export type Settings = {
   title: string;
+  description: string;
   theme: Theme;
   accent: string;
   cardStyle: CardStyle;

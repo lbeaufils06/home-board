@@ -55,5 +55,26 @@ export const api = {
   settings: {
     get: () => request<Settings>("/api/settings"),
     update: (item: Settings) => request<Settings>("/api/settings", { method: "PUT", body: json(item) }),
+    uploadBackground: async (theme: Settings["theme"], file: File) => {
+      const response = await fetch(
+        `${apiBase}/api/settings/background?theme=${theme}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": file.type },
+          body: file,
+        },
+      );
+      const body = (await response.json()) as
+        | ApiResponse<{ url: string }>
+        | ApiErrorResponse;
+
+      if (!response.ok || !body.success) {
+        throw new Error(
+          body.success ? "Échec du téléchargement" : body.error.message,
+        );
+      }
+
+      return body.data;
+    },
   },
 };

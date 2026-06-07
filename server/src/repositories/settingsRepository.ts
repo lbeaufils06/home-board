@@ -5,6 +5,7 @@ export type CardStyle = "glass" | "solid";
 
 export type Settings = {
   title: string;
+  description: string;
   theme: Theme;
   accent: string;
   cardStyle: CardStyle;
@@ -19,6 +20,7 @@ export type Settings = {
 
 type SettingsRow = {
   title: string;
+  description: string;
   theme: Theme;
   accent: string;
   card_style: CardStyle;
@@ -34,6 +36,7 @@ type SettingsRow = {
 function mapSettings(row: SettingsRow): Settings {
   return {
     title: row.title,
+    description: row.description,
     theme: row.theme,
     accent: row.accent,
     cardStyle: row.card_style,
@@ -53,7 +56,7 @@ export function findSettings(): Settings {
   const row = db
     .prepare(
       `
-      SELECT title, theme, accent, card_style, show_clock,
+      SELECT title, description, theme, accent, card_style, show_clock,
              dark_bg_type, dark_bg_value, light_bg_type,
              light_bg_value, dark_overlay, light_overlay
       FROM settings
@@ -69,13 +72,14 @@ export function updateSettings(settings: Settings): Settings {
   db.prepare(
     `
     INSERT INTO settings (
-      id, title, theme, accent, card_style, show_clock,
+      id, title, description, theme, accent, card_style, show_clock,
       dark_bg_type, dark_bg_value, light_bg_type, light_bg_value,
       dark_overlay, light_overlay
     )
-    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       title = excluded.title,
+      description = excluded.description,
       theme = excluded.theme,
       accent = excluded.accent,
       card_style = excluded.card_style,
@@ -90,6 +94,7 @@ export function updateSettings(settings: Settings): Settings {
     `,
   ).run(
     settings.title,
+    settings.description,
     settings.theme,
     settings.accent,
     settings.cardStyle,

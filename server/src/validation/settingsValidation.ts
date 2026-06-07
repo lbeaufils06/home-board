@@ -15,6 +15,7 @@ export function parseSettings(body: unknown): Settings {
 
   return {
     title: readNonEmptyString(data.title, "title"),
+    description: readNonEmptyString(data.description, "description"),
     theme: readEnum(data.theme, "theme", themes),
     accent: readNonEmptyString(data.accent, "accent"),
     cardStyle: readEnum(data.cardStyle, "cardStyle", cardStyles),

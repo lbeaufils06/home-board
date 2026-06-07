@@ -30,9 +30,8 @@ describe("Migrations", () => {
       .all();
 
     expect(migrations).toEqual([
-      {
-        filename: "001_create_home_board_schema.sql",
-      },
+      { filename: "001_create_home_board_schema.sql" },
+      { filename: "002_add_settings_description.sql" },
     ]);
   });
 });

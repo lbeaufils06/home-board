@@ -7,11 +7,14 @@ const databaseFiles = [
   `${databasePath}-shm`,
   `${databasePath}-wal`,
 ];
+const uploadsPath = path.resolve(__dirname, "../data/test-uploads");
 
 function removeTestDatabase() {
   for (const file of databaseFiles) {
     fs.rmSync(file, { force: true });
   }
+
+  fs.rmSync(uploadsPath, { recursive: true, force: true });
 }
 
 export function setup() {
