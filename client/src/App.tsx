@@ -5,6 +5,7 @@ import { accents, defaultSettings, getBackground } from "./data";
 import { DragOverlay, moveCategoryToPage, moveLinkToPage, reorderCategory, reorderLink, reorderPage, useDnD, type DnDCommit } from "./dnd";
 import { PlusIcon } from "./icons";
 import type { BoardLink, Category, Page, Settings } from "./types";
+import { generateId } from "./utils";
 
 type NameEditor = { kind: "page"; item?: Page } | { kind: "category"; item?: Category };
 type LinkEditor = { item?: BoardLink; categoryId: string };
@@ -231,13 +232,13 @@ export default function App() {
     if (nameEditor.kind === "page") {
       if (nameEditor.item) await api.pages.update({ ...nameEditor.item, name });
       else {
-        const created = await api.pages.create({ id: crypto.randomUUID(), name, position: pages.length });
+        const created = await api.pages.create({ id: generateId(), name, position: pages.length });
         setActiveId(created.id);
       }
     } else {
       if (!activeId) return;
       if (nameEditor.item) await api.categories.update({ ...nameEditor.item, name });
-      else await api.categories.create({ id: crypto.randomUUID(), pageId: activeId, name, position: activeCategories.length });
+      else await api.categories.create({ id: generateId(), pageId: activeId, name, position: activeCategories.length });
     }
     setNameEditor(null);
     await load();

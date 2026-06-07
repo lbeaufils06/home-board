@@ -3,6 +3,7 @@ import { accents, backgrounds } from "./data";
 import { CheckIcon, CloseIcon, GearIcon, LockIcon, MoonIcon, PencilIcon, PlusIcon, SearchIcon, SunIcon, TrashIcon, UnlockIcon } from "./icons";
 import type { BoardLink, Category, Page, Settings } from "./types";
 import type { DnD } from "./dnd";
+import { generateId } from "./utils";
 import { resolveAssetUrl } from "./api";
 import { cropSquareImage } from "./image";
 
@@ -177,7 +178,7 @@ export function LinkModal({
   onRemoveIcon: (id: string, url?: string) => Promise<void>;
 }) {
   const [form, setForm] = useState<BoardLink>(initial ?? {
-    id: crypto.randomUUID(), categoryId: defaultCategoryId, title: "",
+    id: generateId(), categoryId: defaultCategoryId, title: "",
     description: "", url: "", domain: "", icon: "", position: 0,
   });
   const [saving, setSaving] = useState(false);
