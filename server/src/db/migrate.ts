@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { db } from "./database";
 import { env } from "../config/env";
+import { logger } from "../utils/logger";
 
 export function migrate() {
   db.exec(`
@@ -47,6 +48,6 @@ export function migrate() {
 
     transaction();
 
-    console.log(`Migration exécutée : ${file}`);
+    logger.info(`Migration exécutée : ${file}`);
   }
 }

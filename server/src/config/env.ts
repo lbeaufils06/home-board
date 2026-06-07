@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 
 dotenv.config({
   path: path.resolve(process.cwd(), "../.env"),
+  quiet: true,
 });
 
 export const env = {
@@ -10,4 +11,5 @@ export const env = {
   databasePath:
     process.env.DATABASE_PATH ?? "./data/database.sqlite",
   migrations: process.env.MIGRATIONS_PATH ?? "./migrations/",
+  logLevel: process.env.LOG_LEVEL ?? "info",
 };
