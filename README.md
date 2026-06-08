@@ -107,7 +107,10 @@ docker run -p 3000:3000 -v $(pwd)/data:/app/server/data home-board
 docker compose up -d
 ```
 
-Le fichier `docker-compose.yml` expose le port `3000` et monte `./server/data` pour la persistance.
+Le fichier `docker-compose.yml` publie l'application sur `CLIENT_PORT`
+(`3000` par défaut) et monte `./server/data` pour la persistance. Le serveur
+Express écoute sur le port `3000` à l'intérieur du conteneur et sert également
+le client React.
 Au démarrage, le conteneur ajuste les droits du volume de données puis lance
 l'application avec l'utilisateur non privilégié `node`. SQLite peut ainsi
 créer ses fichiers temporaires et son journal même lorsque le dossier monté a

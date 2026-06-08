@@ -4,7 +4,9 @@ services:
     # PID 1 minimal : relaie les signaux (SIGTERM) et récupère les zombies.
     init: true
     ports:
-      - "${PORT:-3000}:3000"
+      # En production, Express sert aussi le client React. CLIENT_PORT choisit
+      # donc le port publié sur l'hôte, tandis que le conteneur écoute sur 3000.
+      - "${CLIENT_PORT:-3000}:3000"
     volumes:
       # Persistance de la base SQLite et des fichiers uploadés (logos, backgrounds).
       # Le conteneur tourne en non-root (uid 1000) : le dossier hôte doit être
