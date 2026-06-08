@@ -9,7 +9,7 @@ const SAMPLE = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
 <DL><p>
     <DT><H3 PERSONAL_TOOLBAR_FOLDER="true">Barre de favoris</H3>
     <DL><p>
-        <DT><A HREF="https://example.com/" ICON="data:image/png;base64,AAAA">Example &amp; Co</A>
+        <DT><A HREF="https://example.com/" ICON="data:image/png;base64,AAAA" DATA-IMG="https://images.example.com/icon.png?size=128&amp;theme=dark">Example &amp; Co</A>
         <DT><H3>Unraid</H3>
         <DL><p>
             <DT><A HREF="https://unraid.local/dashboard">Dashboard</A>
@@ -42,7 +42,7 @@ describe("POST /api/import", () => {
     expect(pages.map((p) => p.name)).toEqual(["Barre de favoris"]);
   });
 
-  it("ignore la favicon base64 et déduit le domaine", async () => {
+  it("importe data-img, ignore la favicon base64 et déduit le domaine", async () => {
     await importHtml(SAMPLE);
     const links = (await request(app).get("/api/links")).body.data as {
       title: string; url: string; domain: string | null; icon: string | null;
@@ -51,7 +51,7 @@ describe("POST /api/import", () => {
     const example = links.find((l) => l.url === "https://example.com/")!;
     expect(example.title).toBe("Example & Co"); // entité HTML décodée
     expect(example.domain).toBe("example.com");
-    expect(example.icon).toBeNull();
+    expect(example.icon).toBe("https://images.example.com/icon.png?size=128&theme=dark");
   });
 
   it("ignore les entrées non http(s)", async () => {
@@ -80,6 +80,9 @@ describe("GET /api/export", () => {
     expect(response.text).toContain("<H3>Plugins</H3>");
     expect(response.text).not.toContain("data:image/");
     expect(response.text).not.toContain(" ICON=");
+    expect(response.text).toContain(
+      'data-img="https://images.example.com/icon.png?size=128&amp;theme=dark"',
+    );
   });
 
   it("fait un aller-retour fidèle (ré-import sans doublon)", async () => {

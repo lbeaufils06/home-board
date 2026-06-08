@@ -15,20 +15,22 @@ describe("parseBookmarks", () => {
     </DL><p>`;
 
     expect(parseBookmarks(html)).toEqual([
-      { path: ["Niveau1"], title: "A", url: "https://a.test/" },
-      { path: ["Niveau1", "Niveau2"], title: "B", url: "https://b.test/" },
+      { path: ["Niveau1"], title: "A", url: "https://a.test/", image: null },
+      { path: ["Niveau1", "Niveau2"], title: "B", url: "https://b.test/", image: null },
     ]);
   });
 
-  it("ignore les icônes embarquées ou distantes", () => {
+  it("ignore ICON et conserve uniquement une URL data-img valide", () => {
     const html = `<DL><p>
       <DT><A HREF="https://a.test/" ICON="data:image/png;base64,ZZ">A</A>
-      <DT><A HREF="https://b.test/" ICON="https://b.test/favicon.ico">B</A>
+      <DT><A HREF="https://b.test/" DATA-IMG="https://img.test/b.png?x=1&amp;y=2">B</A>
+      <DT><A HREF="https://c.test/" DATA-IMG="data:image/png;base64,ZZ">C</A>
     </DL><p>`;
 
-    const [a, b] = parseBookmarks(html);
-    expect(a).not.toHaveProperty("icon");
-    expect(b).not.toHaveProperty("icon");
+    const [a, b, c] = parseBookmarks(html);
+    expect(a.image).toBeNull();
+    expect(b.image).toBe("https://img.test/b.png?x=1&y=2");
+    expect(c.image).toBeNull();
   });
 
   it("décode les entités HTML des titres", () => {

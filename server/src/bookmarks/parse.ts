@@ -8,6 +8,7 @@ export type ParsedBookmark = {
   path: string[];
   title: string;
   url: string;
+  image: string | null;
 };
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -31,7 +32,14 @@ function decodeEntities(value: string): string {
 
 function readAttribute(tag: string, name: string): string | null {
   const match = tag.match(new RegExp(`${name}\\s*=\\s*"([^"]*)"`, "i"));
-  return match ? match[1] : null;
+  return match ? decodeEntities(match[1]) : null;
+}
+
+function readImage(tag: string): string | null {
+  const image = readAttribute(tag, "data-img")?.trim();
+  return image && (/^https?:\/\//i.test(image) || image.startsWith("/uploads/"))
+    ? image
+    : null;
 }
 
 export function parseBookmarks(html: string): ParsedBookmark[] {
@@ -57,6 +65,7 @@ export function parseBookmarks(html: string): ParsedBookmark[] {
         path: stack.filter((name) => name !== ""),
         title: decodeEntities(match[3]).trim() || href,
         url: href,
+        image: readImage(match[2]),
       });
     } else if (tag.startsWith("<dl")) {
       stack.push(pendingFolder ?? "");

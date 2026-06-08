@@ -2,7 +2,11 @@
 // Symétrique du parseur : une catégorie dont le nom contient « / » est ré-éclatée
 // en sous-dossiers imbriqués, pour un aller-retour import → export fidèle.
 
-export type ExportLink = { title: string; url: string };
+export type ExportLink = {
+  title: string;
+  url: string;
+  image: string | null;
+};
 export type ExportFolder = {
   name: string;
   children: ExportFolder[];
@@ -25,7 +29,10 @@ function renderFolder(folder: ExportFolder, indent: string): string {
     out += renderFolder(child, inner);
   }
   for (const link of folder.links) {
-    out += `${inner}<DT><A HREF="${escapeHtml(link.url)}">${escapeHtml(link.title)}</A>\n`;
+    const image = link.image && !/^data:image\//i.test(link.image)
+      ? ` data-img="${escapeHtml(link.image)}"`
+      : "";
+    out += `${inner}<DT><A HREF="${escapeHtml(link.url)}"${image}>${escapeHtml(link.title)}</A>\n`;
   }
 
   out += `${indent}</DL><p>\n`;
