@@ -14,6 +14,11 @@
     Organisez vos favoris par pages et catégories avec glisser-déposer,
     mode verrouillé / édition, recherche globale et thème clair/sombre.
     Données stockées dans une base SQLite locale.
+
+    Image non-root (uid 1000) avec sonde de santé intégrée (/api/health) :
+    Unraid affiche l'état « healthy » du conteneur.
+    Important : le dossier de données doit être accessible en écriture par
+    l'uid 1000 (voir la section Données ci-dessous).
   </Overview>
   <Category>Productivity:</Category>
   <Icon/>
@@ -50,13 +55,20 @@
   <!--
     Contient la base SQLite (database.sqlite) et les fichiers uploadés
     (logos, fonds d'écran). À monter sur un stockage persistant.
+
+    L'image tourne en non-root (uid 1000). Le dossier appdata par défaut
+    appartient à nobody:users (99:100) : avant le premier démarrage, rendez-le
+    accessible en écriture à l'uid 1000, par ex. depuis un terminal Unraid :
+        mkdir -p /mnt/user/appdata/home-board
+        chown -R 1000:1000 /mnt/user/appdata/home-board
+    Sans cela, le conteneur ne pourra pas créer la base et s'arrêtera.
   -->
   <Config
     Name="Données"
     Target="/app/server/data"
     Default="/mnt/user/appdata/home-board"
     Mode="rw"
-    Description="Répertoire persistant : base SQLite et fichiers uploadés (logos, fonds d'écran)."
+    Description="Répertoire persistant : base SQLite et fichiers uploadés (logos, fonds d'écran). Doit être accessible en écriture par l'uid 1000 (chown -R 1000:1000)."
     Type="Path"
     Display="always"
     Required="true"
@@ -64,8 +76,9 @@
 
   <!-- ── Variables d'environnement ────────────────────────────────────────── -->
   <!--
-    Les valeurs ci-dessous correspondent aux défauts du Dockerfile.
-    Elles n'ont pas besoin d'être modifiées dans un usage standard.
+    Réglage optionnel. La valeur ci-dessous correspond au défaut de
+    l'application (server/src/config/env.ts) et n'a pas besoin d'être modifiée
+    dans un usage standard.
   -->
   <Config
     Name="Niveau de log"
