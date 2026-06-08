@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
 import { api } from "@/api";
 import { CategorySection, ConfirmModal, Empty, Hero, LinkModal, NameModal, ScrollToTop, SettingsPanel, Tabs, Topbar, type ConfirmRequest } from "@/components";
 import { PlusIcon } from "@/components/icons";
@@ -288,7 +288,15 @@ export default function App() {
   };
 
   const overlay = settings.theme === "dark" ? settings.darkOverlay : settings.lightOverlay;
-  return <div className={`app${editable ? " editable" : ""}`}>
+  const layoutStyle = {
+    "--shell-width-desktop": `${settings.shellWidthDesktop}%`,
+    "--shell-width-tablet": `${settings.shellWidthTablet}%`,
+    "--shell-width-mobile": `${settings.shellWidthMobile}%`,
+    "--grid-columns-desktop": settings.gridColumnsDesktop,
+    "--grid-columns-tablet": settings.gridColumnsTablet,
+    "--grid-columns-mobile": settings.gridColumnsMobile,
+  } as CSSProperties;
+  return <div className={`app${editable ? " editable" : ""}`} style={layoutStyle}>
     <div className="background" style={{ background: getBackground(settings) }} />
     <div className="background-overlay" style={{ opacity: overlay }} />
     <main className="shell">

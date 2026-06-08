@@ -222,6 +222,42 @@ export function SettingsPanel({
         </Field>
         <Field label={`Opacité ${Math.round((theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100)}%`}><input type="range" min="0" max="100" value={(theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100} onChange={(event) => patch(theme === "dark" ? { darkOverlay: Number(event.target.value) / 100 } : { lightOverlay: Number(event.target.value) / 100 })} /></Field>
         <Field label="Style des cartes"><Segment options={[["glass", "Verre"], ["solid", "Opaque"]]} value={draft.cardStyle} onChange={(value) => patch({ cardStyle: value as Settings["cardStyle"] }, true)} /></Field>
+        <Field label="Mise en page responsive">
+          <div className="layout-settings">
+            <div className="layout-settings-head"><span>Écran</span><span>Largeur</span><span>Colonnes</span></div>
+            {([
+              ["Desktop", "shellWidthDesktop", "gridColumnsDesktop"],
+              ["Tablette", "shellWidthTablet", "gridColumnsTablet"],
+              ["Mobile", "shellWidthMobile", "gridColumnsMobile"],
+            ] as const).map(([label, widthKey, columnsKey]) => (
+              <div className="layout-settings-row" key={label}>
+                <span>{label}</span>
+                <label className="number-unit">
+                  <input
+                    className="text-input"
+                    type="number"
+                    min="50"
+                    max="100"
+                    step="1"
+                    value={draft[widthKey]}
+                    onChange={(event) => patch({ [widthKey]: Number(event.target.value) })}
+                  />
+                  <span>%</span>
+                </label>
+                <input
+                  className="text-input"
+                  type="number"
+                  min="1"
+                  max="8"
+                  step="1"
+                  value={draft[columnsKey]}
+                  onChange={(event) => patch({ [columnsKey]: Number(event.target.value) })}
+                />
+              </div>
+            ))}
+          </div>
+          <p className="field-help">Desktop &gt; 1060 px, tablette de 521 à 1060 px, mobile ≤ 520 px.</p>
+        </Field>
         <label className="toggle-row settings-clock"><span>Afficher l’horloge</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked }, true)} /></label>
         <Field label="Favoris (import / export)">
           <div className="branding-upload">

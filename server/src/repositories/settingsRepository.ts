@@ -17,6 +17,12 @@ export type Settings = {
   lightBgValue: string;
   darkOverlay: number;
   lightOverlay: number;
+  shellWidthDesktop: number;
+  shellWidthTablet: number;
+  shellWidthMobile: number;
+  gridColumnsDesktop: number;
+  gridColumnsTablet: number;
+  gridColumnsMobile: number;
 };
 
 type SettingsRow = {
@@ -33,6 +39,12 @@ type SettingsRow = {
   light_bg_value: string;
   dark_overlay: number;
   light_overlay: number;
+  shell_width_desktop: number;
+  shell_width_tablet: number;
+  shell_width_mobile: number;
+  grid_columns_desktop: number;
+  grid_columns_tablet: number;
+  grid_columns_mobile: number;
 };
 
 function mapSettings(row: SettingsRow): Settings {
@@ -50,6 +62,12 @@ function mapSettings(row: SettingsRow): Settings {
     lightBgValue: row.light_bg_value,
     darkOverlay: row.dark_overlay,
     lightOverlay: row.light_overlay,
+    shellWidthDesktop: row.shell_width_desktop,
+    shellWidthTablet: row.shell_width_tablet,
+    shellWidthMobile: row.shell_width_mobile,
+    gridColumnsDesktop: row.grid_columns_desktop,
+    gridColumnsTablet: row.grid_columns_tablet,
+    gridColumnsMobile: row.grid_columns_mobile,
   };
 }
 
@@ -61,7 +79,9 @@ export function findSettings(): Settings {
       `
       SELECT title, description, theme, accent, card_style, show_clock,
              logo, dark_bg_type, dark_bg_value, light_bg_type,
-             light_bg_value, dark_overlay, light_overlay
+             light_bg_value, dark_overlay, light_overlay,
+             shell_width_desktop, shell_width_tablet, shell_width_mobile,
+             grid_columns_desktop, grid_columns_tablet, grid_columns_mobile
       FROM settings
       WHERE id = 1
       `,
@@ -77,9 +97,11 @@ export function updateSettings(settings: Settings): Settings {
     INSERT INTO settings (
       id, title, description, theme, accent, card_style, show_clock,
       logo, dark_bg_type, dark_bg_value, light_bg_type,
-      light_bg_value, dark_overlay, light_overlay
+      light_bg_value, dark_overlay, light_overlay,
+      shell_width_desktop, shell_width_tablet, shell_width_mobile,
+      grid_columns_desktop, grid_columns_tablet, grid_columns_mobile
     )
-    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       title = excluded.title,
       description = excluded.description,
@@ -94,6 +116,12 @@ export function updateSettings(settings: Settings): Settings {
       light_bg_value = excluded.light_bg_value,
       dark_overlay = excluded.dark_overlay,
       light_overlay = excluded.light_overlay,
+      shell_width_desktop = excluded.shell_width_desktop,
+      shell_width_tablet = excluded.shell_width_tablet,
+      shell_width_mobile = excluded.shell_width_mobile,
+      grid_columns_desktop = excluded.grid_columns_desktop,
+      grid_columns_tablet = excluded.grid_columns_tablet,
+      grid_columns_mobile = excluded.grid_columns_mobile,
       updated_at = CURRENT_TIMESTAMP
     `,
   ).run(
@@ -110,6 +138,12 @@ export function updateSettings(settings: Settings): Settings {
     settings.lightBgValue,
     settings.darkOverlay,
     settings.lightOverlay,
+    settings.shellWidthDesktop,
+    settings.shellWidthTablet,
+    settings.shellWidthMobile,
+    settings.gridColumnsDesktop,
+    settings.gridColumnsTablet,
+    settings.gridColumnsMobile,
   );
 
   return settings;

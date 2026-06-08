@@ -33,6 +33,7 @@ describe("Migrations", () => {
       { filename: "001_create_home_board_schema.sql" },
       { filename: "002_add_settings_description.sql" },
       { filename: "003_add_settings_branding.sql" },
+      { filename: "004_add_responsive_layout_settings.sql" },
     ]);
   });
 });

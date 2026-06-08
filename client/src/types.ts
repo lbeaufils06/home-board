@@ -35,6 +35,12 @@ export type Settings = {
   lightBgValue: string;
   darkOverlay: number;
   lightOverlay: number;
+  shellWidthDesktop: number;
+  shellWidthTablet: number;
+  shellWidthMobile: number;
+  gridColumnsDesktop: number;
+  gridColumnsTablet: number;
+  gridColumnsMobile: number;
 };
 
 export type ImportSummary = {

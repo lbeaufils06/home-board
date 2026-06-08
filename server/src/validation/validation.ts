@@ -90,6 +90,22 @@ export function readNumberInRange(
   return value;
 }
 
+export function readIntegerInRange(
+  value: unknown,
+  fieldName: string,
+  min: number,
+  max: number,
+): number {
+  const number = readNumberInRange(value, fieldName, min, max);
+  if (!Number.isInteger(number)) {
+    invalidRequest(
+      `Le champ "${fieldName}" doit être un entier entre ${min} et ${max}`,
+    );
+  }
+
+  return number;
+}
+
 export function readEnum<T extends string>(
   value: unknown,
   fieldName: string,

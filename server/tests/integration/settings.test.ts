@@ -16,6 +16,12 @@ const settings = {
   lightBgValue: "#ffffff",
   darkOverlay: 0.5,
   lightOverlay: 0.2,
+  shellWidthDesktop: 82,
+  shellWidthTablet: 90,
+  shellWidthMobile: 96,
+  gridColumnsDesktop: 5,
+  gridColumnsTablet: 3,
+  gridColumnsMobile: 2,
 };
 
 describe("API settings", () => {
@@ -37,6 +43,12 @@ describe("API settings", () => {
       lightBgValue: "lg-daylight",
       darkOverlay: 0.35,
       lightOverlay: 0.3,
+      shellWidthDesktop: 88,
+      shellWidthTablet: 94,
+      shellWidthMobile: 100,
+      gridColumnsDesktop: 4,
+      gridColumnsTablet: 3,
+      gridColumnsMobile: 1,
     });
   });
 
@@ -60,6 +72,12 @@ describe("API settings", () => {
     [{ ...settings, showClock: 1 }],
     [{ ...settings, darkOverlay: -0.1 }],
     [{ ...settings, lightOverlay: 1.1 }],
+    [{ ...settings, shellWidthDesktop: 49 }],
+    [{ ...settings, shellWidthTablet: 100.5 }],
+    [{ ...settings, shellWidthMobile: 101 }],
+    [{ ...settings, gridColumnsDesktop: 0 }],
+    [{ ...settings, gridColumnsTablet: 2.5 }],
+    [{ ...settings, gridColumnsMobile: 9 }],
   ])("refuse les réglages invalides : %o", async (body) => {
     const response = await request(app)
       .put("/api/settings")

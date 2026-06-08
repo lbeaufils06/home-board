@@ -2,6 +2,7 @@ import type { Settings } from "../repositories/settingsRepository";
 import {
   readBoolean,
   readEnum,
+  readIntegerInRange,
   readNonEmptyString,
   readNumberInRange,
   readObject,
@@ -37,6 +38,42 @@ export function parseSettings(body: unknown): Settings {
       "lightOverlay",
       0,
       1,
+    ),
+    shellWidthDesktop: readIntegerInRange(
+      data.shellWidthDesktop,
+      "shellWidthDesktop",
+      50,
+      100,
+    ),
+    shellWidthTablet: readIntegerInRange(
+      data.shellWidthTablet,
+      "shellWidthTablet",
+      50,
+      100,
+    ),
+    shellWidthMobile: readIntegerInRange(
+      data.shellWidthMobile,
+      "shellWidthMobile",
+      50,
+      100,
+    ),
+    gridColumnsDesktop: readIntegerInRange(
+      data.gridColumnsDesktop,
+      "gridColumnsDesktop",
+      1,
+      8,
+    ),
+    gridColumnsTablet: readIntegerInRange(
+      data.gridColumnsTablet,
+      "gridColumnsTablet",
+      1,
+      8,
+    ),
+    gridColumnsMobile: readIntegerInRange(
+      data.gridColumnsMobile,
+      "gridColumnsMobile",
+      1,
+      8,
     ),
   };
 }
