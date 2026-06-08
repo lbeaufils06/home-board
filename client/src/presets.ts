@@ -1,5 +1,5 @@
-import type { Settings } from "./types";
-import { resolveAssetUrl } from "./api";
+import type { Settings } from "@/types";
+import { resolveAssetUrl } from "@/api";
 
 export const accents = [
   { id: "a-blue", name: "Bleu", css: "oklch(0.68 0.16 245)" },

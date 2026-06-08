@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, resolveAssetUrl } from "./api";
-import { CategorySection, Hero, LinkModal, NameModal, SettingsPanel, Tabs, Topbar } from "./components";
-import { accents, defaultSettings, getBackground } from "./data";
-import { DragOverlay, moveCategoryToPage, moveLinkToPage, reorderCategory, reorderLink, reorderPage, useDnD, type DnDCommit } from "./dnd";
-import { PlusIcon } from "./icons";
-import type { BoardLink, Category, Page, Settings } from "./types";
-import { generateId } from "./utils";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "@/api";
+import { CategorySection, Empty, Hero, LinkModal, NameModal, SettingsPanel, Tabs, Topbar } from "@/components";
+import { PlusIcon } from "@/components/icons";
+import { defaultSettings, getBackground } from "@/presets";
+import { DragOverlay, moveCategoryToPage, moveLinkToPage, reorderCategory, reorderLink, reorderPage, useDnD, type DnDCommit } from "@/dnd";
+import { useDocumentTheme } from "@/hooks/useDocumentTheme";
+import { useHistorySync } from "@/hooks/useHistorySync";
+import { useLatest } from "@/hooks/useLatest";
+import { generateId } from "@/lib/id";
+import { matchesQuery } from "@/lib/search";
+import type { BoardLink, Category, Page } from "@/types";
 
 type NameEditor = { kind: "page"; item?: Page } | { kind: "category"; item?: Category };
 type LinkEditor = { item?: BoardLink; categoryId: string };
@@ -57,25 +61,7 @@ export default function App() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = settings.theme;
-    root.dataset.card = settings.cardStyle;
-    root.style.setProperty("--accent", accents.find((item) => item.id === settings.accent)?.css ?? accents[0].css);
-    document.title = settings.title || "home-board";
-
-    let icon = document.querySelector<HTMLLinkElement>("link[rel='icon']");
-    if (settings.logo) {
-      if (!icon) {
-        icon = document.createElement("link");
-        icon.rel = "icon";
-        document.head.appendChild(icon);
-      }
-      icon.href = resolveAssetUrl(settings.logo);
-    } else {
-      icon?.remove();
-    }
-  }, [settings]);
+  useDocumentTheme(settings);
 
   const activeCategories = useMemo(
     () => categories.filter((category) => category.pageId === activeId).sort((a, b) => a.position - b.position),
@@ -90,12 +76,8 @@ export default function App() {
   // Catégories à afficher : page active en navigation, toutes les pages en recherche.
   const displayCategories = useMemo(() => {
     if (!query) return activeCategories;
-    const q = query.toLowerCase();
     return categories
-      .filter((cat) => links.some((link) =>
-        link.categoryId === cat.id &&
-        `${link.title} ${link.description ?? ""}`.toLowerCase().includes(q),
-      ))
+      .filter((cat) => links.some((link) => link.categoryId === cat.id && matchesQuery(link, query)))
       .sort((a, b) => {
         const posA = pages.find((p) => p.id === a.pageId)?.position ?? 0;
         const posB = pages.find((p) => p.id === b.pageId)?.position ?? 0;
@@ -103,54 +85,22 @@ export default function App() {
       });
   }, [query, categories, links, pages, activeCategories]);
   const visibleCount = displayCategories.reduce((total, category) =>
-    total + links.filter((link) => link.categoryId === category.id && `${link.title} ${link.description ?? ""}`.toLowerCase().includes(query.toLowerCase())).length, 0);
+    total + links.filter((link) => link.categoryId === category.id && matchesQuery(link, query)).length, 0);
 
-  // Synchronise l'URL avec la page active (remplace l'entrée d'historique, sans l'empiler).
-  // Ignoré pendant la recherche : l'ancre #search reste en place jusqu'à la fin.
-  useEffect(() => {
-    if (query || settingsOpen || nameEditor || linkEditor || !activeId) return;
-    const page = pages.find((p) => p.id === activeId);
-    const hash = page ? encodeURIComponent(page.name.toLowerCase()) : activeId;
-    history.replaceState(null, "", `#${hash}`);
-  }, [activeId, pages, query, settingsOpen, nameEditor, linkEditor]);
+  // Références « toujours à jour » pour les handlers de glisser-déposer attachés une seule fois.
+  const linksRef = useLatest(links);
+  const categoriesRef = useLatest(categories);
+  const activeIdRef = useLatest(activeId);
+  const pagesRef = useLatest(pages);
 
-  // Empile #search une seule fois quand la recherche démarre.
-  useEffect(() => {
-    if (query && !prevQueryRef.current) history.pushState(null, "", "#search");
-    prevQueryRef.current = query;
-  }, [query]);
-
-  // Ferme la modale, efface la recherche ou navigue entre pages sur « Précédent ».
-  useEffect(() => {
-    const onPop = () => {
-      if (settingsOpen) { setSettingsOpen(false); return; }
-      if (nameEditor) { setNameEditor(null); return; }
-      if (linkEditor) { setLinkEditor(null); return; }
-      // Si une recherche est active, le retour l'efface (sans changer de page).
-      if (queryRef.current) { setQuery(""); return; }
-      // Navigation entre pages via le hash (nom ou UUID pour les vieux liens).
-      const hash = decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
-      const target =
-        pagesRef.current.find((p) => p.name.toLowerCase() === hash) ??
-        pagesRef.current.find((p) => p.id === hash);
-      if (target) setActiveId(target.id);
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, [settingsOpen, nameEditor, linkEditor]);
-
-  // Références « toujours à jour » pour le glisser-déposer et les handlers d'historique.
-  const linksRef = useRef(links);
-  const categoriesRef = useRef(categories);
-  const activeIdRef = useRef(activeId);
-  const pagesRef = useRef(pages);
-  const queryRef = useRef(query);
-  const prevQueryRef = useRef("");
-  linksRef.current = links;
-  categoriesRef.current = categories;
-  activeIdRef.current = activeId;
-  pagesRef.current = pages;
-  queryRef.current = query;
+  useHistorySync({
+    activeId, pages, query,
+    settingsOpen, nameEditorOpen: !!nameEditor, linkEditorOpen: !!linkEditor,
+    setActiveId, setQuery,
+    closeSettings: () => setSettingsOpen(false),
+    closeNameEditor: () => setNameEditor(null),
+    closeLinkEditor: () => setLinkEditor(null),
+  });
 
   const persistError = useCallback(async (reason: unknown) => {
     setError(reason instanceof Error ? reason.message : "Échec de l’enregistrement");
@@ -158,54 +108,43 @@ export default function App() {
   }, [load]);
 
   const commit = useMemo<DnDCommit>(() => {
-    const saveLinks = (changedIds: string[], next: BoardLink[]) => {
+    // Persiste uniquement les éléments dont la position/parent a changé.
+    const persist = <T extends { id: string }>(
+      changedIds: string[], next: T[], update: (item: T) => Promise<unknown>,
+    ) => {
       if (changedIds.length === 0) return;
       void Promise.all(changedIds.map((id) => {
-        const link = next.find((item) => item.id === id);
-        return link ? api.links.update(link) : Promise.resolve();
-      })).catch(persistError);
-    };
-    const saveCategories = (changedIds: string[], next: Category[]) => {
-      if (changedIds.length === 0) return;
-      void Promise.all(changedIds.map((id) => {
-        const category = next.find((item) => item.id === id);
-        return category ? api.categories.update(category) : Promise.resolve();
-      })).catch(persistError);
-    };
-    const savePages = (changedIds: string[], next: Page[]) => {
-      if (changedIds.length === 0) return;
-      void Promise.all(changedIds.map((id) => {
-        const page = next.find((item) => item.id === id);
-        return page ? api.pages.update(page) : Promise.resolve();
+        const item = next.find((entry) => entry.id === id);
+        return item ? update(item) : Promise.resolve();
       })).catch(persistError);
     };
     return {
       moveLink: (id, toCatId, toIndex, fromCatId) => {
         const result = reorderLink(linksRef.current, id, toCatId, toIndex, fromCatId);
         setLinks(result.links);
-        saveLinks(result.changedIds, result.links);
+        persist(result.changedIds, result.links, api.links.update);
       },
       moveCategory: (id, toIndex) => {
         if (!activeIdRef.current) return;
         const result = reorderCategory(categoriesRef.current, id, toIndex, activeIdRef.current);
         setCategories(result.categories);
-        saveCategories(result.changedIds, result.categories);
+        persist(result.changedIds, result.categories, api.categories.update);
       },
       moveLinkToPage: (id, toPageId) => {
         if (toPageId === activeIdRef.current) return; // page déjà visible : déposer dans la grille
         const result = moveLinkToPage(linksRef.current, categoriesRef.current, id, toPageId);
         setLinks(result.links);
-        saveLinks(result.changedIds, result.links);
+        persist(result.changedIds, result.links, api.links.update);
       },
       moveCategoryToPage: (id, toPageId) => {
         const result = moveCategoryToPage(categoriesRef.current, id, toPageId);
         setCategories(result.categories);
-        saveCategories(result.changedIds, result.categories);
+        persist(result.changedIds, result.categories, api.categories.update);
       },
       movePage: (id, toIndex) => {
         const result = reorderPage(pagesRef.current, id, toIndex);
         setPages(result.pages);
-        savePages(result.changedIds, result.pages);
+        persist(result.changedIds, result.pages, api.pages.update);
       },
     };
   }, [persistError]);
@@ -332,8 +271,4 @@ export default function App() {
     />}
     <DragOverlay drag={dnd.drag} ghostRef={dnd.ghostRef} indicatorRef={dnd.indicatorRef} />
   </div>;
-}
-
-function Empty({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
-  return <div className="empty"><strong>{title}</strong><p>{text}</p>{children}</div>;
 }

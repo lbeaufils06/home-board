@@ -1,0 +1,25 @@
+import { PencilIcon } from "@/components/icons";
+import { IconTile } from "@/components/board/IconTile";
+import type { DnD } from "@/dnd";
+import type { BoardLink } from "@/types";
+
+export function LinkCard({ link, editable, dnd, isSource, onEdit }: {
+  link: BoardLink; editable: boolean; dnd: DnD; isSource: boolean; onEdit: (link: BoardLink) => void;
+}) {
+  return <a
+    className={`card${isSource ? " dnd-source" : ""}`}
+    href={link.url}
+    target="_blank"
+    rel="noreferrer"
+    draggable={false}
+    onPointerDown={editable ? (event) => dnd.onCardPointerDown(event, link.categoryId, link) : undefined}
+    onClick={(event) => {
+      if (dnd.suppressClick()) { event.preventDefault(); return; }
+      if (editable) { event.preventDefault(); onEdit(link); }
+    }}
+  >
+    <IconTile link={link} />
+    <div className="card-body"><div className="card-title">{link.title}</div>{link.description && <div className="card-desc">{link.description}</div>}</div>
+    {editable && <button className="card-edit" title="Modifier" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); onEdit(link); }}><PencilIcon /></button>}
+  </a>;
+}

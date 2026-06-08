@@ -1,6 +1,6 @@
 import type {
   ApiErrorResponse, ApiResponse, BoardLink, Category, Page, Settings,
-} from "./types";
+} from "@/types";
 
 export function resolveAssetUrl(value: string): string {
   return value;
@@ -20,6 +20,20 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     throw new Error(body.success ? "Une erreur est survenue" : body.error.message);
   }
   return body.data;
+}
+
+/** Envoi binaire brut (image) — la réponse contient l'URL de l'asset stocké. */
+async function uploadBinary(path: string, body: Blob): Promise<{ url: string }> {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": body.type },
+    body,
+  });
+  const json = (await response.json()) as ApiResponse<{ url: string }> | ApiErrorResponse;
+  if (!response.ok || !json.success) {
+    throw new Error(json.success ? "Échec du téléchargement" : json.error.message);
+  }
+  return json.data;
 }
 
 const json = (value: unknown) => JSON.stringify(value);
@@ -53,24 +67,7 @@ export const api = {
       }),
     }),
     remove: (id: string) => request<void>(`/api/links/${id}`, { method: "DELETE" }),
-    uploadIcon: async (id: string, image: Blob) => {
-      const response = await fetch(`/api/links/${id}/icon`, {
-        method: "POST",
-        headers: { "Content-Type": image.type },
-        body: image,
-      });
-      const body = (await response.json()) as
-        | ApiResponse<{ url: string }>
-        | ApiErrorResponse;
-
-      if (!response.ok || !body.success) {
-        throw new Error(
-          body.success ? "Échec du téléchargement" : body.error.message,
-        );
-      }
-
-      return body.data;
-    },
+    uploadIcon: (id: string, image: Blob) => uploadBinary(`/api/links/${id}/icon`, image),
     removeIcon: (id: string, url?: string) =>
       request<void>(
         `/api/links/${id}/icon${url ? `?url=${encodeURIComponent(url)}` : ""}`,
@@ -80,47 +77,8 @@ export const api = {
   settings: {
     get: () => request<Settings>("/api/settings"),
     update: (item: Settings) => request<Settings>("/api/settings", { method: "PUT", body: json(item) }),
-    uploadBackground: async (theme: Settings["theme"], file: File) => {
-      const response = await fetch(
-        `/api/settings/background?theme=${theme}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": file.type },
-          body: file,
-        },
-      );
-      const body = (await response.json()) as
-        | ApiResponse<{ url: string }>
-        | ApiErrorResponse;
-
-      if (!response.ok || !body.success) {
-        throw new Error(
-          body.success ? "Échec du téléchargement" : body.error.message,
-        );
-      }
-
-      return body.data;
-    },
-    uploadLogo: async (image: Blob) => {
-      const response = await fetch(
-        `/api/settings/logo`,
-        {
-          method: "POST",
-          headers: { "Content-Type": image.type },
-          body: image,
-        },
-      );
-      const body = (await response.json()) as
-        | ApiResponse<{ url: string }>
-        | ApiErrorResponse;
-
-      if (!response.ok || !body.success) {
-        throw new Error(
-          body.success ? "Échec du téléchargement" : body.error.message,
-        );
-      }
-
-      return body.data;
-    },
+    uploadBackground: (theme: Settings["theme"], file: File) =>
+      uploadBinary(`/api/settings/background?theme=${theme}`, file),
+    uploadLogo: (image: Blob) => uploadBinary("/api/settings/logo", image),
   },
 };
