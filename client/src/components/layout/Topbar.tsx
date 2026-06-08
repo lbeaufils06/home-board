@@ -3,9 +3,10 @@ import { resolveAssetUrl } from "@/api";
 import { CloseIcon, GearIcon, LockIcon, MoonIcon, SearchIcon, SunIcon, UnlockIcon } from "@/components/icons";
 import type { Settings } from "@/types";
 
-export function Topbar({ settings, query, onQuery, locked, onToggleLock, onTheme, onSettings }: {
+export function Topbar({ settings, query, onQuery, locked, themeSaving, onToggleLock, onTheme, onSettings }: {
   settings: Settings; query: string; onQuery: (value: string) => void;
-  locked: boolean; onToggleLock: () => void; onTheme: () => void; onSettings: () => void;
+  locked: boolean; themeSaving: boolean; onToggleLock: () => void;
+  onTheme: () => void; onSettings: () => void;
 }) {
   const topbarRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -86,7 +87,7 @@ export function Topbar({ settings, query, onQuery, locked, onToggleLock, onTheme
         </button>
       )}
       <button className={`icon-btn${locked ? "" : " accent"}`} title={locked ? "Déverrouiller l’édition" : "Verrouiller l’édition"} onClick={onToggleLock}>{locked ? <LockIcon /> : <UnlockIcon />}</button>
-      <button className="icon-btn" title="Changer de thème" onClick={onTheme}>{settings.theme === "dark" ? <MoonIcon /> : <SunIcon />}</button>
+      <button className="icon-btn" disabled={themeSaving} title="Changer de thème" onClick={onTheme}>{settings.theme === "dark" ? <MoonIcon /> : <SunIcon />}</button>
       <button className="icon-btn" title="Réglages" onClick={onSettings}><GearIcon /></button>
     </div>
   </header>;

@@ -28,6 +28,8 @@ export default function App() {
   const [nameEditor, setNameEditor] = useState<NameEditor | null>(null);
   const [linkEditor, setLinkEditor] = useState<LinkEditor | null>(null);
   const [importingBookmarks, setImportingBookmarks] = useState(false);
+  const [themeSaving, setThemeSaving] = useState(false);
+  const themeSavingRef = useRef(false);
   const emptyImportInput = useRef<HTMLInputElement>(null);
   const [locked, setLocked] = useState(() => localStorage.getItem("homeboard.locked") !== "false");
   const editable = !locked;
@@ -42,6 +44,28 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
     setQuery(value);
+  };
+  const toggleTheme = async () => {
+    if (themeSavingRef.current) return;
+
+    const previous = settings;
+    const next = {
+      ...settings,
+      theme: settings.theme === "dark" ? "light" as const : "dark" as const,
+    };
+    themeSavingRef.current = true;
+    setThemeSaving(true);
+    setSettings(next);
+    try {
+      setSettings(await api.settings.update(next));
+      setError(null);
+    } catch (reason) {
+      setSettings(previous);
+      setError(reason instanceof Error ? reason.message : "Échec du changement de thème");
+    } finally {
+      themeSavingRef.current = false;
+      setThemeSaving(false);
+    }
   };
 
   const load = useCallback(async () => {
@@ -248,11 +272,7 @@ export default function App() {
     <div className="background" style={{ background: getBackground(settings) }} />
     <div className="background-overlay" style={{ opacity: overlay }} />
     <main className="shell">
-      <Topbar settings={settings} query={query} onQuery={updateQuery} locked={locked} onToggleLock={toggleLock} onTheme={async () => {
-        const next = { ...settings, theme: settings.theme === "dark" ? "light" as const : "dark" as const };
-        setSettings(next);
-        try { setSettings(await api.settings.update(next)); } catch (reason) { setError(reason instanceof Error ? reason.message : "Échec du changement de thème"); }
-      }} onSettings={openSettings} />
+      <Topbar settings={settings} query={query} onQuery={updateQuery} locked={locked} themeSaving={themeSaving} onToggleLock={toggleLock} onTheme={() => void toggleTheme()} onSettings={openSettings} />
 
       {error && <div className="notice"><div><strong>Connexion au serveur impossible</strong><span>{error}</span></div><button className="btn" onClick={() => void load()}>Réessayer</button></div>}
       {loading ? <div className="loading"><span /><p>Chargement du tableau...</p></div> : <>
