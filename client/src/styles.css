@@ -333,6 +333,7 @@ button { color: inherit; }
 .card-desc { margin-top: 3px; color: var(--muted); font-size: 12px; }
 .card-edit {
   position: absolute;
+  z-index: 2;
   top: 7px;
   right: 7px;
   display: grid;
@@ -875,20 +876,19 @@ body.dnd-active * { cursor: grabbing !important; }
   .sec-tool.danger:hover { color: #ef6c78; }
   .section-add:hover { color: var(--accent); }
   .card:hover { z-index: 2; background: var(--surface-hover); border-color: color-mix(in oklch, var(--accent) 35%, var(--border)); box-shadow: var(--shadow); transform: translateY(-3px); }
-  /* Projecteur qui suit le curseur (desktop uniquement) : halo radial teinté à l'accent, derrière le contenu. */
-  .card::before {
+  /* Projecteur de survol (desktop uniquement) : voile lumineux ancré en haut, suivant le curseur en X, par-dessus le contenu. */
+  .card::after {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 0;
     border-radius: inherit;
-    background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--accent) 22%, transparent), transparent 60%);
+    background: radial-gradient(120px 80px at var(--mx, 50%) -10%, var(--accent-soft), transparent 70%);
     opacity: 0;
-    transition: opacity .22s ease;
+    transition: opacity .2s ease;
     pointer-events: none;
   }
-  .card:hover::before { opacity: 1; }
-  .card > * { position: relative; z-index: 1; }
+  .card:hover::after { opacity: 1; }
+  .card.dnd-source::after { opacity: 0 !important; }
   .card-edit:hover { color: var(--accent); }
   .add-card:hover, .add-category:hover { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
   .preset:hover { transform: scale(1.04); }
