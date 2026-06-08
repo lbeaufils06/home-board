@@ -24,12 +24,78 @@ export function SettingsPanel({
   onImportBookmarks: (html: string) => Promise<ImportSummary>;
 }) {
   const [draft, setDraft] = useState(settings);
-  const [saving, setSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [uploading, setUploading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
+  const draftRef = useRef(settings);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveChain = useRef<Promise<void>>(Promise.resolve());
+  const saveVersion = useRef(0);
+  const pendingSave = useRef(false);
   const [bookmarkBusy, setBookmarkBusy] = useState(false);
   const [bookmarkMessage, setBookmarkMessage] = useState<string | null>(null);
+
+  const persist = (next: Settings) => {
+    if (!next.title.trim() || !next.description.trim()) {
+      setSaveStatus("error");
+      return Promise.resolve();
+    }
+
+    pendingSave.current = false;
+    const version = ++saveVersion.current;
+    setSaveStatus("saving");
+    const task = saveChain.current
+      .catch(() => undefined)
+      .then(() => onSave(next));
+    saveChain.current = task;
+
+    return task.then(
+      () => {
+        if (version === saveVersion.current) setSaveStatus("saved");
+      },
+      () => {
+        if (version === saveVersion.current) setSaveStatus("error");
+      },
+    );
+  };
+
+  const scheduleSave = (next: Settings, immediate: boolean) => {
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+    pendingSave.current = true;
+    setSaveStatus("saving");
+    if (immediate) {
+      void persist(next);
+      return;
+    }
+    saveTimer.current = setTimeout(() => {
+      saveTimer.current = null;
+      void persist(next);
+    }, 450);
+  };
+
+  const patch = (value: Partial<Settings>, immediate = false) => {
+    const next = { ...draftRef.current, ...value };
+    draftRef.current = next;
+    setDraft(next);
+    scheduleSave(next, immediate);
+  };
+
+  const close = async () => {
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+    if (pendingSave.current) {
+      await persist(draftRef.current);
+    } else {
+      await saveChain.current.catch(() => undefined);
+    }
+    onClose();
+  };
 
   const handleExport = async () => {
     setBookmarkBusy(true);
@@ -68,26 +134,42 @@ export function SettingsPanel({
       event.target.value = "";
     }
   };
-  useEffect(() => setDraft(settings), [settings, open]);
-  const patch = (value: Partial<Settings>) => setDraft((current) => ({ ...current, ...value }));
+  useEffect(() => {
+    if (!open) {
+      draftRef.current = settings;
+      setDraft(settings);
+      setSaveStatus("idle");
+    }
+  }, [settings, open]);
+  useEffect(() => () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+  }, []);
   const theme = draft.theme;
   const bgKey = theme === "dark" ? "darkBgValue" : "lightBgValue";
   const bgTypeKey = theme === "dark" ? "darkBgType" : "lightBgType";
   const imageSource = resolveAssetUrl(draft[bgKey]);
   return <>
-    <div className={`scrim ${open ? "open" : ""}`} onClick={onClose} />
+    <div className={`scrim ${open ? "open" : ""}`} onClick={() => void close()} />
     <aside className={`panel ${open ? "open" : ""}`}>
-      <div className="panel-head"><div><span>Personnalisation</span><h2>Réglages</h2></div><button className="icon-btn compact" onClick={onClose}><CloseIcon /></button></div>
+      <div className="panel-head">
+        <div><span>Personnalisation</span><h2>Réglages</h2></div>
+        <div className="panel-head-actions">
+          {saveStatus !== "idle" && <small className={`save-status ${saveStatus}`}>
+            {saveStatus === "saving" ? "Enregistrement…" : saveStatus === "saved" ? "Enregistré" : "Échec de l’enregistrement"}
+          </small>}
+          <button className="icon-btn compact" onClick={() => void close()}><CloseIcon /></button>
+        </div>
+      </div>
       <div className="panel-body">
         <Field label="Nom du tableau"><input className="text-input" value={draft.title} onChange={(event) => patch({ title: event.target.value })} /></Field>
         <Field label="Description"><input className="text-input" value={draft.description} onChange={(event) => patch({ description: event.target.value })} maxLength={80} /></Field>
         <Field label="Logo (tableau et favicon)">
-          <BrandingUpload value={draft.logo} onUpload={onUploadLogo} onChange={(value) => patch({ logo: value })} />
+          <BrandingUpload value={draft.logo} onUpload={onUploadLogo} onChange={(value) => patch({ logo: value }, true)} />
         </Field>
-        <Field label="Apparence"><Segment options={[["light", "Jour"], ["dark", "Nuit"]]} value={draft.theme} onChange={(value) => patch({ theme: value as Settings["theme"] })} /></Field>
-        <Field label="Couleur d'accent"><div className="swatches">{accents.map((accent) => <button key={accent.id} className={`swatch ${draft.accent === accent.id ? "active" : ""}`} style={{ background: accent.css }} onClick={() => patch({ accent: accent.id })} title={accent.name}>{draft.accent === accent.id && <CheckIcon />}</button>)}</div></Field>
+        <Field label="Apparence"><Segment options={[["light", "Jour"], ["dark", "Nuit"]]} value={draft.theme} onChange={(value) => patch({ theme: value as Settings["theme"] }, true)} /></Field>
+        <Field label="Couleur d'accent"><div className="swatches">{accents.map((accent) => <button key={accent.id} className={`swatch ${draft.accent === accent.id ? "active" : ""}`} style={{ background: accent.css }} onClick={() => patch({ accent: accent.id }, true)} title={accent.name}>{draft.accent === accent.id && <CheckIcon />}</button>)}</div></Field>
         <Field label={`Fond du mode ${theme === "dark" ? "nuit" : "jour"}`}>
-          <div className="preset-grid">{backgrounds[theme].map((item) => <button key={item.id} className={`preset ${draft[bgKey] === item.id ? "active" : ""}`} style={{ background: item.css }} onClick={() => patch({ [bgKey]: item.id, [bgTypeKey]: "gradient" })}><span>{item.name}</span></button>)}</div>
+          <div className="preset-grid">{backgrounds[theme].map((item) => <button key={item.id} className={`preset ${draft[bgKey] === item.id ? "active" : ""}`} style={{ background: item.css }} onClick={() => patch({ [bgKey]: item.id, [bgTypeKey]: "gradient" }, true)}><span>{item.name}</span></button>)}</div>
           <button className="upload-btn" disabled={uploading} onClick={() => fileInput.current?.click()}>
             {uploading ? "Téléchargement..." : "Télécharger une image"}
           </button>
@@ -102,7 +184,7 @@ export function SettingsPanel({
               setUploading(true);
               try {
                 const url = await onUpload(theme, file);
-                patch({ [bgKey]: url, [bgTypeKey]: "image" });
+                patch({ [bgKey]: url, [bgTypeKey]: "image" }, true);
               } finally {
                 setUploading(false);
                 event.target.value = "";
@@ -114,8 +196,8 @@ export function SettingsPanel({
           )}
         </Field>
         <Field label={`Opacité ${Math.round((theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100)}%`}><input type="range" min="0" max="100" value={(theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100} onChange={(event) => patch(theme === "dark" ? { darkOverlay: Number(event.target.value) / 100 } : { lightOverlay: Number(event.target.value) / 100 })} /></Field>
-        <Field label="Style des cartes"><Segment options={[["glass", "Verre"], ["solid", "Opaque"]]} value={draft.cardStyle} onChange={(value) => patch({ cardStyle: value as Settings["cardStyle"] })} /></Field>
-        <label className="toggle-row settings-clock"><span>Afficher l’horloge</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked })} /></label>
+        <Field label="Style des cartes"><Segment options={[["glass", "Verre"], ["solid", "Opaque"]]} value={draft.cardStyle} onChange={(value) => patch({ cardStyle: value as Settings["cardStyle"] }, true)} /></Field>
+        <label className="toggle-row settings-clock"><span>Afficher l’horloge</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked }, true)} /></label>
         <Field label="Favoris (import / export)">
           <div className="branding-upload">
             <button type="button" className="upload-btn" disabled={bookmarkBusy} onClick={handleExport}>Exporter (.html)</button>
@@ -125,7 +207,6 @@ export function SettingsPanel({
           </div>
         </Field>
       </div>
-      <div className="panel-footer"><button className="btn" onClick={onClose}>Annuler</button><button className="btn btn-primary" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(draft); onClose(); } finally { setSaving(false); } }}>{saving ? "Enregistrement..." : "Enregistrer"}</button></div>
     </aside>
   </>;
 }
