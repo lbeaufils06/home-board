@@ -3,11 +3,17 @@ import { resolveAssetUrl } from "@/api";
 
 export const accents = [
   { id: "a-blue", name: "Bleu", css: "oklch(0.68 0.16 245)" },
+  { id: "a-indigo", name: "Indigo", css: "oklch(0.60 0.17 275)" },
   { id: "a-violet", name: "Violet", css: "oklch(0.68 0.16 295)" },
-  { id: "a-cyan", name: "Cyan", css: "oklch(0.74 0.13 200)" },
-  { id: "a-green", name: "Vert", css: "oklch(0.74 0.15 155)" },
-  { id: "a-amber", name: "Ambre", css: "oklch(0.78 0.15 75)" },
+  { id: "a-magenta", name: "Magenta", css: "oklch(0.68 0.20 340)" },
   { id: "a-rose", name: "Rose", css: "oklch(0.70 0.16 15)" },
+  { id: "a-red", name: "Rouge", css: "oklch(0.64 0.20 28)" },
+  { id: "a-orange", name: "Orange", css: "oklch(0.72 0.17 55)" },
+  { id: "a-amber", name: "Ambre", css: "oklch(0.78 0.15 75)" },
+  { id: "a-lime", name: "Lime", css: "oklch(0.80 0.16 125)" },
+  { id: "a-green", name: "Vert", css: "oklch(0.74 0.15 155)" },
+  { id: "a-teal", name: "Turquoise", css: "oklch(0.72 0.12 185)" },
+  { id: "a-cyan", name: "Cyan", css: "oklch(0.74 0.13 200)" },
 ] as const;
 
 export const backgrounds = {
