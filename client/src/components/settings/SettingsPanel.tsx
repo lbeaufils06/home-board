@@ -34,6 +34,7 @@ export function SettingsPanel({
   const [bgPortrait, setBgPortrait] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
+  const panelBody = useRef<HTMLDivElement>(null);
   const draftRef = useRef(settings);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveChain = useRef<Promise<void>>(Promise.resolve());
@@ -145,6 +146,8 @@ export function SettingsPanel({
       draftRef.current = settings;
       setDraft(settings);
       setSaveStatus("idle");
+    } else {
+      panelBody.current?.scrollTo({ top: 0 });
     }
   }, [settings, open]);
   useEffect(() => () => {
@@ -166,7 +169,7 @@ export function SettingsPanel({
           <button className="icon-btn compact" onClick={() => void close()}><CloseIcon /></button>
         </div>
       </div>
-      <div className="panel-body">
+      <div className="panel-body" ref={panelBody}>
         <Field label="Nom du tableau"><input className="text-input" value={draft.title} onChange={(event) => patch({ title: event.target.value })} /></Field>
         <Field label="Description"><input className="text-input" value={draft.description} onChange={(event) => patch({ description: event.target.value })} maxLength={80} /></Field>
         <Field label="Logo (tableau et favicon)">
