@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { api } from "@/api";
 import { CategorySection, Empty, Hero, LinkModal, NameModal, SettingsPanel, Tabs, Topbar } from "@/components";
 import { PlusIcon } from "@/components/icons";
@@ -27,6 +27,8 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [nameEditor, setNameEditor] = useState<NameEditor | null>(null);
   const [linkEditor, setLinkEditor] = useState<LinkEditor | null>(null);
+  const [importingBookmarks, setImportingBookmarks] = useState(false);
+  const emptyImportInput = useRef<HTMLInputElement>(null);
   const [locked, setLocked] = useState(() => localStorage.getItem("homeboard.locked") !== "false");
   const editable = !locked;
 
@@ -46,6 +48,10 @@ export default function App() {
       setCategories(nextCategories);
       setLinks(nextLinks);
       setSettings(nextSettings);
+      if (nextPages.length === 0 && nextCategories.length === 0 && nextLinks.length === 0) {
+        setLocked(false);
+        localStorage.setItem("homeboard.locked", "false");
+      }
       setActiveId((current) => {
         if (nextPages.some((page) => page.id === current)) return current;
         const hash = decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
@@ -215,6 +221,21 @@ export default function App() {
     if (!target) { openNameEditor({ kind: "category" }); return; }
     openLinkEditor({ categoryId: target });
   };
+  const importBookmarksFromEmpty = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setImportingBookmarks(true);
+    try {
+      await api.bookmarks.import(await file.text());
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Échec de l’import");
+    } finally {
+      setImportingBookmarks(false);
+      event.target.value = "";
+    }
+  };
 
   const overlay = settings.theme === "dark" ? settings.darkOverlay : settings.lightOverlay;
   return <div className={`app${editable ? " editable" : ""}`}>
@@ -231,7 +252,15 @@ export default function App() {
       {loading ? <div className="loading"><span /><p>Chargement du tableau...</p></div> : <>
         <Hero visible={settings.showClock && !query} />
         {!query && <Tabs pages={sortedPages} activeId={activeId} editable={editable} dnd={dnd} draggingPageId={dnd.draggingPageId} onSelect={selectPage} onAdd={() => openNameEditor({ kind: "page" })} onEdit={(item) => openNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />}
-        {pages.length === 0 ? <Empty title="Votre tableau est prêt" text="Créez une première page pour organiser vos liens."><button className="btn btn-primary" onClick={() => setNameEditor({ kind: "page" })}><PlusIcon /> Créer une page</button></Empty> : <>
+        {pages.length === 0 ? <Empty title="Votre tableau est prêt" text="Créez une première page ou importez les favoris de votre navigateur.">
+          <div className="empty-actions">
+            <button className="btn btn-primary" onClick={() => openNameEditor({ kind: "page" })}><PlusIcon /> Créer une page</button>
+            <button className="btn" disabled={importingBookmarks} onClick={() => emptyImportInput.current?.click()}>
+              {importingBookmarks ? "Import en cours..." : "Importer des favoris"}
+            </button>
+            <input ref={emptyImportInput} type="file" accept=".html,text/html" hidden onChange={importBookmarksFromEmpty} />
+          </div>
+        </Empty> : <>
           {displayCategories.map((category) => <CategorySection key={category.id} category={category} query={query} editable={editable} dnd={dnd} draggingId={dnd.draggingId} draggingCatId={dnd.draggingCatId} links={links.filter((link) => link.categoryId === category.id)} onAdd={(item) => openNewLink(item.id)} onEditCategory={(item) => openNameEditor({ kind: "category", item })} onDeleteCategory={(item) => void deleteCategory(item)} onEditLink={(item) => openLinkEditor({ item, categoryId: item.categoryId })} />)}
           {editable && !query && <button className="add-category" onClick={() => openNameEditor({ kind: "category" })}><PlusIcon /> Nouvelle catégorie</button>}
           {!query && activeCategories.length === 0 && <Empty title="Cette page est vide" text="Ajoutez une catégorie pour commencer à construire votre tableau." />}

@@ -330,6 +330,7 @@ button { color: inherit; }
 }
 .empty strong { color: var(--text); font: 600 19px var(--display); }
 .empty p { max-width: 400px; margin: 8px 0 20px; line-height: 1.6; }
+.empty-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .notice {
   display: flex;
   align-items: center;

@@ -18,6 +18,6 @@ export function Tabs({ pages, activeId, editable, dnd, draggingPageId, onSelect,
       <span>{page.name}</span>
       {editable && page.id === activeId && <button className="tab-close" title="Supprimer" onClick={(event) => { event.stopPropagation(); onDelete(page); }}><CloseIcon /></button>}
     </div>)}
-    {editable && <button className="tab-add" title="Nouvelle page" onClick={onAdd}><PlusIcon /></button>}
+    {editable && pages.length > 0 && <button className="tab-add" title="Nouvelle page" onClick={onAdd}><PlusIcon /></button>}
   </nav>;
 }
