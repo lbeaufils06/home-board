@@ -1,31 +1,31 @@
+import { z } from "zod";
 import type { Page } from "../repositories/pageRepository";
 import {
-  readNonEmptyString,
-  readObject,
-  readPosition,
+  nonEmptyString,
+  parseBody,
+  parseValue,
+  positionSchema,
 } from "./validation";
 
 type PageUpdate = Pick<Page, "name" | "position">;
 
+const pageIdSchema = nonEmptyString("id");
+const pageUpdateSchema = z.object({
+  name: nonEmptyString("name"),
+  position: positionSchema,
+});
+const pageCreateSchema = pageUpdateSchema.extend({
+  id: pageIdSchema,
+});
+
 export function parsePageId(value: unknown): string {
-  return readNonEmptyString(value, "id");
+  return parseValue(pageIdSchema, value);
 }
 
 export function parsePageCreate(body: unknown): Page {
-  const data = readObject(body);
-
-  return {
-    id: readNonEmptyString(data.id, "id"),
-    name: readNonEmptyString(data.name, "name"),
-    position: readPosition(data.position),
-  };
+  return parseBody(pageCreateSchema, body);
 }
 
 export function parsePageUpdate(body: unknown): PageUpdate {
-  const data = readObject(body);
-
-  return {
-    name: readNonEmptyString(data.name, "name"),
-    position: readPosition(data.position),
-  };
+  return parseBody(pageUpdateSchema, body);
 }

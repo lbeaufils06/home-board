@@ -1,49 +1,46 @@
+import { z } from "zod";
 import type { Link } from "../repositories/linkRepository";
 import {
-  readNonEmptyString,
-  readNullableString,
-  readObject,
-  readPosition,
-  readUrl,
+  nonEmptyString,
+  nullableString,
+  parseBody,
+  parseValue,
+  positionSchema,
+  urlSchema,
 } from "./validation";
 
 type LinkUpdate = Omit<Link, "id">;
 
+const linkIdSchema = nonEmptyString("id");
+const categoryIdSchema = nonEmptyString("categoryId");
+const optionalCategoryIdSchema = categoryIdSchema.optional();
+const linkUpdateSchema = z.object({
+  categoryId: categoryIdSchema,
+  title: nonEmptyString("title"),
+  description: nullableString("description"),
+  url: urlSchema,
+  domain: nullableString("domain"),
+  icon: nullableString("icon"),
+  position: positionSchema,
+});
+const linkCreateSchema = linkUpdateSchema.extend({
+  id: linkIdSchema,
+});
+
 export function parseLinkId(value: unknown): string {
-  return readNonEmptyString(value, "id");
+  return parseValue(linkIdSchema, value);
 }
 
 export function parseOptionalCategoryId(
   value: unknown,
 ): string | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-
-  return readNonEmptyString(value, "categoryId");
-}
-
-function parseLinkData(data: Record<string, unknown>): LinkUpdate {
-  return {
-    categoryId: readNonEmptyString(data.categoryId, "categoryId"),
-    title: readNonEmptyString(data.title, "title"),
-    description: readNullableString(data.description, "description"),
-    url: readUrl(data.url),
-    domain: readNullableString(data.domain, "domain"),
-    icon: readNullableString(data.icon, "icon"),
-    position: readPosition(data.position),
-  };
+  return parseValue(optionalCategoryIdSchema, value);
 }
 
 export function parseLinkCreate(body: unknown): Link {
-  const data = readObject(body);
-
-  return {
-    id: readNonEmptyString(data.id, "id"),
-    ...parseLinkData(data),
-  };
+  return parseBody(linkCreateSchema, body);
 }
 
 export function parseLinkUpdate(body: unknown): LinkUpdate {
-  return parseLinkData(readObject(body));
+  return parseBody(linkUpdateSchema, body);
 }

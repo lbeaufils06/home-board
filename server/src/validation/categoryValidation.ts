@@ -1,41 +1,38 @@
+import { z } from "zod";
 import type { Category } from "../repositories/categoryRepository";
 import {
-  readNonEmptyString,
-  readObject,
-  readPosition,
+  nonEmptyString,
+  parseBody,
+  parseValue,
+  positionSchema,
 } from "./validation";
 
 type CategoryUpdate = Omit<Category, "id">;
 
+const categoryIdSchema = nonEmptyString("id");
+const pageIdSchema = nonEmptyString("pageId");
+const optionalPageIdSchema = pageIdSchema.optional();
+const categoryUpdateSchema = z.object({
+  pageId: pageIdSchema,
+  name: nonEmptyString("name"),
+  position: positionSchema,
+});
+const categoryCreateSchema = categoryUpdateSchema.extend({
+  id: categoryIdSchema,
+});
+
 export function parseCategoryId(value: unknown): string {
-  return readNonEmptyString(value, "id");
+  return parseValue(categoryIdSchema, value);
 }
 
 export function parseOptionalPageId(value: unknown): string | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-
-  return readNonEmptyString(value, "pageId");
+  return parseValue(optionalPageIdSchema, value);
 }
 
 export function parseCategoryCreate(body: unknown): Category {
-  const data = readObject(body);
-
-  return {
-    id: readNonEmptyString(data.id, "id"),
-    pageId: readNonEmptyString(data.pageId, "pageId"),
-    name: readNonEmptyString(data.name, "name"),
-    position: readPosition(data.position),
-  };
+  return parseBody(categoryCreateSchema, body);
 }
 
 export function parseCategoryUpdate(body: unknown): CategoryUpdate {
-  const data = readObject(body);
-
-  return {
-    pageId: readNonEmptyString(data.pageId, "pageId"),
-    name: readNonEmptyString(data.name, "name"),
-    position: readPosition(data.position),
-  };
+  return parseBody(categoryUpdateSchema, body);
 }

@@ -3,12 +3,12 @@ import {
   editSettings,
   getSettings,
 } from "../services/settingsService";
-import { parseSettings } from "../validation/settingsValidation";
+import {
+  parseSettings,
+  parseTheme,
+} from "../validation/settingsValidation";
 import { saveBackground } from "../services/backgroundService";
 import { saveLogo } from "../services/brandingService";
-import { readEnum } from "../validation/validation";
-
-const themes = ["dark", "light"] as const;
 
 export function getAppSettings(
   _req: Request,
@@ -46,7 +46,7 @@ export function postBackground(
   next: NextFunction,
 ) {
   try {
-    const theme = readEnum(req.query.theme, "theme", themes);
+    const theme = parseTheme(req.query.theme);
     const image = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
     const url = saveBackground(theme, req.headers["content-type"], image);
 

@@ -1,13 +1,18 @@
-import type { Settings } from "../repositories/settingsRepository";
+import { z } from "zod";
+import type {
+  LayoutUnit,
+  Settings,
+} from "../repositories/settingsRepository";
 import {
-  readBoolean,
-  readEnum,
-  readIntegerInRange,
-  readNonEmptyString,
-  readNumberInRange,
-  readObject,
-  readOptionalString,
-  readTimeZone,
+  booleanSchema,
+  enumSchema,
+  integerInRange,
+  nonEmptyString,
+  numberInRange,
+  optionalString,
+  parseBody,
+  parseValue,
+  timeZoneSchema,
 } from "./validation";
 
 const themes = ["dark", "light"] as const;
@@ -15,101 +20,82 @@ const cardStyles = ["glass", "solid"] as const;
 const layoutUnits = ["%", "px"] as const;
 const languages = ["fr", "en"] as const;
 
-function readLayoutWidth(
-  value: unknown,
-  unit: "%" | "px",
+const layoutUnitSchema = (fieldName: string) =>
+  enumSchema(fieldName, layoutUnits);
+
+const layoutWidthSchema = (fieldName: string) =>
+  z.number({
+    error: `Le champ "${fieldName}" doit être un nombre entre 10 et 2400`,
+  }).int(`Le champ "${fieldName}" doit être un entier entre 10 et 2400`);
+
+function validateLayoutWidth(
+  value: number,
+  unit: LayoutUnit,
   fieldName: string,
-): number {
-  return unit === "%"
-    ? readIntegerInRange(value, fieldName, 10, 100)
-    : readIntegerInRange(value, fieldName, 320, 2400);
+  context: z.RefinementCtx,
+) {
+  const [min, max] = unit === "%" ? [10, 100] : [320, 2400];
+  if (value < min || value > max) {
+    context.addIssue({
+      code: "custom",
+      path: [fieldName],
+      message:
+        `Le champ "${fieldName}" doit être un nombre entre ${min} et ${max}`,
+    });
+  }
 }
 
-export function parseSettings(body: unknown): Settings {
-  const data = readObject(body);
-  const shellWidthDesktopUnit = readEnum(
-    data.shellWidthDesktopUnit,
-    "shellWidthDesktopUnit",
-    layoutUnits,
+const settingsSchema = z.object({
+  shellWidthDesktopUnit: layoutUnitSchema("shellWidthDesktopUnit"),
+  shellWidthTabletUnit: layoutUnitSchema("shellWidthTabletUnit"),
+  shellWidthMobileUnit: layoutUnitSchema("shellWidthMobileUnit"),
+  title: nonEmptyString("title"),
+  description: nonEmptyString("description"),
+  theme: enumSchema("theme", themes),
+  accent: nonEmptyString("accent"),
+  cardStyle: enumSchema("cardStyle", cardStyles),
+  showClock: booleanSchema("showClock"),
+  logo: optionalString("logo"),
+  darkBgType: nonEmptyString("darkBgType"),
+  darkBgValue: nonEmptyString("darkBgValue"),
+  lightBgType: nonEmptyString("lightBgType"),
+  lightBgValue: nonEmptyString("lightBgValue"),
+  darkOverlay: numberInRange("darkOverlay", 0, 1),
+  lightOverlay: numberInRange("lightOverlay", 0, 1),
+  shellWidthDesktop: layoutWidthSchema("shellWidthDesktop"),
+  shellWidthTablet: layoutWidthSchema("shellWidthTablet"),
+  shellWidthMobile: layoutWidthSchema("shellWidthMobile"),
+  gridColumnsDesktop: integerInRange("gridColumnsDesktop", 1, 8),
+  gridColumnsTablet: integerInRange("gridColumnsTablet", 1, 8),
+  gridColumnsMobile: integerInRange("gridColumnsMobile", 1, 8),
+  cardMinWidth: integerInRange("cardMinWidth", 140, 400),
+  language: enumSchema("language", languages),
+  timeZone: timeZoneSchema("timeZone"),
+}).superRefine((settings, context) => {
+  validateLayoutWidth(
+    settings.shellWidthDesktop,
+    settings.shellWidthDesktopUnit,
+    "shellWidthDesktop",
+    context,
   );
-  const shellWidthTabletUnit = readEnum(
-    data.shellWidthTabletUnit,
-    "shellWidthTabletUnit",
-    layoutUnits,
+  validateLayoutWidth(
+    settings.shellWidthTablet,
+    settings.shellWidthTabletUnit,
+    "shellWidthTablet",
+    context,
   );
-  const shellWidthMobileUnit = readEnum(
-    data.shellWidthMobileUnit,
-    "shellWidthMobileUnit",
-    layoutUnits,
+  validateLayoutWidth(
+    settings.shellWidthMobile,
+    settings.shellWidthMobileUnit,
+    "shellWidthMobile",
+    context,
   );
+});
 
-  return {
-    title: readNonEmptyString(data.title, "title"),
-    description: readNonEmptyString(data.description, "description"),
-    theme: readEnum(data.theme, "theme", themes),
-    accent: readNonEmptyString(data.accent, "accent"),
-    cardStyle: readEnum(data.cardStyle, "cardStyle", cardStyles),
-    showClock: readBoolean(data.showClock, "showClock"),
-    logo: readOptionalString(data.logo, "logo"),
-    darkBgType: readNonEmptyString(data.darkBgType, "darkBgType"),
-    darkBgValue: readNonEmptyString(data.darkBgValue, "darkBgValue"),
-    lightBgType: readNonEmptyString(data.lightBgType, "lightBgType"),
-    lightBgValue: readNonEmptyString(data.lightBgValue, "lightBgValue"),
-    darkOverlay: readNumberInRange(
-      data.darkOverlay,
-      "darkOverlay",
-      0,
-      1,
-    ),
-    lightOverlay: readNumberInRange(
-      data.lightOverlay,
-      "lightOverlay",
-      0,
-      1,
-    ),
-    shellWidthDesktop: readLayoutWidth(
-      data.shellWidthDesktop,
-      shellWidthDesktopUnit,
-      "shellWidthDesktop",
-    ),
-    shellWidthDesktopUnit,
-    shellWidthTablet: readLayoutWidth(
-      data.shellWidthTablet,
-      shellWidthTabletUnit,
-      "shellWidthTablet",
-    ),
-    shellWidthTabletUnit,
-    shellWidthMobile: readLayoutWidth(
-      data.shellWidthMobile,
-      shellWidthMobileUnit,
-      "shellWidthMobile",
-    ),
-    shellWidthMobileUnit,
-    gridColumnsDesktop: readIntegerInRange(
-      data.gridColumnsDesktop,
-      "gridColumnsDesktop",
-      1,
-      8,
-    ),
-    gridColumnsTablet: readIntegerInRange(
-      data.gridColumnsTablet,
-      "gridColumnsTablet",
-      1,
-      8,
-    ),
-    gridColumnsMobile: readIntegerInRange(
-      data.gridColumnsMobile,
-      "gridColumnsMobile",
-      1,
-      8,
-    ),
-    cardMinWidth: readIntegerInRange(
-      data.cardMinWidth,
-      "cardMinWidth",
-      140,
-      400,
-    ),
-    language: readEnum(data.language, "language", languages),
-    timeZone: readTimeZone(data.timeZone, "timeZone"),
-  };
+export function parseSettings(body: unknown): Settings {
+  return parseBody(settingsSchema, body);
+}
+
+export function parseTheme(value: unknown): Settings["theme"] {
+  return parseValue(enumSchema("theme", themes), value);
 }
