@@ -471,11 +471,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 @media (max-width: 760px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .search { order: 3; flex-basis: 100%; max-width: none; }
+  .topbar.stuck:not(.search-open) { margin-bottom: 90px; }
   .brand { flex: 1; }
 }
 @media (max-width: 520px) {
   .shell { padding-inline: 14px; }
   .topbar { gap: 10px; }
+  .topbar.stuck:not(.search-open) { margin-bottom: 84px; }
   .grid { grid-template-columns: 1fr; }
   .brand-sub { display: none; }
   .brand { min-width: 0; }

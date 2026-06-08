@@ -44,7 +44,7 @@ export function Topbar({ settings, query, onQuery, locked, onToggleLock, onTheme
     }
   }, [stuck, stickySearchOpen]);
 
-  return <header ref={topbarRef} className={`topbar${stuck ? " stuck" : ""}`}>
+  return <header ref={topbarRef} className={`topbar${stuck ? " stuck" : ""}${stickySearchOpen ? " search-open" : ""}`}>
     <div className="brand">
       {settings.logo
         ? <img className="brand-mark brand-logo" src={resolveAssetUrl(settings.logo)} alt={settings.title} />
