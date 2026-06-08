@@ -3,12 +3,14 @@ import { resolveAssetUrl } from "@/api";
 import { CloseIcon, GearIcon, LockIcon, MoonIcon, SearchIcon, SunIcon, UnlockIcon } from "@/components/icons";
 import { defaultLogo } from "@/presets";
 import type { Settings } from "@/types";
+import { useI18n } from "@/i18n";
 
 export function Topbar({ settings, query, onQuery, locked, themeSaving, onToggleLock, onTheme, onSettings }: {
   settings: Settings; query: string; onQuery: (value: string) => void;
   locked: boolean; themeSaving: boolean; onToggleLock: () => void;
   onTheme: () => void; onSettings: () => void;
 }) {
+  const { t } = useI18n();
   const topbarRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [stuck, setStuck] = useState(false);
@@ -55,17 +57,17 @@ export function Topbar({ settings, query, onQuery, locked, themeSaving, onToggle
       <SearchIcon className="search-icon" />
       <input
         ref={searchInputRef}
-        aria-label="Rechercher un lien"
+        aria-label={t("searchLabel")}
         value={query}
         onChange={(event) => onQuery(event.target.value)}
-        placeholder="Rechercher un lien..."
+        placeholder={t("search")}
       />
       {query && (
         <button
           type="button"
           className="search-clear"
-          title="Effacer la recherche"
-          aria-label="Effacer la recherche"
+          title={t("clearSearch")}
+          aria-label={t("clearSearch")}
           onClick={() => onQuery("")}
         >
           <CloseIcon />
@@ -77,17 +79,17 @@ export function Topbar({ settings, query, onQuery, locked, themeSaving, onToggle
         <button
           type="button"
           className={`icon-btn sticky-search-toggle${stickySearchOpen ? " active" : ""}`}
-          title={stickySearchOpen ? "Fermer la recherche" : "Ouvrir la recherche"}
-          aria-label={stickySearchOpen ? "Fermer la recherche" : "Ouvrir la recherche"}
+          title={stickySearchOpen ? t("closeSearch") : t("openSearch")}
+          aria-label={stickySearchOpen ? t("closeSearch") : t("openSearch")}
           aria-expanded={stickySearchOpen}
           onClick={() => setStickySearchOpen((open) => !open)}
         >
           <SearchIcon />
         </button>
       )}
-      <button className={`icon-btn${locked ? "" : " accent"}`} title={locked ? "Déverrouiller l’édition" : "Verrouiller l’édition"} onClick={onToggleLock}>{locked ? <LockIcon /> : <UnlockIcon />}</button>
-      <button className="icon-btn" disabled={themeSaving} title="Changer de thème" onClick={onTheme}>{settings.theme === "dark" ? <MoonIcon /> : <SunIcon />}</button>
-      <button className="icon-btn" title="Réglages" onClick={onSettings}><GearIcon /></button>
+      <button className={`icon-btn${locked ? "" : " accent"}`} title={locked ? t("unlock") : t("lock")} onClick={onToggleLock}>{locked ? <LockIcon /> : <UnlockIcon />}</button>
+      <button className="icon-btn" disabled={themeSaving} title={t("changeTheme")} onClick={onTheme}>{settings.theme === "dark" ? <MoonIcon /> : <SunIcon />}</button>
+      <button className="icon-btn" title={t("settings")} onClick={onSettings}><GearIcon /></button>
     </div>
   </header>;
 }

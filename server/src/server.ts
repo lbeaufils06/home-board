@@ -3,8 +3,10 @@ import app from "./app";
 import { db } from "./db/database";
 import { migrate } from "./db/migrate";
 import { logger } from "./utils/logger";
+import { getSettings } from "./services/settingsService";
 
 migrate();
+getSettings();
 
 const server = app.listen(env.port, () => {
   logger.info(`Serveur démarré sur le port ${env.port}`);

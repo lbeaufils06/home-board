@@ -12,6 +12,7 @@ export function useDocumentTheme(settings: Settings) {
     const root = document.documentElement;
     root.dataset.theme = settings.theme;
     root.dataset.card = settings.cardStyle;
+    root.lang = settings.language;
     root.style.setProperty("--accent", accents.find((item) => item.id === settings.accent)?.css ?? accents[0].css);
     document.title = settings.title || "home-board";
 

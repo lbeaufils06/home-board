@@ -3,6 +3,7 @@ import { db } from "../db/database";
 export type Theme = "dark" | "light";
 export type CardStyle = "glass" | "solid";
 export type LayoutUnit = "%" | "px";
+export type Language = "fr" | "en";
 
 export type Settings = {
   title: string;
@@ -28,6 +29,8 @@ export type Settings = {
   gridColumnsTablet: number;
   gridColumnsMobile: number;
   cardMinWidth: number;
+  language: Language;
+  timeZone: string;
 };
 
 type SettingsRow = {
@@ -54,6 +57,8 @@ type SettingsRow = {
   grid_columns_tablet: number;
   grid_columns_mobile: number;
   card_min_width: number;
+  language: Language;
+  time_zone: string;
 };
 
 function mapSettings(row: SettingsRow): Settings {
@@ -81,6 +86,8 @@ function mapSettings(row: SettingsRow): Settings {
     gridColumnsTablet: row.grid_columns_tablet,
     gridColumnsMobile: row.grid_columns_mobile,
     cardMinWidth: row.card_min_width,
+    language: row.language,
+    timeZone: row.time_zone,
   };
 }
 
@@ -97,7 +104,7 @@ export function findSettings(): Settings {
              shell_width_tablet, shell_width_tablet_unit,
              shell_width_mobile, shell_width_mobile_unit,
              grid_columns_desktop, grid_columns_tablet, grid_columns_mobile,
-             card_min_width
+             card_min_width, language, time_zone
       FROM settings
       WHERE id = 1
       `,
@@ -118,9 +125,9 @@ export function updateSettings(settings: Settings): Settings {
       shell_width_tablet, shell_width_tablet_unit,
       shell_width_mobile, shell_width_mobile_unit,
       grid_columns_desktop, grid_columns_tablet, grid_columns_mobile,
-      card_min_width
+      card_min_width, language, time_zone
     )
-    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       title = excluded.title,
       description = excluded.description,
@@ -145,6 +152,8 @@ export function updateSettings(settings: Settings): Settings {
       grid_columns_tablet = excluded.grid_columns_tablet,
       grid_columns_mobile = excluded.grid_columns_mobile,
       card_min_width = excluded.card_min_width,
+      language = excluded.language,
+      time_zone = excluded.time_zone,
       updated_at = CURRENT_TIMESTAMP
     `,
   ).run(
@@ -171,6 +180,8 @@ export function updateSettings(settings: Settings): Settings {
     settings.gridColumnsTablet,
     settings.gridColumnsMobile,
     settings.cardMinWidth,
+    settings.language,
+    settings.timeZone,
   );
 
   return settings;

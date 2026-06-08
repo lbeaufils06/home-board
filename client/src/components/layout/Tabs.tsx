@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronIcon, CloseIcon, PlusIcon } from "@/components/icons";
 import type { DnD } from "@/dnd";
 import type { Page } from "@/types";
+import { useI18n } from "@/i18n";
 
 export function Tabs({ pages, activeId, editable, dnd, draggingPageId, onSelect, onAdd, onEdit, onDelete }: {
   pages: Page[]; activeId: string | null; editable: boolean; dnd: DnD; draggingPageId: string | null;
   onSelect: (id: string) => void; onAdd: () => void; onEdit: (page: Page) => void; onDelete: (page: Page) => void;
 }) {
+  const { t } = useI18n();
   const trackRef = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState({ left: false, right: false });
 
@@ -67,11 +69,11 @@ export function Tabs({ pages, activeId, editable, dnd, draggingPageId, onSelect,
           onPointerDown={editable ? (event) => dnd.onTabPointerDown(event, page) : undefined}
         >
           <span>{page.name}</span>
-          {editable && page.id === activeId && <button className="tab-close" title="Supprimer" onClick={(event) => { event.stopPropagation(); onDelete(page); }}><CloseIcon /></button>}
+          {editable && page.id === activeId && <button className="tab-close" title={t("delete")} onClick={(event) => { event.stopPropagation(); onDelete(page); }}><CloseIcon /></button>}
         </div>)}
       </div>
       <button type="button" className="tabs-nav next" aria-hidden="true" tabIndex={-1} onClick={() => scrollByStep(1)}><ChevronIcon /></button>
     </div>
-    {editable && pages.length > 0 && <button className="tab-add" title="Nouvelle page" onClick={onAdd}><PlusIcon /></button>}
+    {editable && pages.length > 0 && <button className="tab-add" title={t("newPage")} onClick={onAdd}><PlusIcon /></button>}
   </nav>;
 }

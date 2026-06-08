@@ -3,11 +3,16 @@ import {
   type Settings,
   updateSettings,
 } from "../repositories/settingsRepository";
+import { setLoggerTimeZone } from "../utils/logger";
 
 export function getSettings(): Settings {
-  return findSettings();
+  const settings = findSettings();
+  setLoggerTimeZone(settings.timeZone);
+  return settings;
 }
 
 export function editSettings(settings: Settings): Settings {
-  return updateSettings(settings);
+  const saved = updateSettings(settings);
+  setLoggerTimeZone(saved.timeZone);
+  return saved;
 }

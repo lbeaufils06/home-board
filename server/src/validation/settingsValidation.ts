@@ -7,11 +7,13 @@ import {
   readNumberInRange,
   readObject,
   readOptionalString,
+  readTimeZone,
 } from "./validation";
 
 const themes = ["dark", "light"] as const;
 const cardStyles = ["glass", "solid"] as const;
 const layoutUnits = ["%", "px"] as const;
+const languages = ["fr", "en"] as const;
 
 function readLayoutWidth(
   value: unknown,
@@ -107,5 +109,7 @@ export function parseSettings(body: unknown): Settings {
       140,
       400,
     ),
+    language: readEnum(data.language, "language", languages),
+    timeZone: readTimeZone(data.timeZone, "timeZone"),
   };
 }

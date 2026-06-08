@@ -4,6 +4,7 @@ import { Modal } from "@/components/modals/Modal";
 import { cropSquareImage } from "@/lib/image";
 import { generateId } from "@/lib/id";
 import type { BoardLink, Category } from "@/types";
+import { useI18n } from "@/i18n";
 
 export function LinkModal({
   initial,
@@ -21,6 +22,7 @@ export function LinkModal({
   onUploadIcon: (id: string, image: Blob) => Promise<string>;
   onRemoveIcon: (id: string, url?: string) => Promise<void>;
 }) {
+  const { t } = useI18n();
   const [form, setForm] = useState<BoardLink>(initial ?? {
     id: generateId(), categoryId: defaultCategoryId, title: "",
     description: "", url: "", domain: "", icon: "", position: 0,
@@ -55,20 +57,20 @@ export function LinkModal({
     onClose();
   };
   return <Modal onClose={() => void close()}><form onSubmit={submit}>
-    <div className="modal-kicker">{initial ? "Modification" : "Nouveau raccourci"}</div>
-    <h3>{initial ? "Modifier le lien" : "Ajouter un lien"}</h3>
-    <p className="modal-sub">Renseignez l’adresse et quelques détails utiles.</p>
-    <div className="link-preview"><IconTile link={form} /><div className="link-preview-content"><strong>{form.title || "Aperçu du lien"}</strong><span>{form.description || form.domain || "Description courte"}</span></div></div>
+    <div className="modal-kicker">{initial ? t("modification") : t("newLink")}</div>
+    <h3>{initial ? t("editLink") : t("addLink")}</h3>
+    <p className="modal-sub">{t("linkDetails")}</p>
+    <div className="link-preview"><IconTile link={form} /><div className="link-preview-content"><strong>{form.title || t("linkPreview")}</strong><span>{form.description || form.domain || t("shortDescription")}</span></div></div>
     <label className="form-row"><span>URL</span><input className="text-input" autoFocus value={form.url} onChange={(event) => changeUrl(event.target.value)} placeholder="https://exemple.com" /></label>
     <div className="row2">
-      <label className="form-row"><span>Titre</span><input className="text-input" value={form.title} onChange={(event) => change("title", event.target.value)} /></label>
-      <label className="form-row"><span>Catégorie</span><select className="text-input" value={form.categoryId} onChange={(event) => change("categoryId", event.target.value)}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+      <label className="form-row"><span>{t("title")}</span><input className="text-input" value={form.title} onChange={(event) => change("title", event.target.value)} /></label>
+      <label className="form-row"><span>{t("category")}</span><select className="text-input" value={form.categoryId} onChange={(event) => change("categoryId", event.target.value)}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
     </div>
-    <label className="form-row"><span>Description</span><input className="text-input" value={form.description ?? ""} onChange={(event) => change("description", event.target.value)} /></label>
-    <label className="form-row"><span>Logo personnalisé (URL optionnelle)</span><input className="text-input" value={form.icon ?? ""} onChange={(event) => change("icon", event.target.value)} placeholder="https://..." /></label>
+    <label className="form-row"><span>{t("description")}</span><input className="text-input" value={form.description ?? ""} onChange={(event) => change("description", event.target.value)} /></label>
+    <label className="form-row"><span>{t("customLogo")}</span><input className="text-input" value={form.icon ?? ""} onChange={(event) => change("icon", event.target.value)} placeholder="https://..." /></label>
     <div className="icon-upload-row">
       <button type="button" className="upload-btn" disabled={uploading} onClick={() => iconInput.current?.click()}>
-        {uploading ? "Préparation..." : "Télécharger une image"}
+        {uploading ? t("preparing") : t("uploadImage")}
       </button>
       {form.icon && (
         <button type="button" className="btn btn-danger icon-remove" onClick={async () => {
@@ -77,7 +79,7 @@ export function LinkModal({
           }
           setTemporaryIcon(null);
           change("icon", null);
-        }}>Supprimer l’image</button>
+        }}>{t("removeImage")}</button>
       )}
     </div>
     <input
@@ -103,7 +105,7 @@ export function LinkModal({
         }
       }}
     />
-    <p className="field-help">L’image est recadrée automatiquement au centre en format carré.</p>
-    <div className="modal-actions">{onDelete && <button type="button" className="btn btn-danger" onClick={onDelete}>Supprimer</button>}<button type="button" className="btn" onClick={() => void close()}>Annuler</button><button className="btn btn-primary" disabled={saving || uploading || !form.title.trim() || !form.url.trim()}>{saving ? "Enregistrement..." : "Enregistrer"}</button></div>
+    <p className="field-help">{t("cropHelp")}</p>
+    <div className="modal-actions">{onDelete && <button type="button" className="btn btn-danger" onClick={onDelete}>{t("delete")}</button>}<button type="button" className="btn" onClick={() => void close()}>{t("cancel")}</button><button className="btn btn-primary" disabled={saving || uploading || !form.title.trim() || !form.url.trim()}>{saving ? t("saving") : t("save")}</button></div>
   </form></Modal>;
 }

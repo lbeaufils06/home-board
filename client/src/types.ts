@@ -21,6 +21,7 @@ export type BoardLink = {
 export type Theme = "dark" | "light";
 export type CardStyle = "glass" | "solid";
 export type LayoutUnit = "%" | "px";
+export type Language = "fr" | "en";
 
 export type Settings = {
   title: string;
@@ -46,6 +47,8 @@ export type Settings = {
   gridColumnsTablet: number;
   gridColumnsMobile: number;
   cardMinWidth: number;
+  language: Language;
+  timeZone: string;
 };
 
 export type ImportSummary = {

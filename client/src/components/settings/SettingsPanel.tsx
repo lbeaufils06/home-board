@@ -4,7 +4,8 @@ import { CheckIcon, CloseIcon } from "@/components/icons";
 import { BrandingUpload } from "@/components/settings/BrandingUpload";
 import { Field, Segment } from "@/components/settings/SettingsFields";
 import type { ConfirmRequest } from "@/components/modals/ConfirmModal";
-import { accents, backgrounds, defaultSettings } from "@/presets";
+import { accents, backgrounds, defaultSettings, timeZones } from "@/presets";
+import { useI18n } from "@/i18n";
 import type { ImportSummary, Settings } from "@/types";
 
 export function SettingsPanel({
@@ -26,6 +27,7 @@ export function SettingsPanel({
   onExportBookmarks: () => Promise<string>;
   onImportBookmarks: (html: string) => Promise<ImportSummary>;
 }) {
+  const { t } = useI18n();
   const [draft, setDraft] = useState(settings);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [uploading, setUploading] = useState(false);
@@ -161,23 +163,29 @@ export function SettingsPanel({
     <div className={`scrim ${open ? "open" : ""}`} onClick={() => void close()} />
     <aside className={`panel ${open ? "open" : ""}`}>
       <div className="panel-head">
-        <div><span>Personnalisation</span><h2>Réglages</h2></div>
+        <div><span>{t("personalization")}</span><h2>{t("settings")}</h2></div>
         <div className="panel-head-actions">
           {saveStatus !== "idle" && <small className={`save-status ${saveStatus}`}>
-            {saveStatus === "saving" ? "Enregistrement…" : saveStatus === "saved" ? "Enregistré" : "Échec de l’enregistrement"}
+            {saveStatus === "saving" ? t("saving") : saveStatus === "saved" ? t("saved") : t("saveFailed")}
           </small>}
           <button className="icon-btn compact" onClick={() => void close()}><CloseIcon /></button>
         </div>
       </div>
       <div className="panel-body" ref={panelBody}>
-        <Field label="Nom du tableau"><input className="text-input" value={draft.title} onChange={(event) => patch({ title: event.target.value })} /></Field>
-        <Field label="Description"><input className="text-input" value={draft.description} onChange={(event) => patch({ description: event.target.value })} maxLength={80} /></Field>
-        <Field label="Logo (tableau et favicon)">
+        <Field label={t("boardName")}><input className="text-input" value={draft.title} onChange={(event) => patch({ title: event.target.value })} /></Field>
+        <Field label={t("description")}><input className="text-input" value={draft.description} onChange={(event) => patch({ description: event.target.value })} maxLength={80} /></Field>
+        <Field label={t("logo")}>
           <BrandingUpload value={draft.logo} requestConfirm={requestConfirm} onUpload={onUploadLogo} onChange={(value) => patch({ logo: value }, true)} />
         </Field>
-        <Field label="Apparence"><Segment options={[["light", "Jour"], ["dark", "Nuit"]]} value={draft.theme} onChange={(value) => patch({ theme: value as Settings["theme"] }, true)} /></Field>
-        <Field label="Couleur d'accent"><div className="swatches">{accents.map((accent) => <button key={accent.id} className={`swatch ${draft.accent === accent.id ? "active" : ""}`} style={{ background: accent.css }} onClick={() => patch({ accent: accent.id }, true)} title={accent.name}>{draft.accent === accent.id && <CheckIcon />}</button>)}</div></Field>
-        <Field label={`Fond du mode ${theme === "dark" ? "nuit" : "jour"}`}>
+        <Field label={t("language")}><Segment options={[["fr", t("french")], ["en", t("english")]]} value={draft.language} onChange={(value) => patch({ language: value as Settings["language"] }, true)} /></Field>
+        <Field label={t("timeZone")}>
+          <select className="text-input" value={draft.timeZone} onChange={(event) => patch({ timeZone: event.target.value }, true)}>
+            {timeZones.map((timeZone) => <option key={timeZone} value={timeZone}>{timeZone}</option>)}
+          </select>
+        </Field>
+        <Field label={t("appearance")}><Segment options={[["light", t("day")], ["dark", t("night")]]} value={draft.theme} onChange={(value) => patch({ theme: value as Settings["theme"] }, true)} /></Field>
+        <Field label={t("accentColor")}><div className="swatches">{accents.map((accent) => <button key={accent.id} className={`swatch ${draft.accent === accent.id ? "active" : ""}`} style={{ background: accent.css }} onClick={() => patch({ accent: accent.id }, true)} title={accent.name}>{draft.accent === accent.id && <CheckIcon />}</button>)}</div></Field>
+        <Field label={theme === "dark" ? t("darkBackground") : t("lightBackground")}>
           <div className="preset-grid">{backgrounds[theme].map((item) => <button key={item.id} className={`preset ${draft[bgKey] === item.id ? "active" : ""}`} style={{ background: item.css }} onClick={() => patch({ [bgKey]: item.id, [bgTypeKey]: "gradient" }, true)}><span>{item.name}</span></button>)}</div>
           {draft[bgTypeKey] === "image" && draft[bgKey] ? (
             <div className={`background-editor ${bgPortrait ? "portrait" : "landscape"}`}>
@@ -189,19 +197,19 @@ export function SettingsPanel({
               />
               <div className="background-actions">
                 <button type="button" className="upload-btn" disabled={uploading} onClick={() => fileInput.current?.click()}>
-                  {uploading ? "Téléchargement..." : "Remplacer l’image"}
+                  {uploading ? t("uploading") : t("replaceImage")}
                 </button>
                 <button type="button" className="btn btn-danger" onClick={() => requestConfirm({
-                  title: "Retirer le fond",
-                  message: "Le fond d’écran reviendra à un dégradé prédéfini.",
-                  confirmLabel: "Retirer",
+                  title: t("removeBackground"),
+                  message: t("removeBackgroundText"),
+                  confirmLabel: t("remove"),
                   onConfirm: async () => patch({ [bgKey]: backgrounds[theme][0].id, [bgTypeKey]: "gradient" }, true),
-                })}>Retirer</button>
+                })}>{t("remove")}</button>
               </div>
             </div>
           ) : (
             <button type="button" className="upload-btn" disabled={uploading} onClick={() => fileInput.current?.click()}>
-              {uploading ? "Téléchargement..." : "Télécharger un fond"}
+              {uploading ? t("uploading") : t("uploadBackground")}
             </button>
           )}
           <input
@@ -223,11 +231,11 @@ export function SettingsPanel({
             }}
           />
         </Field>
-        <Field label={`Opacité ${Math.round((theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100)}%`}><input type="range" min="0" max="100" value={(theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100} onChange={(event) => patch(theme === "dark" ? { darkOverlay: Number(event.target.value) / 100 } : { lightOverlay: Number(event.target.value) / 100 })} /></Field>
-        <Field label="Style des cartes"><Segment options={[["glass", "Verre"], ["solid", "Opaque"]]} value={draft.cardStyle} onChange={(value) => patch({ cardStyle: value as Settings["cardStyle"] }, true)} /></Field>
-        <Field label="Mise en page responsive">
+        <Field label={t("opacity", { value: Math.round((theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100) })}><input type="range" min="0" max="100" value={(theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100} onChange={(event) => patch(theme === "dark" ? { darkOverlay: Number(event.target.value) / 100 } : { lightOverlay: Number(event.target.value) / 100 })} /></Field>
+        <Field label={t("cardStyle")}><Segment options={[["glass", t("glass")], ["solid", t("solid")]]} value={draft.cardStyle} onChange={(value) => patch({ cardStyle: value as Settings["cardStyle"] }, true)} /></Field>
+        <Field label={t("responsiveLayout")}>
           <label className="layout-min-width">
-            <span>Largeur minimale d’une carte</span>
+            <span>{t("minCardWidth")}</span>
             <span className="number-unit">
               <input
                 className="text-input"
@@ -242,11 +250,11 @@ export function SettingsPanel({
             </span>
           </label>
           <div className="layout-settings">
-            <div className="layout-settings-head"><span>Écran</span><span>Largeur</span><span>Max colonnes</span></div>
+            <div className="layout-settings-head"><span>{t("screen")}</span><span>{t("width")}</span><span>{t("maxColumns")}</span></div>
             {([
-              ["Desktop", "shellWidthDesktop", "shellWidthDesktopUnit", "gridColumnsDesktop"],
-              ["Tablette", "shellWidthTablet", "shellWidthTabletUnit", "gridColumnsTablet"],
-              ["Mobile", "shellWidthMobile", "shellWidthMobileUnit", "gridColumnsMobile"],
+              [t("desktop"), "shellWidthDesktop", "shellWidthDesktopUnit", "gridColumnsDesktop"],
+              [t("tablet"), "shellWidthTablet", "shellWidthTabletUnit", "gridColumnsTablet"],
+              [t("mobile"), "shellWidthMobile", "shellWidthMobileUnit", "gridColumnsMobile"],
             ] as const).map(([label, widthKey, unitKey, columnsKey]) => (
               <div className="layout-settings-row" key={label}>
                 <span>{label}</span>
@@ -288,7 +296,7 @@ export function SettingsPanel({
               </div>
             ))}
           </div>
-          <p className="field-help">La largeur est un maximum. Le nombre de colonnes diminue automatiquement avant qu’une carte passe sous la largeur minimale. Desktop &gt; 1060 px, tablette de 521 à 1060 px, mobile ≤ 520 px.</p>
+          <p className="field-help">{t("layoutHelp")}</p>
           <button
             type="button"
             className="upload-btn"
@@ -305,16 +313,16 @@ export function SettingsPanel({
               cardMinWidth: defaultSettings.cardMinWidth,
             }, true)}
           >
-            Remettre la mise en page par défaut
+            {t("resetLayout")}
           </button>
         </Field>
-        <label className="toggle-row settings-clock"><span>Afficher l’horloge</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked }, true)} /></label>
-        <Field label="Favoris (import / export)">
+        <label className="toggle-row settings-clock"><span>{t("showClock")}</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked }, true)} /></label>
+        <Field label={t("bookmarks")}>
           <div className="branding-upload">
-            <button type="button" className="upload-btn" disabled={bookmarkBusy} onClick={handleExport}>Exporter (.html)</button>
-            <button type="button" className="upload-btn" disabled={bookmarkBusy} onClick={() => importInput.current?.click()}>{bookmarkBusy ? "Traitement..." : "Importer un fichier"}</button>
+            <button type="button" className="upload-btn" disabled={bookmarkBusy} onClick={handleExport}>{t("exportHtml")}</button>
+            <button type="button" className="upload-btn" disabled={bookmarkBusy} onClick={() => importInput.current?.click()}>{bookmarkBusy ? t("processing") : t("importFile")}</button>
             <input ref={importInput} type="file" accept=".html,text/html" hidden onChange={handleImport} />
-            <p className="field-help">Fichier de favoris d’un navigateur (format Netscape). 1er niveau → page, 2e → catégorie, niveaux suivants regroupés avec « / ».{bookmarkMessage ? ` ${bookmarkMessage}` : ""}</p>
+            <p className="field-help">{t("bookmarksHelp")}{bookmarkMessage ? ` ${bookmarkMessage}` : ""}</p>
           </div>
         </Field>
       </div>

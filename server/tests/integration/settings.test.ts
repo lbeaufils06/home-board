@@ -26,6 +26,8 @@ const settings = {
   gridColumnsTablet: 3,
   gridColumnsMobile: 2,
   cardMinWidth: 210,
+  language: "en",
+  timeZone: "America/New_York",
 };
 
 describe("API settings", () => {
@@ -57,6 +59,8 @@ describe("API settings", () => {
       gridColumnsTablet: 4,
       gridColumnsMobile: 2,
       cardMinWidth: 160,
+      language: "fr",
+      timeZone: "Europe/Paris",
     });
   });
 
@@ -89,6 +93,8 @@ describe("API settings", () => {
     [{ ...settings, gridColumnsMobile: 9 }],
     [{ ...settings, cardMinWidth: 139 }],
     [{ ...settings, cardMinWidth: 400.5 }],
+    [{ ...settings, language: "de" }],
+    [{ ...settings, timeZone: "Mars/Olympus" }],
   ])("refuse les réglages invalides : %o", async (body) => {
     const response = await request(app)
       .put("/api/settings")

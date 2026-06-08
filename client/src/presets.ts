@@ -29,6 +29,32 @@ export const backgrounds = {
   ],
 } as const;
 
+const fallbackTimeZones = [
+  "Europe/Paris",
+  "Europe/London",
+  "Europe/Berlin",
+  "UTC",
+  "America/New_York",
+  "America/Chicago",
+  "America/Denver",
+  "America/Los_Angeles",
+  "America/Toronto",
+  "America/Sao_Paulo",
+  "Asia/Dubai",
+  "Asia/Kolkata",
+  "Asia/Shanghai",
+  "Asia/Tokyo",
+  "Australia/Sydney",
+  "Pacific/Auckland",
+] as const;
+
+const intlWithTimeZones = Intl as typeof Intl & {
+  supportedValuesOf?: (key: "timeZone") => string[];
+};
+
+export const timeZones = intlWithTimeZones.supportedValuesOf?.("timeZone")
+  ?? [...fallbackTimeZones];
+
 // Logo livré avec l'app (client/public/logo.png), utilisé pour le header et le
 // favicon tant qu'aucun logo personnalisé n'a été enregistré dans les réglages.
 export const defaultLogo = "/logo.png";
@@ -46,6 +72,8 @@ export const defaultSettings: Settings = {
   shellWidthMobile: 100, shellWidthMobileUnit: "%",
   gridColumnsDesktop: 5, gridColumnsTablet: 4, gridColumnsMobile: 2,
   cardMinWidth: 160,
+  language: "fr",
+  timeZone: "Europe/Paris",
 };
 
 export function getBackground(settings: Settings): string {

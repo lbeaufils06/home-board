@@ -2,10 +2,12 @@ import { PencilIcon } from "@/components/icons";
 import { IconTile } from "@/components/board/IconTile";
 import type { DnD } from "@/dnd";
 import type { BoardLink } from "@/types";
+import { useI18n } from "@/i18n";
 
 export function LinkCard({ link, editable, dnd, isSource, onEdit }: {
   link: BoardLink; editable: boolean; dnd: DnD; isSource: boolean; onEdit: (link: BoardLink) => void;
 }) {
+  const { t } = useI18n();
   return <a
     className={`card${isSource ? " dnd-source" : ""}`}
     href={link.url}
@@ -20,6 +22,6 @@ export function LinkCard({ link, editable, dnd, isSource, onEdit }: {
   >
     <IconTile link={link} />
     <div className="card-body"><div className="card-title">{link.title}</div>{link.description && <div className="card-desc">{link.description}</div>}</div>
-    {editable && <button className="card-edit" title="Modifier" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); onEdit(link); }}><PencilIcon /></button>}
+    {editable && <button className="card-edit" title={t("edit")} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); onEdit(link); }}><PencilIcon /></button>}
   </a>;
 }

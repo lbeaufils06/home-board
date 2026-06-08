@@ -136,3 +136,17 @@ export function readUrl(value: unknown): string {
 
   return url;
 }
+
+export function readTimeZone(
+  value: unknown,
+  fieldName: string,
+): string {
+  const timeZone = readNonEmptyString(value, fieldName);
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone }).format();
+  } catch {
+    invalidRequest(`Le champ "${fieldName}" doit être un fuseau horaire IANA valide`);
+  }
+
+  return timeZone;
+}

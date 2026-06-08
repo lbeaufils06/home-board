@@ -10,6 +10,7 @@ import { useHistorySync } from "@/hooks/useHistorySync";
 import { useLatest } from "@/hooks/useLatest";
 import { generateId } from "@/lib/id";
 import { matchesQuery } from "@/lib/search";
+import { I18nProvider, translate } from "@/i18n";
 import type { BoardLink, Category, Page } from "@/types";
 
 type NameEditor = { kind: "page"; item?: Page } | { kind: "category"; item?: Category };
@@ -34,6 +35,8 @@ export default function App() {
   const emptyImportInput = useRef<HTMLInputElement>(null);
   const [locked, setLocked] = useState(() => localStorage.getItem("homeboard.locked") !== "false");
   const editable = !locked;
+  const t = (key: Parameters<typeof translate>[1], variables?: Parameters<typeof translate>[2]) =>
+    translate(settings.language, key, variables);
 
   const toggleLock = () => setLocked((current) => {
     const next = !current;
@@ -226,8 +229,8 @@ export default function App() {
 
   const deletePage = (page: Page) => {
     openConfirm({
-      title: "Supprimer la page",
-      message: `« ${page.name} » et tout son contenu seront définitivement supprimés.`,
+      title: t("deletePage"),
+      message: t("deletePageText", { name: page.name }),
       onConfirm: async () => {
         await api.pages.remove(page.id);
         await load();
@@ -236,8 +239,8 @@ export default function App() {
   };
   const deleteCategory = (category: Category) => {
     openConfirm({
-      title: "Supprimer la catégorie",
-      message: `« ${category.name} » et ses liens seront définitivement supprimés.`,
+      title: t("deleteCategory"),
+      message: t("deleteCategoryText", { name: category.name }),
       onConfirm: async () => {
         await api.categories.remove(category.id);
         await load();
@@ -257,8 +260,8 @@ export default function App() {
     const item = linkEditor?.item;
     if (!item) return;
     openConfirm({
-      title: "Supprimer le lien",
-      message: `« ${item.title} » sera définitivement supprimé.`,
+      title: t("deleteLink"),
+      message: t("deleteLinkText", { name: item.title }),
       onConfirm: async () => {
         await api.links.remove(item.id);
         setLinkEditor(null);
@@ -299,29 +302,29 @@ export default function App() {
     "--grid-column-width-mobile": gridColumnWidth(settings.gridColumnsMobile),
     "--card-min-width": `${settings.cardMinWidth}px`,
   } as CSSProperties;
-  return <div className={`app${editable ? " editable" : ""}`} style={layoutStyle}>
+  return <I18nProvider language={settings.language}><div className={`app${editable ? " editable" : ""}`} style={layoutStyle}>
     <div className="background" style={{ background: getBackground(settings) }} />
     <div className="background-overlay" style={{ opacity: overlay }} />
     <main className="shell">
       <Topbar settings={settings} query={query} onQuery={updateQuery} locked={locked} themeSaving={themeSaving} onToggleLock={toggleLock} onTheme={() => void toggleTheme()} onSettings={openSettings} />
 
-      {error && <div className="notice"><div><strong>Connexion au serveur impossible</strong><span>{error}</span></div><button className="btn" onClick={() => void load()}>Réessayer</button></div>}
-      {loading ? <div className="loading"><span /><p>Chargement du tableau...</p></div> : <>
-        <Hero visible={settings.showClock && !query} />
+      {error && <div className="notice"><div><strong>{t("connectionFailed")}</strong><span>{error}</span></div><button className="btn" onClick={() => void load()}>{t("retry")}</button></div>}
+      {loading ? <div className="loading"><span /><p>{t("loading")}</p></div> : <>
+        <Hero visible={settings.showClock && !query} timeZone={settings.timeZone} />
         {!query && <Tabs pages={sortedPages} activeId={activeId} editable={editable} dnd={dnd} draggingPageId={dnd.draggingPageId} onSelect={selectPage} onAdd={() => openNameEditor({ kind: "page" })} onEdit={(item) => openNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />}
-        {pages.length === 0 ? <Empty title="Votre tableau est prêt" text="Créez une première page ou importez les favoris de votre navigateur.">
+        {pages.length === 0 ? <Empty title={t("boardReady")} text={t("boardReadyText")}>
           <div className="empty-actions">
-            <button className="btn btn-primary" onClick={() => openNameEditor({ kind: "page" })}><PlusIcon /> Créer une page</button>
+            <button className="btn btn-primary" onClick={() => openNameEditor({ kind: "page" })}><PlusIcon /> {t("createPage")}</button>
             <button className="btn" disabled={importingBookmarks} onClick={() => emptyImportInput.current?.click()}>
-              {importingBookmarks ? "Import en cours..." : "Importer des favoris"}
+              {importingBookmarks ? t("importing") : t("importBookmarks")}
             </button>
             <input ref={emptyImportInput} type="file" accept=".html,text/html" hidden onChange={importBookmarksFromEmpty} />
           </div>
         </Empty> : <>
           {displayCategories.map((category) => <CategorySection key={category.id} category={category} query={query} editable={editable} dnd={dnd} draggingId={dnd.draggingId} draggingCatId={dnd.draggingCatId} links={links.filter((link) => link.categoryId === category.id)} onAdd={(item) => openNewLink(item.id)} onEditCategory={(item) => openNameEditor({ kind: "category", item })} onDeleteCategory={(item) => void deleteCategory(item)} onEditLink={(item) => openLinkEditor({ item, categoryId: item.categoryId })} />)}
-          {editable && !query && <button className="add-category" onClick={() => openNameEditor({ kind: "category" })}><PlusIcon /> Nouvelle catégorie</button>}
-          {!query && activeCategories.length === 0 && <Empty title="Cette page est vide" text="Ajoutez une catégorie pour commencer à construire votre tableau." />}
-          {query && visibleCount === 0 && <Empty title="Aucun résultat" text={`Aucun lien ne correspond à « ${query} ».`} />}
+          {editable && !query && <button className="add-category" onClick={() => openNameEditor({ kind: "category" })}><PlusIcon /> {t("newCategory")}</button>}
+          {!query && activeCategories.length === 0 && <Empty title={t("emptyPage")} text={t("emptyPageText")} />}
+          {query && visibleCount === 0 && <Empty title={t("noResults")} text={t("noResultsText", { query })} />}
         </>}
       </>}
     </main>
@@ -381,5 +384,5 @@ export default function App() {
     />}
     <ScrollToTop hidden={settingsOpen || !!nameEditor || !!linkEditor || !!confirm} />
     <DragOverlay drag={dnd.drag} ghostRef={dnd.ghostRef} indicatorRef={dnd.indicatorRef} />
-  </div>;
+  </div></I18nProvider>;
 }
