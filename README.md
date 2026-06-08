@@ -263,3 +263,9 @@ Un template est fourni dans [`.gitea/template-unraid/my-home-board.xml`](.gitea/
 2. Sur Unraid → **Docker** → **Add Container** → importer le template XML.
 3. Ajuster le port hôte si `3000` est déjà pris.
 4. Le chemin de données est pré-rempli sur `/mnt/user/appdata/home-board`.
+
+---
+
+## 📜 Licence
+
+Sous licence MIT — voir [LICENSE](LICENSE).
