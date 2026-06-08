@@ -21,7 +21,7 @@
     l'uid 1000 (voir la section Données ci-dessous).
   </Overview>
   <Category>Productivity:</Category>
-  <Icon/>
+  <Icon>https://raw.githubusercontent.com/lbeaufils06/icon/refs/heads/main/homeboard250.png</Icon>
   <WebUI>http://[IP]:[PORT:3000]/</WebUI>
   <TemplateURL/>
   <Support/>
