@@ -80,28 +80,39 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
       }
     };
 
-    // Pendant le glissement d'un onglet, fait défiler le ruban horizontalement
-    // quand le pointeur approche d'un bord — pour pouvoir déposer au-delà de la
-    // zone visible. Tourne en continu (même pointeur immobile) tant que le drag
-    // d'onglet est actif, et réévalue la cible car les onglets glissent dessous.
+    // Fait défiler le ruban horizontalement quand un élément glissé survole sa
+    // hauteur près d'un bord. La cible est réévaluée en continu car les onglets
+    // défilent sous le pointeur, même quand celui-ci reste immobile.
     const EDGE = 56;
     const autoScrollTick = () => {
       const track = document.querySelector<HTMLElement>(".tabs-track");
-      if (track && s.started && s.mode === "tab") {
+      if (track && s.started) {
         const rect = track.getBoundingClientRect();
         const { x, y } = pointer.current;
         let delta = 0;
-        if (x < rect.left + EDGE) delta = -Math.ceil(2 + Math.min(1, (rect.left + EDGE - x) / EDGE) * 16);
-        else if (x > rect.right - EDGE) delta = Math.ceil(2 + Math.min(1, (x - (rect.right - EDGE)) / EDGE) * 16);
+        const overTrack = y >= rect.top && y <= rect.bottom;
+        if (overTrack && x >= rect.left && x < rect.left + EDGE) {
+          delta = -Math.ceil(2 + Math.min(1, (rect.left + EDGE - x) / EDGE) * 16);
+        } else if (overTrack && x <= rect.right && x > rect.right - EDGE) {
+          delta = Math.ceil(2 + Math.min(1, (x - (rect.right - EDGE)) / EDGE) * 16);
+        }
         if (delta !== 0) {
           const before = track.scrollLeft;
           // « instant » : ignore le scroll-behavior:smooth du CSS, sinon le
           // défilement par image s'anime et n'avance pas.
           track.scrollBy({ left: delta, behavior: "instant" });
           if (track.scrollLeft !== before) {
-            const hit = hitTestTabDrop(x, y);
-            s.target = { kind: "tab", index: hit.index };
-            showIndicator(hit.indicator);
+            if (s.mode === "tab") {
+              const hit = hitTestTabDrop(x, y);
+              s.target = { kind: "tab", index: hit.index };
+              showIndicator(hit.indicator);
+            } else {
+              const tab = hitTestTab(x, y);
+              if (tab) {
+                s.target = { kind: "page", pageId: tab.pageId };
+                showIndicator(tab.indicator);
+              }
+            }
           }
         }
       }
@@ -119,7 +130,7 @@ export function useDnD(editable: boolean, commit: DnDCommit) {
         s.mode === "tab" ? { mode: "tab", page: s.page! } :
         { mode: "card", link: s.link! },
       );
-      if (s.mode === "tab") autoScrollRaf.current = requestAnimationFrame(autoScrollTick);
+      autoScrollRaf.current = requestAnimationFrame(autoScrollTick);
       requestAnimationFrame(() => positionGhost(x, y));
     };
 

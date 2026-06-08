@@ -587,10 +587,9 @@ body.dnd-active * { cursor: grabbing !important; }
 .card { -webkit-user-drag: none; -webkit-touch-callout: none; }
 .tile img { -webkit-user-drag: none; pointer-events: none; }
 .app.editable .card { cursor: pointer; user-select: none; -webkit-user-select: none; }
-/* touch-action: none sur les onglets : évite que le navigateur interprète
-   le long-press comme un scroll avant que le DnD démarre. Les onglets
-   sont petits, le scroll depuis un onglet n'est pas un cas d'usage. */
-.app.editable .tab { touch-action: none; }
+/* Autorise le pan horizontal du ruban même en mode édition. Le hook DnD ne
+   bloque le geste natif qu'après le démarrage réel du glisser-déposer. */
+.app.editable .tab { touch-action: pan-x; }
 .card.dnd-source { opacity: .32; }
 .tab.dnd-source { opacity: .4; }
 .section.cat-dragging { opacity: .4; }
