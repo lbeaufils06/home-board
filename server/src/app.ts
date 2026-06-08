@@ -2,6 +2,7 @@ import path from "node:path";
 import express from "express";
 import { errorHandler } from "./middlewares/errorHandler";
 import { notFoundHandler } from "./middlewares/notFoundHandler";
+import bookmarkRoutes from "./routes/bookmarkRoutes";
 import categoryRoutes from "./routes/categoryRoutes";
 import healthRoutes from "./routes/healthRoutes";
 import linkRoutes from "./routes/linkRoutes";
@@ -23,6 +24,7 @@ app.use("/api/pages", pageRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/links", linkRoutes);
 app.use("/api/settings", settingsRoutes);
+app.use("/api", bookmarkRoutes);
 
 // En production, servir le build React et renvoyer index.html pour toutes les routes non-API (SPA).
 if (env.isProduction) {
