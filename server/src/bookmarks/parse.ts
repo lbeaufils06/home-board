@@ -9,6 +9,7 @@ export type ParsedBookmark = {
   title: string;
   url: string;
   image: string | null;
+  description: string | null;
 };
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -66,6 +67,7 @@ export function parseBookmarks(html: string): ParsedBookmark[] {
         title: decodeEntities(match[3]).trim() || href,
         url: href,
         image: readImage(match[2]),
+        description: readAttribute(match[2], "data-desc")?.trim() || null,
       });
     } else if (tag.startsWith("<dl")) {
       stack.push(pendingFolder ?? "");

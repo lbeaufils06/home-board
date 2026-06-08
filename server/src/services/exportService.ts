@@ -54,6 +54,7 @@ export function exportBookmarks(): string {
           title: link.title,
           url: link.url,
           image: link.icon,
+          description: link.description,
         });
       }
     }

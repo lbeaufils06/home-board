@@ -6,6 +6,7 @@ export type ExportLink = {
   title: string;
   url: string;
   image: string | null;
+  description: string | null;
 };
 export type ExportFolder = {
   name: string;
@@ -32,7 +33,10 @@ function renderFolder(folder: ExportFolder, indent: string): string {
     const image = link.image && !/^data:image\//i.test(link.image)
       ? ` data-img="${escapeHtml(link.image)}"`
       : "";
-    out += `${inner}<DT><A HREF="${escapeHtml(link.url)}"${image}>${escapeHtml(link.title)}</A>\n`;
+    const description = link.description
+      ? ` data-desc="${escapeHtml(link.description)}"`
+      : "";
+    out += `${inner}<DT><A HREF="${escapeHtml(link.url)}"${image}${description}>${escapeHtml(link.title)}</A>\n`;
   }
 
   out += `${indent}</DL><p>\n`;

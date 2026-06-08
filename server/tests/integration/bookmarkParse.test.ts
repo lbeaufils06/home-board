@@ -15,9 +15,20 @@ describe("parseBookmarks", () => {
     </DL><p>`;
 
     expect(parseBookmarks(html)).toEqual([
-      { path: ["Niveau1"], title: "A", url: "https://a.test/", image: null },
-      { path: ["Niveau1", "Niveau2"], title: "B", url: "https://b.test/", image: null },
+      { path: ["Niveau1"], title: "A", url: "https://a.test/", image: null, description: null },
+      { path: ["Niveau1", "Niveau2"], title: "B", url: "https://b.test/", image: null, description: null },
     ]);
+  });
+
+  it("conserve la description via data-desc", () => {
+    const html = `<DL><p>
+      <DT><A HREF="https://a.test/" DATA-DESC="Tom &amp; Jerry">A</A>
+      <DT><A HREF="https://b.test/">B</A>
+    </DL><p>`;
+
+    const [a, b] = parseBookmarks(html);
+    expect(a.description).toBe("Tom & Jerry");
+    expect(b.description).toBeNull();
   });
 
   it("ignore ICON et conserve uniquement une URL data-img valide", () => {
