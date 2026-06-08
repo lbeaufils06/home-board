@@ -60,7 +60,7 @@ cp .env.example server/.env
 npm run dev
 ```
 
-Le client Vite démarre sur **http://localhost:5173**, le serveur Express sur **http://localhost:5151** (valeurs du `.env`).  
+Le client Vite démarre sur **http://localhost:5173**, le serveur Express sur **http://localhost:3000** (valeurs du `.env`).  
 Les deux ports se configurent dans le `.env` à la racine : `CLIENT_PORT` (client) et `PORT` (serveur). Le proxy Vite redirige `/api` et `/uploads` vers le port du serveur — aucune configuration CORS requise.
 
 ### Commandes disponibles
