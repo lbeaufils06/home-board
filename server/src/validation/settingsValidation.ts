@@ -11,9 +11,35 @@ import {
 
 const themes = ["dark", "light"] as const;
 const cardStyles = ["glass", "solid"] as const;
+const layoutUnits = ["%", "px"] as const;
+
+function readLayoutWidth(
+  value: unknown,
+  unit: "%" | "px",
+  fieldName: string,
+): number {
+  return unit === "%"
+    ? readIntegerInRange(value, fieldName, 10, 100)
+    : readIntegerInRange(value, fieldName, 320, 2400);
+}
 
 export function parseSettings(body: unknown): Settings {
   const data = readObject(body);
+  const shellWidthDesktopUnit = readEnum(
+    data.shellWidthDesktopUnit,
+    "shellWidthDesktopUnit",
+    layoutUnits,
+  );
+  const shellWidthTabletUnit = readEnum(
+    data.shellWidthTabletUnit,
+    "shellWidthTabletUnit",
+    layoutUnits,
+  );
+  const shellWidthMobileUnit = readEnum(
+    data.shellWidthMobileUnit,
+    "shellWidthMobileUnit",
+    layoutUnits,
+  );
 
   return {
     title: readNonEmptyString(data.title, "title"),
@@ -39,24 +65,24 @@ export function parseSettings(body: unknown): Settings {
       0,
       1,
     ),
-    shellWidthDesktop: readIntegerInRange(
+    shellWidthDesktop: readLayoutWidth(
       data.shellWidthDesktop,
+      shellWidthDesktopUnit,
       "shellWidthDesktop",
-      50,
-      100,
     ),
-    shellWidthTablet: readIntegerInRange(
+    shellWidthDesktopUnit,
+    shellWidthTablet: readLayoutWidth(
       data.shellWidthTablet,
+      shellWidthTabletUnit,
       "shellWidthTablet",
-      50,
-      100,
     ),
-    shellWidthMobile: readIntegerInRange(
+    shellWidthTabletUnit,
+    shellWidthMobile: readLayoutWidth(
       data.shellWidthMobile,
+      shellWidthMobileUnit,
       "shellWidthMobile",
-      50,
-      100,
     ),
+    shellWidthMobileUnit,
     gridColumnsDesktop: readIntegerInRange(
       data.gridColumnsDesktop,
       "gridColumnsDesktop",

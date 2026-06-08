@@ -2,6 +2,7 @@ import { db } from "../db/database";
 
 export type Theme = "dark" | "light";
 export type CardStyle = "glass" | "solid";
+export type LayoutUnit = "%" | "px";
 
 export type Settings = {
   title: string;
@@ -18,8 +19,11 @@ export type Settings = {
   darkOverlay: number;
   lightOverlay: number;
   shellWidthDesktop: number;
+  shellWidthDesktopUnit: LayoutUnit;
   shellWidthTablet: number;
+  shellWidthTabletUnit: LayoutUnit;
   shellWidthMobile: number;
+  shellWidthMobileUnit: LayoutUnit;
   gridColumnsDesktop: number;
   gridColumnsTablet: number;
   gridColumnsMobile: number;
@@ -41,8 +45,11 @@ type SettingsRow = {
   dark_overlay: number;
   light_overlay: number;
   shell_width_desktop: number;
+  shell_width_desktop_unit: LayoutUnit;
   shell_width_tablet: number;
+  shell_width_tablet_unit: LayoutUnit;
   shell_width_mobile: number;
+  shell_width_mobile_unit: LayoutUnit;
   grid_columns_desktop: number;
   grid_columns_tablet: number;
   grid_columns_mobile: number;
@@ -65,8 +72,11 @@ function mapSettings(row: SettingsRow): Settings {
     darkOverlay: row.dark_overlay,
     lightOverlay: row.light_overlay,
     shellWidthDesktop: row.shell_width_desktop,
+    shellWidthDesktopUnit: row.shell_width_desktop_unit,
     shellWidthTablet: row.shell_width_tablet,
+    shellWidthTabletUnit: row.shell_width_tablet_unit,
     shellWidthMobile: row.shell_width_mobile,
+    shellWidthMobileUnit: row.shell_width_mobile_unit,
     gridColumnsDesktop: row.grid_columns_desktop,
     gridColumnsTablet: row.grid_columns_tablet,
     gridColumnsMobile: row.grid_columns_mobile,
@@ -83,7 +93,9 @@ export function findSettings(): Settings {
       SELECT title, description, theme, accent, card_style, show_clock,
              logo, dark_bg_type, dark_bg_value, light_bg_type,
              light_bg_value, dark_overlay, light_overlay,
-             shell_width_desktop, shell_width_tablet, shell_width_mobile,
+             shell_width_desktop, shell_width_desktop_unit,
+             shell_width_tablet, shell_width_tablet_unit,
+             shell_width_mobile, shell_width_mobile_unit,
              grid_columns_desktop, grid_columns_tablet, grid_columns_mobile,
              card_min_width
       FROM settings
@@ -102,11 +114,13 @@ export function updateSettings(settings: Settings): Settings {
       id, title, description, theme, accent, card_style, show_clock,
       logo, dark_bg_type, dark_bg_value, light_bg_type,
       light_bg_value, dark_overlay, light_overlay,
-      shell_width_desktop, shell_width_tablet, shell_width_mobile,
+      shell_width_desktop, shell_width_desktop_unit,
+      shell_width_tablet, shell_width_tablet_unit,
+      shell_width_mobile, shell_width_mobile_unit,
       grid_columns_desktop, grid_columns_tablet, grid_columns_mobile,
       card_min_width
     )
-    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       title = excluded.title,
       description = excluded.description,
@@ -122,8 +136,11 @@ export function updateSettings(settings: Settings): Settings {
       dark_overlay = excluded.dark_overlay,
       light_overlay = excluded.light_overlay,
       shell_width_desktop = excluded.shell_width_desktop,
+      shell_width_desktop_unit = excluded.shell_width_desktop_unit,
       shell_width_tablet = excluded.shell_width_tablet,
+      shell_width_tablet_unit = excluded.shell_width_tablet_unit,
       shell_width_mobile = excluded.shell_width_mobile,
+      shell_width_mobile_unit = excluded.shell_width_mobile_unit,
       grid_columns_desktop = excluded.grid_columns_desktop,
       grid_columns_tablet = excluded.grid_columns_tablet,
       grid_columns_mobile = excluded.grid_columns_mobile,
@@ -145,8 +162,11 @@ export function updateSettings(settings: Settings): Settings {
     settings.darkOverlay,
     settings.lightOverlay,
     settings.shellWidthDesktop,
+    settings.shellWidthDesktopUnit,
     settings.shellWidthTablet,
+    settings.shellWidthTabletUnit,
     settings.shellWidthMobile,
+    settings.shellWidthMobileUnit,
     settings.gridColumnsDesktop,
     settings.gridColumnsTablet,
     settings.gridColumnsMobile,

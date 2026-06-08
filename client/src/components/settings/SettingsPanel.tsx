@@ -241,24 +241,38 @@ export function SettingsPanel({
           <div className="layout-settings">
             <div className="layout-settings-head"><span>Écran</span><span>Largeur</span><span>Max colonnes</span></div>
             {([
-              ["Desktop", "shellWidthDesktop", "gridColumnsDesktop"],
-              ["Tablette", "shellWidthTablet", "gridColumnsTablet"],
-              ["Mobile", "shellWidthMobile", "gridColumnsMobile"],
-            ] as const).map(([label, widthKey, columnsKey]) => (
+              ["Desktop", "shellWidthDesktop", "shellWidthDesktopUnit", "gridColumnsDesktop"],
+              ["Tablette", "shellWidthTablet", "shellWidthTabletUnit", "gridColumnsTablet"],
+              ["Mobile", "shellWidthMobile", "shellWidthMobileUnit", "gridColumnsMobile"],
+            ] as const).map(([label, widthKey, unitKey, columnsKey]) => (
               <div className="layout-settings-row" key={label}>
                 <span>{label}</span>
-                <label className="number-unit">
+                <div className="width-control">
                   <input
                     className="text-input"
                     type="number"
-                    min="50"
-                    max="100"
+                    min={draft[unitKey] === "%" ? 10 : 320}
+                    max={draft[unitKey] === "%" ? 100 : 2400}
                     step="1"
                     value={draft[widthKey]}
                     onChange={(event) => patch({ [widthKey]: Number(event.target.value) })}
                   />
-                  <span>%</span>
-                </label>
+                  <select
+                    className="unit-select"
+                    value={draft[unitKey]}
+                    onChange={(event) => {
+                      const unit = event.target.value as Settings[typeof unitKey];
+                      const current = draft[widthKey];
+                      const width = unit === "%"
+                        ? Math.min(100, Math.max(10, current))
+                        : Math.min(2400, Math.max(320, current));
+                      patch({ [widthKey]: width, [unitKey]: unit }, true);
+                    }}
+                  >
+                    <option value="%">%</option>
+                    <option value="px">px</option>
+                  </select>
+                </div>
                 <input
                   className="text-input"
                   type="number"
@@ -271,7 +285,7 @@ export function SettingsPanel({
               </div>
             ))}
           </div>
-          <p className="field-help">Le nombre de colonnes diminue automatiquement avant qu’une carte passe sous la largeur minimale. Desktop &gt; 1060 px, tablette de 521 à 1060 px, mobile ≤ 520 px.</p>
+          <p className="field-help">La largeur est un maximum. Le nombre de colonnes diminue automatiquement avant qu’une carte passe sous la largeur minimale. Desktop &gt; 1060 px, tablette de 521 à 1060 px, mobile ≤ 520 px.</p>
         </Field>
         <label className="toggle-row settings-clock"><span>Afficher l’horloge</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked }, true)} /></label>
         <Field label="Favoris (import / export)">

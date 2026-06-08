@@ -291,9 +291,9 @@ export default function App() {
   const gridColumnWidth = (columns: number) =>
     `calc(${100 / columns}% - ${((columns - 1) * 12) / columns}px)`;
   const layoutStyle = {
-    "--shell-width-desktop": `${settings.shellWidthDesktop}%`,
-    "--shell-width-tablet": `${settings.shellWidthTablet}%`,
-    "--shell-width-mobile": `${settings.shellWidthMobile}%`,
+    "--shell-width-desktop": `${settings.shellWidthDesktop}${settings.shellWidthDesktopUnit}`,
+    "--shell-width-tablet": `${settings.shellWidthTablet}${settings.shellWidthTabletUnit}`,
+    "--shell-width-mobile": `${settings.shellWidthMobile}${settings.shellWidthMobileUnit}`,
     "--grid-column-width-desktop": gridColumnWidth(settings.gridColumnsDesktop),
     "--grid-column-width-tablet": gridColumnWidth(settings.gridColumnsTablet),
     "--grid-column-width-mobile": gridColumnWidth(settings.gridColumnsMobile),

@@ -41,9 +41,11 @@ export const defaultSettings: Settings = {
   darkBgType: "gradient", darkBgValue: "g-midnight",
   lightBgType: "gradient", lightBgValue: "lg-daylight",
   darkOverlay: 0.35, lightOverlay: 0.3,
-  shellWidthDesktop: 88, shellWidthTablet: 94, shellWidthMobile: 100,
-  gridColumnsDesktop: 4, gridColumnsTablet: 3, gridColumnsMobile: 1,
-  cardMinWidth: 190,
+  shellWidthDesktop: 1180, shellWidthDesktopUnit: "px",
+  shellWidthTablet: 100, shellWidthTabletUnit: "%",
+  shellWidthMobile: 100, shellWidthMobileUnit: "%",
+  gridColumnsDesktop: 5, gridColumnsTablet: 3, gridColumnsMobile: 1,
+  cardMinWidth: 160,
 };
 
 export function getBackground(settings: Settings): string {

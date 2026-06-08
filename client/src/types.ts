@@ -20,6 +20,7 @@ export type BoardLink = {
 
 export type Theme = "dark" | "light";
 export type CardStyle = "glass" | "solid";
+export type LayoutUnit = "%" | "px";
 
 export type Settings = {
   title: string;
@@ -36,8 +37,11 @@ export type Settings = {
   darkOverlay: number;
   lightOverlay: number;
   shellWidthDesktop: number;
+  shellWidthDesktopUnit: LayoutUnit;
   shellWidthTablet: number;
+  shellWidthTabletUnit: LayoutUnit;
   shellWidthMobile: number;
+  shellWidthMobileUnit: LayoutUnit;
   gridColumnsDesktop: number;
   gridColumnsTablet: number;
   gridColumnsMobile: number;

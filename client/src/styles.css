@@ -4,13 +4,13 @@
   --font: "Manrope", system-ui, sans-serif;
   --display: "Space Grotesk", var(--font);
   --radius: 16px;
-  --shell-width-desktop: 88%;
-  --shell-width-tablet: 94%;
+  --shell-width-desktop: 1180px;
+  --shell-width-tablet: 100%;
   --shell-width-mobile: 100%;
-  --grid-column-width-desktop: calc(25% - 9px);
+  --grid-column-width-desktop: calc(20% - 9.6px);
   --grid-column-width-tablet: calc(33.333% - 8px);
   --grid-column-width-mobile: 100%;
-  --card-min-width: 190px;
+  --card-min-width: 160px;
 }
 
 [data-theme="dark"] {
@@ -72,7 +72,8 @@ button { color: inherit; }
 .shell {
   position: relative;
   z-index: 2;
-  width: var(--shell-width-desktop);
+  width: 100%;
+  max-width: var(--shell-width-desktop);
   margin: 0 auto;
   padding: clamp(22px, 4vw, 42px) clamp(16px, 3vw, 32px) 80px;
 }
@@ -569,6 +570,16 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .layout-settings-row + .layout-settings-row { border-top: 1px solid var(--border); }
 .layout-settings-row > span { color: var(--muted); font-size: 13px; font-weight: 700; }
 .layout-settings-row .text-input { min-width: 0; padding: 8px 9px; text-align: center; }
+.width-control { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 5px; }
+.unit-select {
+  min-width: 0;
+  padding: 8px 4px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  text-align: center;
+}
 .number-unit { position: relative; }
 .number-unit .text-input { padding-right: 25px; }
 .number-unit > span {
@@ -604,7 +615,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .btn-danger { margin-right: auto; color: #ef6975; background: transparent; border-color: transparent; }
 
 @media (max-width: 1060px) {
-  .shell { width: var(--shell-width-tablet); }
+  .shell { max-width: var(--shell-width-tablet); }
   .grid {
     grid-template-columns: repeat(
       auto-fill,
@@ -618,7 +629,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   .brand { flex: 1; }
 }
 @media (max-width: 520px) {
-  .shell { width: var(--shell-width-mobile); padding-inline: 14px; }
+  .shell { max-width: var(--shell-width-mobile); padding-inline: 14px; }
   .topbar { gap: 10px; }
   .topbar.stuck:not(.search-open) { margin-bottom: 84px; }
   .grid {
