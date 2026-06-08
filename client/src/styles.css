@@ -291,7 +291,7 @@ button { color: inherit; }
 .grid {
   display: grid;
   grid-template-columns: repeat(
-    auto-fit,
+    auto-fill,
     minmax(min(100%, max(var(--card-min-width), var(--grid-column-width-desktop))), 1fr)
   );
   gap: 12px;
@@ -607,7 +607,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   .shell { width: var(--shell-width-tablet); }
   .grid {
     grid-template-columns: repeat(
-      auto-fit,
+      auto-fill,
       minmax(min(100%, max(var(--card-min-width), var(--grid-column-width-tablet))), 1fr)
     );
   }
@@ -623,7 +623,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   .topbar.stuck:not(.search-open) { margin-bottom: 84px; }
   .grid {
     grid-template-columns: repeat(
-      auto-fit,
+      auto-fill,
       minmax(min(100%, max(var(--card-min-width), var(--grid-column-width-mobile))), 1fr)
     );
   }
