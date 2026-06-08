@@ -48,6 +48,17 @@ export function Topbar({ settings, query, onQuery, locked, themeSaving, onToggle
     }
   }, [stuck, stickySearchOpen]);
 
+  useEffect(() => {
+    if (!stickySearchOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!topbarRef.current?.contains(event.target as Node)) {
+        setStickySearchOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [stickySearchOpen]);
+
   return <header ref={topbarRef} className={`topbar${stuck ? " stuck" : ""}${stickySearchOpen ? " search-open" : ""}`}>
     <div className="brand">
       <img className="brand-mark brand-logo" src={resolveAssetUrl(settings.logo || defaultLogo)} alt={settings.title} />
