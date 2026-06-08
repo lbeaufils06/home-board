@@ -5,6 +5,7 @@ import { PlusIcon } from "@/components/icons";
 import { defaultSettings, getBackground } from "@/presets";
 import { DragOverlay, moveCategoryToPage, moveLinkToPage, reorderCategory, reorderLink, reorderPage, useDnD, type DnDCommit } from "@/dnd";
 import { useDocumentTheme } from "@/hooks/useDocumentTheme";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useHistorySync } from "@/hooks/useHistorySync";
 import { useLatest } from "@/hooks/useLatest";
 import { generateId } from "@/lib/id";
@@ -62,6 +63,7 @@ export default function App() {
 
   useEffect(() => { void load(); }, [load]);
   useDocumentTheme(settings);
+  useBodyScrollLock(settingsOpen || !!nameEditor || !!linkEditor);
 
   const activeCategories = useMemo(
     () => categories.filter((category) => category.pageId === activeId).sort((a, b) => a.position - b.position),
