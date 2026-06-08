@@ -149,10 +149,14 @@ export function SettingsPanel({
       draftRef.current = settings;
       setDraft(settings);
       setSaveStatus("idle");
-    } else {
-      panelBody.current?.scrollTo({ top: 0 });
     }
   }, [settings, open]);
+  // Remise en haut uniquement à l'ouverture du panneau : ne pas dépendre de
+  // `settings`, sinon chaque sauvegarde (déclenchée par un clic sur une option)
+  // re-scrollerait le panneau en haut.
+  useEffect(() => {
+    if (open) panelBody.current?.scrollTo({ top: 0 });
+  }, [open]);
   useEffect(() => () => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
   }, []);
