@@ -3,7 +3,7 @@ import { resolveAssetUrl } from "@/api";
 import { CustomSelect } from "@/components/common/CustomSelect";
 import { CheckIcon, CloseIcon } from "@/components/icons";
 import { BrandingUpload } from "@/components/settings/BrandingUpload";
-import { Field, Segment } from "@/components/settings/SettingsFields";
+import { Field, Section, Segment } from "@/components/settings/SettingsFields";
 import type { ConfirmRequest } from "@/components/modals/ConfirmModal";
 import { accents, backgrounds, defaultSettings, timeZones } from "@/presets";
 import { useI18n } from "@/i18n";
@@ -177,6 +177,7 @@ export function SettingsPanel({
         </div>
       </div>
       <div className="panel-body" ref={panelBody}>
+        <Section title={t("sectionGeneral")}>
         <Field label={t("boardName")}><input className="text-input" value={draft.title} onChange={(event) => patch({ title: event.target.value })} /></Field>
         <Field label={t("description")}><input className="text-input" value={draft.description} onChange={(event) => patch({ description: event.target.value })} maxLength={80} /></Field>
         <Field label={t("logo")}>
@@ -194,7 +195,9 @@ export function SettingsPanel({
             onChange={(timeZone) => patch({ timeZone }, true)}
           />
         </Field>
-        <Field label={t("appearance")}><Segment options={[["light", t("day")], ["dark", t("night")]]} value={draft.theme} onChange={(value) => patch({ theme: value as Settings["theme"] }, true)} /></Field>
+        </Section>
+        <Section title={t("appearance")}>
+        <Field label={t("themeMode")}><Segment options={[["light", t("day")], ["dark", t("night")]]} value={draft.theme} onChange={(value) => patch({ theme: value as Settings["theme"] }, true)} /></Field>
         <Field label={t("accentColor")}><div className="swatches">{accents.map((accent) => <button key={accent.id} className={`swatch ${draft.accent === accent.id ? "active" : ""}`} style={{ background: accent.css }} onClick={() => patch({ accent: accent.id }, true)} title={accent.name}>{draft.accent === accent.id && <CheckIcon />}</button>)}</div></Field>
         <Field label={theme === "dark" ? t("darkBackground") : t("lightBackground")}>
           <div className="preset-grid">{backgrounds[theme].map((item) => <button key={item.id} className={`preset ${draft[bgKey] === item.id ? "active" : ""}`} style={{ background: item.css }} onClick={() => patch({ [bgKey]: item.id, [bgTypeKey]: "gradient" }, true)}><span>{item.name}</span></button>)}</div>
@@ -244,6 +247,9 @@ export function SettingsPanel({
         </Field>
         <Field label={t("opacity", { value: Math.round((theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100) })}><input type="range" min="0" max="100" value={(theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100} onChange={(event) => patch(theme === "dark" ? { darkOverlay: Number(event.target.value) / 100 } : { lightOverlay: Number(event.target.value) / 100 })} /></Field>
         <Field label={t("cardStyle")}><Segment options={[["glass", t("glass")], ["solid", t("solid")]]} value={draft.cardStyle} onChange={(value) => patch({ cardStyle: value as Settings["cardStyle"] }, true)} /></Field>
+        <label className="toggle-row settings-clock"><span>{t("showClock")}</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked }, true)} /></label>
+        </Section>
+        <Section title={t("sectionLayout")} defaultOpen={false}>
         <Field label={t("responsiveLayout")}>
           <label className="layout-min-width">
             <span>{t("minCardWidth")}</span>
@@ -328,7 +334,8 @@ export function SettingsPanel({
             {t("resetLayout")}
           </button>
         </Field>
-        <label className="toggle-row settings-clock"><span>{t("showClock")}</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked }, true)} /></label>
+        </Section>
+        <Section title={t("sectionBookmarks")} defaultOpen={false}>
         <Field label={t("bookmarks")}>
           <div className="branding-upload">
             <button type="button" className="upload-btn" disabled={bookmarkBusy} onClick={handleExport}>{t("exportHtml")}</button>
@@ -337,6 +344,7 @@ export function SettingsPanel({
             <p className="field-help">{t("bookmarksHelp")}{bookmarkMessage ? ` ${bookmarkMessage}` : ""}</p>
           </div>
         </Field>
+        </Section>
       </div>
     </aside>
   </>;
