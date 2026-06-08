@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { resolveAssetUrl } from "@/api";
 import { GearIcon, LockIcon, MoonIcon, SearchIcon, SunIcon, UnlockIcon } from "@/components/icons";
 import type { Settings } from "@/types";
@@ -6,7 +7,30 @@ export function Topbar({ settings, query, onQuery, locked, onToggleLock, onTheme
   settings: Settings; query: string; onQuery: (value: string) => void;
   locked: boolean; onToggleLock: () => void; onTheme: () => void; onSettings: () => void;
 }) {
-  return <header className="topbar">
+  const topbarRef = useRef<HTMLElement>(null);
+  const [stuck, setStuck] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const top = topbarRef.current?.getBoundingClientRect().top ?? 1;
+        setStuck(top <= 0 && window.scrollY > 0);
+      });
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return <header ref={topbarRef} className={`topbar${stuck ? " stuck" : ""}`}>
     <div className="brand">
       {settings.logo
         ? <img className="brand-mark brand-logo" src={resolveAssetUrl(settings.logo)} alt={settings.title} />
