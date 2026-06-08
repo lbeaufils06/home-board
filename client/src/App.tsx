@@ -37,6 +37,12 @@ export default function App() {
     localStorage.setItem("homeboard.locked", String(next));
     return next;
   });
+  const updateQuery = (value: string) => {
+    if (!query && value) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    setQuery(value);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -242,7 +248,7 @@ export default function App() {
     <div className="background" style={{ background: getBackground(settings) }} />
     <div className="background-overlay" style={{ opacity: overlay }} />
     <main className="shell">
-      <Topbar settings={settings} query={query} onQuery={setQuery} locked={locked} onToggleLock={toggleLock} onTheme={async () => {
+      <Topbar settings={settings} query={query} onQuery={updateQuery} locked={locked} onToggleLock={toggleLock} onTheme={async () => {
         const next = { ...settings, theme: settings.theme === "dark" ? "light" as const : "dark" as const };
         setSettings(next);
         try { setSettings(await api.settings.update(next)); } catch (reason) { setError(reason instanceof Error ? reason.message : "Échec du changement de thème"); }
