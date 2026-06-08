@@ -15,7 +15,7 @@
     "url": "http://192.168.0.15:3000/lbeaufils/home-board.git"
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "description": "",
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
