@@ -108,6 +108,10 @@ docker compose up -d
 ```
 
 Le fichier `docker-compose.yml` expose le port `3000` et monte `./server/data` pour la persistance.
+Au démarrage, le conteneur ajuste les droits du volume de données puis lance
+l'application avec l'utilisateur non privilégié `node`. SQLite peut ainsi
+créer ses fichiers temporaires et son journal même lorsque le dossier monté a
+été créé par `root`.
 
 ### Build multi-étapes (Alpine)
 

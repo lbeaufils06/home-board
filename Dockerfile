@@ -22,10 +22,15 @@ RUN npm run build && npm prune --omit=dev
 FROM node:22-alpine
 WORKDIR /app/server
 
+# Permet à l'entrypoint de préparer les volumes en root puis de lancer
+# l'application avec l'utilisateur non privilégié `node`.
+RUN apk add --no-cache su-exec
+
 # Serveur compilé + dépendances production (binaires natifs déjà compilés pour Alpine)
 COPY --from=server-builder /app/server/dist ./dist
 COPY --from=server-builder /app/server/node_modules ./node_modules
 COPY server/migrations ./migrations
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 # Build du client (servi par Express en statique)
 COPY --from=client-builder /app/client/dist /app/client/dist
@@ -33,7 +38,7 @@ COPY --from=client-builder /app/client/dist /app/client/dist
 # Répertoire de données persistantes (DB + uploads) — à monter en volume,
 # possédé par l'utilisateur non-root `node` (uid 1000) fourni par l'image.
 RUN mkdir -p /app/server/data && chown -R node:node /app/server/data
-USER node
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 EXPOSE 3000
 
@@ -46,4 +51,5 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
 # PORT / DATABASE_PATH / UPLOADS_PATH restent surchargeables à l'exécution.
 ENV NODE_ENV=production
 
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", "dist/server.js"]
