@@ -30,8 +30,10 @@ COPY server/migrations ./migrations
 # Build du client (servi par Express en statique)
 COPY --from=client-builder /app/client/dist /app/client/dist
 
-# Répertoire de données persistantes — à monter en volume
-RUN mkdir -p /app/server/data
+# Répertoire de données persistantes (DB + uploads) — à monter en volume,
+# possédé par l'utilisateur non-root `node` (uid 1000) fourni par l'image.
+RUN mkdir -p /app/server/data && chown -R node:node /app/server/data
+USER node
 
 EXPOSE 3000
 
