@@ -15,20 +15,20 @@ describe("parseBookmarks", () => {
     </DL><p>`;
 
     expect(parseBookmarks(html)).toEqual([
-      { path: ["Niveau1"], title: "A", url: "https://a.test/", icon: null },
-      { path: ["Niveau1", "Niveau2"], title: "B", url: "https://b.test/", icon: null },
+      { path: ["Niveau1"], title: "A", url: "https://a.test/" },
+      { path: ["Niveau1", "Niveau2"], title: "B", url: "https://b.test/" },
     ]);
   });
 
-  it("ne retient l'icône que si c'est une data:image", () => {
+  it("ignore les icônes embarquées ou distantes", () => {
     const html = `<DL><p>
       <DT><A HREF="https://a.test/" ICON="data:image/png;base64,ZZ">A</A>
       <DT><A HREF="https://b.test/" ICON="https://b.test/favicon.ico">B</A>
     </DL><p>`;
 
     const [a, b] = parseBookmarks(html);
-    expect(a.icon).toBe("data:image/png;base64,ZZ");
-    expect(b.icon).toBeNull();
+    expect(a).not.toHaveProperty("icon");
+    expect(b).not.toHaveProperty("icon");
   });
 
   it("décode les entités HTML des titres", () => {

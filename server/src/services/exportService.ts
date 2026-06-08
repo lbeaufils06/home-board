@@ -50,7 +50,7 @@ export function exportBookmarks(): string {
         .filter(Boolean);
       const target = segments.length ? descend(root, segments) : root;
       for (const link of linksByCategory.get(category.id) ?? []) {
-        target.links.push({ title: link.title, url: link.url, icon: link.icon });
+        target.links.push({ title: link.title, url: link.url });
       }
     }
 

@@ -58,7 +58,7 @@ export function LinkModal({
     <div className="modal-kicker">{initial ? "Modification" : "Nouveau raccourci"}</div>
     <h3>{initial ? "Modifier le lien" : "Ajouter un lien"}</h3>
     <p className="modal-sub">Renseignez l’adresse et quelques détails utiles.</p>
-    <div className="link-preview"><IconTile link={form} /><div><strong>{form.title || "Aperçu du lien"}</strong><span>{form.description || form.domain || "Description courte"}</span></div></div>
+    <div className="link-preview"><IconTile link={form} /><div className="link-preview-content"><strong>{form.title || "Aperçu du lien"}</strong><span>{form.description || form.domain || "Description courte"}</span></div></div>
     <label className="form-row"><span>URL</span><input className="text-input" autoFocus value={form.url} onChange={(event) => changeUrl(event.target.value)} placeholder="https://exemple.com" /></label>
     <div className="row2">
       <label className="form-row"><span>Titre</span><input className="text-input" value={form.title} onChange={(event) => change("title", event.target.value)} /></label>

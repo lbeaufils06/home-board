@@ -8,8 +8,6 @@ export type ParsedBookmark = {
   path: string[];
   title: string;
   url: string;
-  // Favicon embarquée (data:image/...) si présente, sinon null.
-  icon: string | null;
 };
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -55,12 +53,10 @@ export function parseBookmarks(html: string): ParsedBookmark[] {
     } else if (tag.startsWith("<a")) {
       const href = readAttribute(match[2], "href");
       if (!href) continue;
-      const icon = readAttribute(match[2], "icon");
       bookmarks.push({
         path: stack.filter((name) => name !== ""),
         title: decodeEntities(match[3]).trim() || href,
         url: href,
-        icon: icon && /^data:image\//i.test(icon) ? icon : null,
       });
     } else if (tag.startsWith("<dl")) {
       stack.push(pendingFolder ?? "");

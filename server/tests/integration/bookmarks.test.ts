@@ -42,7 +42,7 @@ describe("POST /api/import", () => {
     expect(pages.map((p) => p.name)).toEqual(["Barre de favoris"]);
   });
 
-  it("conserve la favicon base64 et déduit le domaine", async () => {
+  it("ignore la favicon base64 et déduit le domaine", async () => {
     await importHtml(SAMPLE);
     const links = (await request(app).get("/api/links")).body.data as {
       title: string; url: string; domain: string | null; icon: string | null;
@@ -51,7 +51,7 @@ describe("POST /api/import", () => {
     const example = links.find((l) => l.url === "https://example.com/")!;
     expect(example.title).toBe("Example & Co"); // entité HTML décodée
     expect(example.domain).toBe("example.com");
-    expect(example.icon).toBe("data:image/png;base64,AAAA");
+    expect(example.icon).toBeNull();
   });
 
   it("ignore les entrées non http(s)", async () => {
@@ -78,7 +78,8 @@ describe("GET /api/export", () => {
     expect(response.text).toContain("<H3>Barre de favoris</H3>");
     // « Unraid / Plugins » ré-éclaté en dossiers imbriqués.
     expect(response.text).toContain("<H3>Plugins</H3>");
-    expect(response.text).toContain('ICON="data:image/png;base64,AAAA"');
+    expect(response.text).not.toContain("data:image/");
+    expect(response.text).not.toContain(" ICON=");
   });
 
   it("fait un aller-retour fidèle (ré-import sans doublon)", async () => {

@@ -403,7 +403,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .form-row { display: block; margin-bottom: 15px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .link-preview { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; }
-.link-preview div { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.link-preview-content { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
 .link-preview span { overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
 .modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 23px; }
 .btn {
