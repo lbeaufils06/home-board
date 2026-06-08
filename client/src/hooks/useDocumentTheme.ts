@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { resolveAssetUrl } from "@/api";
-import { accents } from "@/presets";
+import { accents, defaultLogo } from "@/presets";
 import type { Settings } from "@/types";
 
 /**
@@ -16,15 +16,11 @@ export function useDocumentTheme(settings: Settings) {
     document.title = settings.title || "home-board";
 
     let icon = document.querySelector<HTMLLinkElement>("link[rel='icon']");
-    if (settings.logo) {
-      if (!icon) {
-        icon = document.createElement("link");
-        icon.rel = "icon";
-        document.head.appendChild(icon);
-      }
-      icon.href = resolveAssetUrl(settings.logo);
-    } else {
-      icon?.remove();
+    if (!icon) {
+      icon = document.createElement("link");
+      icon.rel = "icon";
+      document.head.appendChild(icon);
     }
+    icon.href = resolveAssetUrl(settings.logo || defaultLogo);
   }, [settings]);
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { resolveAssetUrl } from "@/api";
 import { CloseIcon, GearIcon, LockIcon, MoonIcon, SearchIcon, SunIcon, UnlockIcon } from "@/components/icons";
+import { defaultLogo } from "@/presets";
 import type { Settings } from "@/types";
 
 export function Topbar({ settings, query, onQuery, locked, themeSaving, onToggleLock, onTheme, onSettings }: {
@@ -47,9 +48,7 @@ export function Topbar({ settings, query, onQuery, locked, themeSaving, onToggle
 
   return <header ref={topbarRef} className={`topbar${stuck ? " stuck" : ""}${stickySearchOpen ? " search-open" : ""}`}>
     <div className="brand">
-      {settings.logo
-        ? <img className="brand-mark brand-logo" src={resolveAssetUrl(settings.logo)} alt={settings.title} />
-        : <div className="brand-mark">{settings.title.charAt(0).toLowerCase() || "h"}</div>}
+      <img className="brand-mark brand-logo" src={resolveAssetUrl(settings.logo || defaultLogo)} alt={settings.title} />
       <div><div className="brand-name">{settings.title}</div><div className="brand-sub">{settings.description}</div></div>
     </div>
     <div className={`search${stickySearchOpen ? " open" : ""}`}>

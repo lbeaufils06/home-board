@@ -29,6 +29,10 @@ export const backgrounds = {
   ],
 } as const;
 
+// Logo livré avec l'app (client/public/logo.png), utilisé pour le header et le
+// favicon tant qu'aucun logo personnalisé n'a été enregistré dans les réglages.
+export const defaultLogo = "/logo.png";
+
 export const defaultSettings: Settings = {
   title: "home-board", description: "Tableau de bord personnel",
   theme: "dark", accent: "a-blue",
