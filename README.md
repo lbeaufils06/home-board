@@ -256,17 +256,10 @@ Les tests couvrent les routes de l'API (Supertest) et la validation des entrées
 
 Un template est fourni dans [`.gitea/template-unraid/my-home-board.xml`](.gitea/template-unraid/my-home-board.xml).
 
-1. Construire et pousser l'image :
+1. Construire l'image :
    ```bash
-   docker build -t lbeaufils/home-board:latest .
-   docker push lbeaufils/home-board:latest
+   docker build -t home-board:latest .
    ```
 2. Sur Unraid → **Docker** → **Add Container** → importer le template XML.
 3. Ajuster le port hôte si `3000` est déjà pris.
 4. Le chemin de données est pré-rempli sur `/mnt/user/appdata/home-board`.
-
----
-
-## 📜 Licence
-
-ISC.
