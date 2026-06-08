@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
 import { resolveAssetUrl } from "@/api";
+import type { ConfirmRequest } from "@/components/modals/ConfirmModal";
 import { cropSquareImage } from "@/lib/image";
 
-export function BrandingUpload({ value, onUpload, onChange }: {
-  value: string; onUpload: (image: Blob) => Promise<string>; onChange: (value: string) => void;
+export function BrandingUpload({ value, requestConfirm, onUpload, onChange }: {
+  value: string; requestConfirm: (request: ConfirmRequest) => void;
+  onUpload: (image: Blob) => Promise<string>; onChange: (value: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -12,7 +14,12 @@ export function BrandingUpload({ value, onUpload, onChange }: {
     <button type="button" className="upload-btn" disabled={uploading} onClick={() => input.current?.click()}>
       {uploading ? "Préparation..." : value ? "Remplacer l’image" : "Télécharger une image"}
     </button>
-    {value && <button type="button" className="btn btn-danger" onClick={() => onChange("")}>Retirer</button>}
+    {value && <button type="button" className="btn btn-danger" onClick={() => requestConfirm({
+      title: "Retirer le logo",
+      message: "Le logo du tableau et le favicon reviendront au logo par défaut.",
+      confirmLabel: "Retirer",
+      onConfirm: async () => onChange(""),
+    })}>Retirer</button>}
     <input
       ref={input}
       type="file"

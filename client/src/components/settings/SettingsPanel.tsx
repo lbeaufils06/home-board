@@ -3,12 +3,14 @@ import { resolveAssetUrl } from "@/api";
 import { CheckIcon, CloseIcon } from "@/components/icons";
 import { BrandingUpload } from "@/components/settings/BrandingUpload";
 import { Field, Segment } from "@/components/settings/SettingsFields";
+import type { ConfirmRequest } from "@/components/modals/ConfirmModal";
 import { accents, backgrounds } from "@/presets";
 import type { ImportSummary, Settings } from "@/types";
 
 export function SettingsPanel({
   open,
   settings,
+  requestConfirm,
   onClose,
   onSave,
   onUpload,
@@ -17,6 +19,7 @@ export function SettingsPanel({
   onImportBookmarks,
 }: {
   open: boolean; settings: Settings; onClose: () => void;
+  requestConfirm: (request: ConfirmRequest) => void;
   onSave: (settings: Settings) => Promise<void>;
   onUpload: (theme: Settings["theme"], file: File) => Promise<string>;
   onUploadLogo: (image: Blob) => Promise<string>;
@@ -164,7 +167,7 @@ export function SettingsPanel({
         <Field label="Nom du tableau"><input className="text-input" value={draft.title} onChange={(event) => patch({ title: event.target.value })} /></Field>
         <Field label="Description"><input className="text-input" value={draft.description} onChange={(event) => patch({ description: event.target.value })} maxLength={80} /></Field>
         <Field label="Logo (tableau et favicon)">
-          <BrandingUpload value={draft.logo} onUpload={onUploadLogo} onChange={(value) => patch({ logo: value }, true)} />
+          <BrandingUpload value={draft.logo} requestConfirm={requestConfirm} onUpload={onUploadLogo} onChange={(value) => patch({ logo: value }, true)} />
         </Field>
         <Field label="Apparence"><Segment options={[["light", "Jour"], ["dark", "Nuit"]]} value={draft.theme} onChange={(value) => patch({ theme: value as Settings["theme"] }, true)} /></Field>
         <Field label="Couleur d'accent"><div className="swatches">{accents.map((accent) => <button key={accent.id} className={`swatch ${draft.accent === accent.id ? "active" : ""}`} style={{ background: accent.css }} onClick={() => patch({ accent: accent.id }, true)} title={accent.name}>{draft.accent === accent.id && <CheckIcon />}</button>)}</div></Field>

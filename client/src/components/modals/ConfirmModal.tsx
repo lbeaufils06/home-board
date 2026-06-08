@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { Modal } from "@/components/modals/Modal";
 
-export function ConfirmModal({ title, message, confirmLabel = "Supprimer", onConfirm, onClose }: {
+export type ConfirmRequest = {
   title: string; message: string; confirmLabel?: string;
-  onConfirm: () => Promise<void>; onClose: () => void;
+  onConfirm: () => Promise<void>;
+};
+
+export function ConfirmModal({ title, message, confirmLabel = "Supprimer", onConfirm, onClose }: ConfirmRequest & {
+  onClose: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const confirm = async () => {

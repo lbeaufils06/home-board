@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { api } from "@/api";
-import { CategorySection, ConfirmModal, Empty, Hero, LinkModal, NameModal, ScrollToTop, SettingsPanel, Tabs, Topbar } from "@/components";
+import { CategorySection, ConfirmModal, Empty, Hero, LinkModal, NameModal, ScrollToTop, SettingsPanel, Tabs, Topbar, type ConfirmRequest } from "@/components";
 import { PlusIcon } from "@/components/icons";
 import { defaultSettings, getBackground } from "@/presets";
 import { DragOverlay, moveCategoryToPage, moveLinkToPage, reorderCategory, reorderLink, reorderPage, useDnD, type DnDCommit } from "@/dnd";
@@ -14,7 +14,6 @@ import type { BoardLink, Category, Page } from "@/types";
 
 type NameEditor = { kind: "page"; item?: Page } | { kind: "category"; item?: Category };
 type LinkEditor = { item?: BoardLink; categoryId: string };
-type Confirm = { title: string; message: string; confirmLabel?: string; onConfirm: () => Promise<void> };
 
 export default function App() {
   const [pages, setPages] = useState<Page[]>([]);
@@ -28,7 +27,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [nameEditor, setNameEditor] = useState<NameEditor | null>(null);
   const [linkEditor, setLinkEditor] = useState<LinkEditor | null>(null);
-  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
   const [importingBookmarks, setImportingBookmarks] = useState(false);
   const [themeSaving, setThemeSaving] = useState(false);
   const themeSavingRef = useRef(false);
@@ -206,7 +205,7 @@ export default function App() {
   const openSettings = () => { history.pushState(null, "", "#settings"); setSettingsOpen(true); };
   const openNameEditor = (editor: NameEditor) => { history.pushState(null, "", "#edit"); setNameEditor(editor); };
   const openLinkEditor = (editor: LinkEditor) => { history.pushState(null, "", "#edit"); setLinkEditor(editor); };
-  const openConfirm = (next: Confirm) => { history.pushState(null, "", "#confirm"); setConfirm(next); };
+  const openConfirm = (next: ConfirmRequest) => { history.pushState(null, "", "#confirm"); setConfirm(next); };
 
   const saveName = async (name: string) => {
     if (!nameEditor) return;
@@ -319,6 +318,7 @@ export default function App() {
     <SettingsPanel
       open={settingsOpen}
       settings={settings}
+      requestConfirm={openConfirm}
       onClose={() => setSettingsOpen(false)}
       onSave={async (next) => {
         const saved = await api.settings.update(next);
