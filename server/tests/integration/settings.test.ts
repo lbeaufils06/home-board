@@ -22,6 +22,7 @@ const settings = {
   gridColumnsDesktop: 5,
   gridColumnsTablet: 3,
   gridColumnsMobile: 2,
+  cardMinWidth: 210,
 };
 
 describe("API settings", () => {
@@ -49,6 +50,7 @@ describe("API settings", () => {
       gridColumnsDesktop: 4,
       gridColumnsTablet: 3,
       gridColumnsMobile: 1,
+      cardMinWidth: 190,
     });
   });
 
@@ -78,6 +80,8 @@ describe("API settings", () => {
     [{ ...settings, gridColumnsDesktop: 0 }],
     [{ ...settings, gridColumnsTablet: 2.5 }],
     [{ ...settings, gridColumnsMobile: 9 }],
+    [{ ...settings, cardMinWidth: 139 }],
+    [{ ...settings, cardMinWidth: 400.5 }],
   ])("refuse les réglages invalides : %o", async (body) => {
     const response = await request(app)
       .put("/api/settings")

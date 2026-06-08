@@ -43,6 +43,7 @@ export const defaultSettings: Settings = {
   darkOverlay: 0.35, lightOverlay: 0.3,
   shellWidthDesktop: 88, shellWidthTablet: 94, shellWidthMobile: 100,
   gridColumnsDesktop: 4, gridColumnsTablet: 3, gridColumnsMobile: 1,
+  cardMinWidth: 190,
 };
 
 export function getBackground(settings: Settings): string {

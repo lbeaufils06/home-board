@@ -41,6 +41,7 @@ export type Settings = {
   gridColumnsDesktop: number;
   gridColumnsTablet: number;
   gridColumnsMobile: number;
+  cardMinWidth: number;
 };
 
 export type ImportSummary = {

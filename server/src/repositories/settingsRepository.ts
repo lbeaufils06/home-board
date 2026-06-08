@@ -23,6 +23,7 @@ export type Settings = {
   gridColumnsDesktop: number;
   gridColumnsTablet: number;
   gridColumnsMobile: number;
+  cardMinWidth: number;
 };
 
 type SettingsRow = {
@@ -45,6 +46,7 @@ type SettingsRow = {
   grid_columns_desktop: number;
   grid_columns_tablet: number;
   grid_columns_mobile: number;
+  card_min_width: number;
 };
 
 function mapSettings(row: SettingsRow): Settings {
@@ -68,6 +70,7 @@ function mapSettings(row: SettingsRow): Settings {
     gridColumnsDesktop: row.grid_columns_desktop,
     gridColumnsTablet: row.grid_columns_tablet,
     gridColumnsMobile: row.grid_columns_mobile,
+    cardMinWidth: row.card_min_width,
   };
 }
 
@@ -81,7 +84,8 @@ export function findSettings(): Settings {
              logo, dark_bg_type, dark_bg_value, light_bg_type,
              light_bg_value, dark_overlay, light_overlay,
              shell_width_desktop, shell_width_tablet, shell_width_mobile,
-             grid_columns_desktop, grid_columns_tablet, grid_columns_mobile
+             grid_columns_desktop, grid_columns_tablet, grid_columns_mobile,
+             card_min_width
       FROM settings
       WHERE id = 1
       `,
@@ -99,9 +103,10 @@ export function updateSettings(settings: Settings): Settings {
       logo, dark_bg_type, dark_bg_value, light_bg_type,
       light_bg_value, dark_overlay, light_overlay,
       shell_width_desktop, shell_width_tablet, shell_width_mobile,
-      grid_columns_desktop, grid_columns_tablet, grid_columns_mobile
+      grid_columns_desktop, grid_columns_tablet, grid_columns_mobile,
+      card_min_width
     )
-    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       title = excluded.title,
       description = excluded.description,
@@ -122,6 +127,7 @@ export function updateSettings(settings: Settings): Settings {
       grid_columns_desktop = excluded.grid_columns_desktop,
       grid_columns_tablet = excluded.grid_columns_tablet,
       grid_columns_mobile = excluded.grid_columns_mobile,
+      card_min_width = excluded.card_min_width,
       updated_at = CURRENT_TIMESTAMP
     `,
   ).run(
@@ -144,6 +150,7 @@ export function updateSettings(settings: Settings): Settings {
     settings.gridColumnsDesktop,
     settings.gridColumnsTablet,
     settings.gridColumnsMobile,
+    settings.cardMinWidth,
   );
 
   return settings;

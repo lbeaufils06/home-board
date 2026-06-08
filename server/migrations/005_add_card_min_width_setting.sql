@@ -1,0 +1,2 @@
+ALTER TABLE settings
+ADD COLUMN card_min_width INTEGER NOT NULL DEFAULT 190;

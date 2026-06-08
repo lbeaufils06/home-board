@@ -288,13 +288,16 @@ export default function App() {
   };
 
   const overlay = settings.theme === "dark" ? settings.darkOverlay : settings.lightOverlay;
+  const gridColumnWidth = (columns: number) =>
+    `calc(${100 / columns}% - ${((columns - 1) * 12) / columns}px)`;
   const layoutStyle = {
     "--shell-width-desktop": `${settings.shellWidthDesktop}%`,
     "--shell-width-tablet": `${settings.shellWidthTablet}%`,
     "--shell-width-mobile": `${settings.shellWidthMobile}%`,
-    "--grid-columns-desktop": settings.gridColumnsDesktop,
-    "--grid-columns-tablet": settings.gridColumnsTablet,
-    "--grid-columns-mobile": settings.gridColumnsMobile,
+    "--grid-column-width-desktop": gridColumnWidth(settings.gridColumnsDesktop),
+    "--grid-column-width-tablet": gridColumnWidth(settings.gridColumnsTablet),
+    "--grid-column-width-mobile": gridColumnWidth(settings.gridColumnsMobile),
+    "--card-min-width": `${settings.cardMinWidth}px`,
   } as CSSProperties;
   return <div className={`app${editable ? " editable" : ""}`} style={layoutStyle}>
     <div className="background" style={{ background: getBackground(settings) }} />

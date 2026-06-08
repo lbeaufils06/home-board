@@ -34,6 +34,7 @@ describe("Migrations", () => {
       { filename: "002_add_settings_description.sql" },
       { filename: "003_add_settings_branding.sql" },
       { filename: "004_add_responsive_layout_settings.sql" },
+      { filename: "005_add_card_min_width_setting.sql" },
     ]);
   });
 });

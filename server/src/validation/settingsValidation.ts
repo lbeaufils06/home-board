@@ -75,5 +75,11 @@ export function parseSettings(body: unknown): Settings {
       1,
       8,
     ),
+    cardMinWidth: readIntegerInRange(
+      data.cardMinWidth,
+      "cardMinWidth",
+      140,
+      400,
+    ),
   };
 }

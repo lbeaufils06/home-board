@@ -223,8 +223,23 @@ export function SettingsPanel({
         <Field label={`Opacité ${Math.round((theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100)}%`}><input type="range" min="0" max="100" value={(theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100} onChange={(event) => patch(theme === "dark" ? { darkOverlay: Number(event.target.value) / 100 } : { lightOverlay: Number(event.target.value) / 100 })} /></Field>
         <Field label="Style des cartes"><Segment options={[["glass", "Verre"], ["solid", "Opaque"]]} value={draft.cardStyle} onChange={(value) => patch({ cardStyle: value as Settings["cardStyle"] }, true)} /></Field>
         <Field label="Mise en page responsive">
+          <label className="layout-min-width">
+            <span>Largeur minimale d’une carte</span>
+            <span className="number-unit">
+              <input
+                className="text-input"
+                type="number"
+                min="140"
+                max="400"
+                step="10"
+                value={draft.cardMinWidth}
+                onChange={(event) => patch({ cardMinWidth: Number(event.target.value) })}
+              />
+              <span>px</span>
+            </span>
+          </label>
           <div className="layout-settings">
-            <div className="layout-settings-head"><span>Écran</span><span>Largeur</span><span>Colonnes</span></div>
+            <div className="layout-settings-head"><span>Écran</span><span>Largeur</span><span>Max colonnes</span></div>
             {([
               ["Desktop", "shellWidthDesktop", "gridColumnsDesktop"],
               ["Tablette", "shellWidthTablet", "gridColumnsTablet"],
@@ -256,7 +271,7 @@ export function SettingsPanel({
               </div>
             ))}
           </div>
-          <p className="field-help">Desktop &gt; 1060 px, tablette de 521 à 1060 px, mobile ≤ 520 px.</p>
+          <p className="field-help">Le nombre de colonnes diminue automatiquement avant qu’une carte passe sous la largeur minimale. Desktop &gt; 1060 px, tablette de 521 à 1060 px, mobile ≤ 520 px.</p>
         </Field>
         <label className="toggle-row settings-clock"><span>Afficher l’horloge</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked }, true)} /></label>
         <Field label="Favoris (import / export)">
