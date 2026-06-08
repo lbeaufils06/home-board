@@ -554,7 +554,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .layout-settings-head,
 .layout-settings-row {
   display: grid;
-  grid-template-columns: minmax(82px, 1fr) 92px 78px;
+  grid-template-columns: minmax(82px, 1fr) 140px 78px;
   align-items: center;
   gap: 8px;
   padding: 9px 10px;
