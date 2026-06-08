@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { api } from "@/api";
-import { CategorySection, Empty, Hero, LinkModal, NameModal, SettingsPanel, Tabs, Topbar } from "@/components";
+import { CategorySection, Empty, Hero, LinkModal, NameModal, ScrollToTop, SettingsPanel, Tabs, Topbar } from "@/components";
 import { PlusIcon } from "@/components/icons";
 import { defaultSettings, getBackground } from "@/presets";
 import { DragOverlay, moveCategoryToPage, moveLinkToPage, reorderCategory, reorderLink, reorderPage, useDnD, type DnDCommit } from "@/dnd";
@@ -332,6 +332,7 @@ export default function App() {
       }}
       onRemoveIcon={(id, url) => api.links.removeIcon(id, url)}
     />}
+    <ScrollToTop hidden={settingsOpen || !!nameEditor || !!linkEditor} />
     <DragOverlay drag={dnd.drag} ghostRef={dnd.ghostRef} indicatorRef={dnd.indicatorRef} />
   </div>;
 }
