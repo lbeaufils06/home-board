@@ -4,7 +4,7 @@ import { CheckIcon, CloseIcon } from "@/components/icons";
 import { BrandingUpload } from "@/components/settings/BrandingUpload";
 import { Field, Segment } from "@/components/settings/SettingsFields";
 import type { ConfirmRequest } from "@/components/modals/ConfirmModal";
-import { accents, backgrounds } from "@/presets";
+import { accents, backgrounds, defaultSettings } from "@/presets";
 import type { ImportSummary, Settings } from "@/types";
 
 export function SettingsPanel({
@@ -286,6 +286,24 @@ export function SettingsPanel({
             ))}
           </div>
           <p className="field-help">La largeur est un maximum. Le nombre de colonnes diminue automatiquement avant qu’une carte passe sous la largeur minimale. Desktop &gt; 1060 px, tablette de 521 à 1060 px, mobile ≤ 520 px.</p>
+          <button
+            type="button"
+            className="upload-btn"
+            onClick={() => patch({
+              shellWidthDesktop: defaultSettings.shellWidthDesktop,
+              shellWidthDesktopUnit: defaultSettings.shellWidthDesktopUnit,
+              shellWidthTablet: defaultSettings.shellWidthTablet,
+              shellWidthTabletUnit: defaultSettings.shellWidthTabletUnit,
+              shellWidthMobile: defaultSettings.shellWidthMobile,
+              shellWidthMobileUnit: defaultSettings.shellWidthMobileUnit,
+              gridColumnsDesktop: defaultSettings.gridColumnsDesktop,
+              gridColumnsTablet: defaultSettings.gridColumnsTablet,
+              gridColumnsMobile: defaultSettings.gridColumnsMobile,
+              cardMinWidth: defaultSettings.cardMinWidth,
+            }, true)}
+          >
+            Remettre la mise en page par défaut
+          </button>
         </Field>
         <label className="toggle-row settings-clock"><span>Afficher l’horloge</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked }, true)} /></label>
         <Field label="Favoris (import / export)">
