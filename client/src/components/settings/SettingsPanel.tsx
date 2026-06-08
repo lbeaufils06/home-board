@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { resolveAssetUrl } from "@/api";
+import { CustomSelect } from "@/components/common/CustomSelect";
 import { CheckIcon, CloseIcon } from "@/components/icons";
 import { BrandingUpload } from "@/components/settings/BrandingUpload";
 import { Field, Segment } from "@/components/settings/SettingsFields";
@@ -179,9 +180,15 @@ export function SettingsPanel({
         </Field>
         <Field label={t("language")}><Segment options={[["fr", t("french")], ["en", t("english")]]} value={draft.language} onChange={(value) => patch({ language: value as Settings["language"] }, true)} /></Field>
         <Field label={t("timeZone")}>
-          <select className="text-input" value={draft.timeZone} onChange={(event) => patch({ timeZone: event.target.value }, true)}>
-            {timeZones.map((timeZone) => <option key={timeZone} value={timeZone}>{timeZone}</option>)}
-          </select>
+          <CustomSelect
+            value={draft.timeZone}
+            options={timeZones.map((timeZone) => ({ value: timeZone, label: timeZone }))}
+            ariaLabel={t("timeZone")}
+            searchPlaceholder={t("selectSearch")}
+            emptyLabel={t("noResults")}
+            searchable
+            onChange={(timeZone) => patch({ timeZone }, true)}
+          />
         </Field>
         <Field label={t("appearance")}><Segment options={[["light", t("day")], ["dark", t("night")]]} value={draft.theme} onChange={(value) => patch({ theme: value as Settings["theme"] }, true)} /></Field>
         <Field label={t("accentColor")}><div className="swatches">{accents.map((accent) => <button key={accent.id} className={`swatch ${draft.accent === accent.id ? "active" : ""}`} style={{ background: accent.css }} onClick={() => patch({ accent: accent.id }, true)} title={accent.name}>{draft.accent === accent.id && <CheckIcon />}</button>)}</div></Field>
@@ -268,21 +275,22 @@ export function SettingsPanel({
                     value={draft[widthKey]}
                     onChange={(event) => patch({ [widthKey]: Number(event.target.value) })}
                   />
-                  <select
-                    className="unit-select"
+                  <CustomSelect
                     value={draft[unitKey]}
-                    onChange={(event) => {
-                      const unit = event.target.value as Settings[typeof unitKey];
+                    options={[{ value: "%", label: "%" }, { value: "px", label: "px" }]}
+                    ariaLabel={`${label} - ${t("width")}`}
+                    searchPlaceholder={t("selectSearch")}
+                    emptyLabel={t("noResults")}
+                    compact
+                    onChange={(value) => {
+                      const unit = value as Settings[typeof unitKey];
                       const current = draft[widthKey];
                       const width = unit === "%"
                         ? Math.min(100, Math.max(10, current))
                         : Math.min(2400, Math.max(320, current));
                       patch({ [widthKey]: width, [unitKey]: unit }, true);
                     }}
-                  >
-                    <option value="%">%</option>
-                    <option value="px">px</option>
-                  </select>
+                  />
                 </div>
                 <input
                   className="text-input"

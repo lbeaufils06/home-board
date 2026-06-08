@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { IconTile } from "@/components/board/IconTile";
+import { CustomSelect } from "@/components/common/CustomSelect";
 import { Modal } from "@/components/modals/Modal";
 import { cropSquareImage } from "@/lib/image";
 import { generateId } from "@/lib/id";
@@ -64,7 +65,7 @@ export function LinkModal({
     <label className="form-row"><span>URL</span><input className="text-input" autoFocus value={form.url} onChange={(event) => changeUrl(event.target.value)} placeholder="https://exemple.com" /></label>
     <div className="row2">
       <label className="form-row"><span>{t("title")}</span><input className="text-input" value={form.title} onChange={(event) => change("title", event.target.value)} /></label>
-      <label className="form-row"><span>{t("category")}</span><select className="text-input" value={form.categoryId} onChange={(event) => change("categoryId", event.target.value)}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+      <div className="form-row"><span>{t("category")}</span><CustomSelect value={form.categoryId} options={categories.map((category) => ({ value: category.id, label: category.name }))} ariaLabel={t("category")} searchPlaceholder={t("selectSearch")} emptyLabel={t("noResults")} searchable={categories.length > 8} onChange={(categoryId) => change("categoryId", categoryId)} /></div>
     </div>
     <label className="form-row"><span>{t("description")}</span><input className="text-input" value={form.description ?? ""} onChange={(event) => change("description", event.target.value)} /></label>
     <label className="form-row"><span>{t("customLogo")}</span><input className="text-input" value={form.icon ?? ""} onChange={(event) => change("icon", event.target.value)} placeholder="https://..." /></label>
