@@ -3,6 +3,7 @@ import express from "express";
 import { errorHandler } from "./middlewares/errorHandler";
 import { notFoundHandler } from "./middlewares/notFoundHandler";
 import categoryRoutes from "./routes/categoryRoutes";
+import healthRoutes from "./routes/healthRoutes";
 import linkRoutes from "./routes/linkRoutes";
 import pageRoutes from "./routes/pageRoutes";
 import settingsRoutes from "./routes/settingsRoutes";
@@ -17,6 +18,7 @@ app.use(
   express.static(resolveFromServerRoot(env.uploadsPath)),
 );
 
+app.use("/api/health", healthRoutes);
 app.use("/api/pages", pageRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/links", linkRoutes);

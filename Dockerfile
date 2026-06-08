@@ -35,6 +35,10 @@ RUN mkdir -p /app/server/data
 
 EXPOSE 3000
 
+# Sonde de santé : interroge /api/health (wget est fourni par busybox sur Alpine).
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget -q --spider "http://localhost:${PORT:-3000}/api/health" || exit 1
+
 ENV NODE_ENV=production \
     PORT=3000 \
     DATABASE_PATH=./data/database.sqlite \
