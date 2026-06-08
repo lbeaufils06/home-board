@@ -1,189 +1,272 @@
-# home-board
+<div align="center">
 
-Tableau de bord personnel de liens, auto-hébergé.  
-Organisez vos favoris par pages et catégories, avec glisser-déposer, recherche globale et thème clair / sombre.
+# 🧭 home-board
+
+**Votre page d'accueil auto-hébergée — un tableau de bord de liens élégant, rapide et entièrement personnalisable.**
+
+Organisez vos favoris par pages et catégories, glissez-déposez pour réordonner,
+recherchez instantanément, et adaptez l'apparence à votre goût. Sans dépendance externe, sans télémétrie.
+
+[![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
+[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com)
+[![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-003b57?logo=sqlite&logoColor=white)](https://github.com/WiseLibs/better-sqlite3)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white)](#-docker)
+
+<img src="docs/screenshots/board-dark.png" alt="Aperçu de home-board en thème sombre" width="860">
+
+</div>
 
 ---
 
-## Fonctionnalités
+## ✨ Fonctionnalités
 
-- **Pages** — onglets pour séparer les univers (perso, dev, médias…)
-- **Catégories** — regroupez les liens par thème dans chaque page
-- **Cartes de lien** — titre, description, URL, icône personnalisée
-- **Glisser-déposer** — réordonnez cartes, catégories et onglets ; déposez une carte ou une catégorie sur un autre onglet pour la déplacer de page
-- **Mode édition / verrouillé** — en mode verrouillé les liens sont cliquables, aucun contrôle d'édition n'est visible
-- **Recherche globale** — filtre les liens sur toutes les pages simultanément
-- **Thème** — clair / sombre, couleur d'accent, style de carte (verre / solide)
-- **Arrière-plan** — dégradé prédéfini, couleur unie ou image uploadée
-- **Logo** — favicon et logo applicatif personnalisés
-- **URL avec ancres** — chaque page a une ancre lisible (`#dev`, `#media`…) ; bouton Précédent navigable
+- **📄 Pages** — des onglets pour séparer vos univers (perso, dev, médias, homelab…), chacun avec une ancre d'URL lisible (`#dev`, `#media`…).
+- **🗂️ Catégories** — regroupez les liens par thème à l'intérieur de chaque page.
+- **🔗 Cartes de lien** — titre, description, URL et icône. Le favicon est récupéré automatiquement, ou remplacez-le par votre propre image.
+- **🖐️ Glisser-déposer** — réordonnez cartes, catégories et onglets ; déposez une carte ou une catégorie sur un autre onglet pour la déplacer de page. Moteur maison basé sur les *Pointer Events*, sans librairie externe.
+- **🔒 Mode édition / verrouillé** — verrouillé, les liens sont cliquables et aucun contrôle d'édition n'apparaît ; déverrouillé, tout devient modifiable.
+- **🔍 Recherche globale** — filtre les liens de **toutes les pages** en même temps, par début de mot.
+- **🎨 Apparence** — thème clair / sombre, large palette de couleurs principales, style de carte (verre dépoli / opaque), et un effet de survol « projecteur » sur desktop.
+- **🖼️ Arrière-plan** — dégradés prédéfinis, ou votre propre image (avec réglage d'opacité par thème).
+- **📐 Mise en page responsive** — largeur du conteneur et nombre de colonnes configurables par taille d'écran (desktop / tablette / mobile).
+- **🏷️ Personnalisation** — nom du tableau, logo applicatif et favicon, langue (🇫🇷 / 🇬🇧), fuseau horaire de l'horloge.
+- **📥 Import / export** — importez vos favoris au format Netscape HTML (export navigateur), exportez les vôtres en un clic.
+
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/settings.png" alt="Panneau de réglages" width="380"><br><sub>Réglages en sections repliables</sub></td>
+<td align="center"><img src="docs/screenshots/edit-mode.png" alt="Mode édition" width="380"><br><sub>Mode édition & glisser-déposer</sub></td>
+</tr>
+</table>
+</div>
 
 ---
 
-## Stack
+## 🧱 Stack technique
 
 | Couche | Technologie |
 |---|---|
-| Frontend | React 19, TypeScript, Vite |
-| Backend | Express 5, TypeScript |
-| Base de données | SQLite via better-sqlite3 |
-| Glisser-déposer | Pointer Events API (pas de lib externe) |
+| Frontend | React 19 · TypeScript · Vite 8 |
+| Backend | Express 5 · TypeScript |
+| Base de données | SQLite (`better-sqlite3`, synchrone) |
+| Validation | Zod |
+| Glisser-déposer | Pointer Events API (zéro dépendance) |
+| Conteneur | Image Docker Alpine multi-étapes, healthcheck inclus |
 
 ---
 
-## Démarrage rapide (développement)
+## 🚀 Démarrage rapide
 
 ### Prérequis
+- **Node.js ≥ 20** (LTS recommandée : 22)
+- **npm ≥ 10**
 
-- Node.js ≥ 20
-- npm ≥ 10
-
-### Installation
-
-```bash
-# À la racine du dépôt
-npm install
-npm install --prefix server
-npm install --prefix client
-```
-
-### Configuration
+### 1 · Installer
 
 ```bash
-cp .env.example server/.env
-# Éditez server/.env si besoin (les valeurs par défaut fonctionnent pour le développement)
+npm install                      # outils racine (concurrently)
+npm install --prefix server      # dépendances backend
+npm install --prefix client      # dépendances frontend
 ```
 
-### Lancer serveur + client en parallèle
+### 2 · Configurer
+
+```bash
+cp .env.example server/.env      # les valeurs par défaut conviennent au développement
+```
+
+### 3 · Lancer (serveur + client en parallèle)
 
 ```bash
 npm run dev
 ```
 
-Le client Vite démarre sur **http://localhost:5173**, le serveur Express sur **http://localhost:3000** (valeurs du `.env`).  
-Les deux ports se configurent dans le `.env` à la racine : `CLIENT_PORT` (client) et `PORT` (serveur). Le proxy Vite redirige `/api` et `/uploads` vers le port du serveur — aucune configuration CORS requise.
-
-### Commandes disponibles
-
-| Commande | Description |
+| Service | URL |
 |---|---|
-| `npm run dev` | Serveur + client en parallèle (couleurs dans le terminal) |
-| `npm run build` | Build client (Vite) puis serveur (tsc) |
+| **Client (Vite)** | http://localhost:5173 |
+| **API (Express)** | http://localhost:3000 |
+
+> Le proxy Vite redirige automatiquement `/api` et `/uploads` vers le serveur — **aucune configuration CORS** nécessaire. Ouvrez simplement le client.
+
+### Commandes npm
+
+| Commande | Effet |
+|---|---|
+| `npm run dev` | Serveur + client en parallèle (logs colorés) |
+| `npm run build` | Build du client (Vite) puis du serveur (tsc) |
 | `npm start` | Démarre le serveur compilé (production) |
-| `npm test` | Tests serveur (Vitest) |
+| `npm test` | Tests du serveur (Vitest + Supertest) |
 
 ---
 
-## Variables d'environnement
+## 🐳 Docker
 
-Fichier : `server/.env` (copier depuis `.env.example`)
+### Option A — Docker Compose (recommandé)
+
+```bash
+docker compose up -d            # build + démarrage en arrière-plan
+docker compose logs -f          # suivre les logs
+docker compose down             # arrêter
+```
+
+Par défaut, l'application est publiée sur **http://localhost:3000** et la base
+SQLite + les uploads sont persistés dans `./server/data`. Changez le port hôte
+via la variable `CLIENT_PORT` :
+
+```bash
+CLIENT_PORT=8080 docker compose up -d   # → http://localhost:8080
+```
+
+### Option B — Docker simple
+
+```bash
+# Build de l'image
+docker build -t home-board .
+
+# Run avec volume de persistance
+docker run -d \
+  --name home-board \
+  -p 3000:3000 \
+  -v "$(pwd)/data:/app/server/data" \
+  --restart unless-stopped \
+  home-board
+```
+
+> En production, Express sert **à la fois l'API et le build React** sur le port `3000` du conteneur — un seul service, un seul port à exposer.
+
+---
+
+## ⚙️ Règles de démarrage & cycle de vie
+
+À chaque lancement (dev, `npm start` ou conteneur), le serveur suit toujours le même ordre :
+
+1. **Chargement de la configuration** — lecture du `.env` puis des valeurs par défaut du code ([`server/src/config/env.ts`](server/src/config/env.ts)).
+2. **Migrations automatiques** — les fichiers `server/migrations/*.sql` sont appliqués dans l'ordre. Chaque migration n'est jouée **qu'une seule fois** (suivi dans une table `migrations`) : le schéma est donc toujours à jour, sans intervention manuelle.
+3. **Initialisation des réglages** — la ligne de réglages (unique, `id = 1`) est créée avec ses valeurs par défaut si elle n'existe pas. Le tableau démarre **vide** : créez vos pages/catégories/liens, ou importez vos favoris.
+4. **Écoute HTTP** — le serveur écoute sur `PORT`.
+5. **Arrêt gracieux** — sur `SIGTERM` / `SIGINT` (ex. `docker stop`), le serveur cesse d'accepter des connexions puis ferme proprement la base SQLite avant de quitter.
+
+**Spécifique au conteneur :** l'entrypoint ajuste d'abord les droits du volume de données (en root), puis lance l'application avec l'utilisateur non privilégié `node` (uid 1000). SQLite peut ainsi écrire son journal même si le dossier monté appartient à `root`. Une sonde **HEALTHCHECK** interroge `/api/health` toutes les 30 s.
+
+> ⚠️ **Permissions du volume** — le dossier hôte monté sur `/app/server/data` doit être accessible en écriture par l'uid `1000`. Sur Unraid/NAS, ajustez le propriétaire si nécessaire.
+
+---
+
+## 🔧 Variables d'environnement
+
+Fichier : `server/.env` (copié depuis `.env.example`).
 
 | Variable | Défaut | Description |
 |---|---|---|
 | `PORT` | `3000` | Port d'écoute du serveur |
-| `DATABASE_PATH` | `./data/database.sqlite` | Chemin de la base SQLite |
-| `MIGRATIONS_PATH` | `./migrations/` | Dossier des migrations SQL |
-| `UPLOADS_PATH` | `./data` | Stockage des fichiers uploadés |
-| `CLIENT_DIST_PATH` | *(vide)* | Build React à servir en statique (production) |
-| `LOG_LEVEL` | `info` | Verbosité : `error` \| `warn` \| `info` \| `debug` |
-
-En développement, `CLIENT_DIST_PATH` est laissé vide — Vite sert le client séparément.  
-En production, il pointe vers le build React (valeur fixée dans le Dockerfile).
+| `CLIENT_PORT` | `5173` | Port du serveur de dev Vite (dev uniquement) |
+| `DATABASE_PATH` | `./data/database.sqlite` | Chemin de la base SQLite (relatif à `server/`) |
+| `UPLOADS_PATH` | `./data` | Stockage des fichiers uploadés (logos, fonds) |
+| `LOG_LEVEL` | `info` | Verbosité : `error` · `warn` · `info` · `debug` |
+| `NODE_ENV` | *(vide)* | `production` fait servir le build React par Express (fixé dans l'image Docker) |
 
 ---
 
-## Docker
+## 🌐 API REST
 
-### Build & run
+Base : `/api` · réponses JSON `{ "success": true, "data": … }` (ou `{ "success": false, "error": … }`).
 
-```bash
-docker build -t home-board .
-docker run -p 3000:3000 -v $(pwd)/data:/app/server/data home-board
-```
-
-### Docker Compose
-
-```bash
-docker compose up -d
-```
-
-Le fichier `docker-compose.yml` publie l'application sur `CLIENT_PORT`
-(`3000` par défaut) et monte `./server/data` pour la persistance. Le serveur
-Express écoute sur le port `3000` à l'intérieur du conteneur et sert également
-le client React.
-Au démarrage, le conteneur ajuste les droits du volume de données puis lance
-l'application avec l'utilisateur non privilégié `node`. SQLite peut ainsi
-créer ses fichiers temporaires et son journal même lorsque le dossier monté a
-été créé par `root`.
-
-### Build multi-étapes (Alpine)
-
-1. **client-builder** — build Vite → `dist/`
-2. **server-builder** — compile TypeScript + `npm prune --omit=dev` (conserve les binaires natifs compilés pour musl/Alpine)
-3. **Image finale** — copie uniquement les artefacts compilés, sans outils de build
+| Méthode | Endpoint | Rôle |
+|---|---|---|
+| `GET` | `/api/health` | Sonde de santé (utilisée par le healthcheck Docker) |
+| `GET` | `/api/favicon?...` | Récupération/proxy du favicon d'un domaine |
+| `GET` · `POST` | `/api/pages` · `/api/pages/:id` · … | CRUD des pages |
+| `GET` · `POST` | `/api/categories` · `/api/categories/:id` · … | CRUD des catégories |
+| `GET` · `POST` · `PUT` · `DELETE` | `/api/links` · `/api/links/:id` | CRUD des liens |
+| `POST` · `DELETE` | `/api/links/:id/icon` | Upload / suppression d'une icône de lien |
+| `GET` · `PUT` | `/api/settings` | Lecture / mise à jour des réglages |
+| `GET` | `/api/export` | Export des favoris (Netscape HTML) |
+| `POST` | `/api/import` | Import d'un fichier de favoris |
 
 ---
 
-## Unraid
+## 🗃️ Modèle de données
 
-Un template XML est fourni : `home-board.xml`.
+```text
+settings (id = 1, thème, accent, fond, logo, mise en page, langue, fuseau…)
+
+pages (id, name, position)
+  └── categories (id, page_id → pages, name, position)
+        └── links (id, category_id → categories, title, description, url, domain, icon, position)
+```
+
+Suppression en cascade : retirer une page supprime ses catégories et leurs liens.
+Le schéma est défini et fait évoluer par les migrations dans [`server/migrations/`](server/migrations/).
+
+---
+
+## 📁 Structure du projet
+
+```text
+home-board/
+├── client/                       # Frontend React + Vite
+│   └── src/
+│       ├── App.tsx               # Composant racine, état global
+│       ├── components/
+│       │   ├── board/            # Cartes, catégories, tuiles d'icône
+│       │   ├── layout/           # Topbar, Hero (horloge), Tabs
+│       │   ├── settings/         # Panneau de réglages
+│       │   ├── modals/           # Modales (lien, confirmation…)
+│       │   └── common/           # Composants partagés (CustomSelect…)
+│       ├── dnd/                  # Moteur glisser-déposer (Pointer Events)
+│       ├── hooks/                # Hooks (thème, synchro historique…)
+│       ├── lib/                  # Utilitaires (recherche, initiales…)
+│       ├── i18n.tsx              # Traductions fr / en
+│       └── styles.css            # Feuille de style unique
+├── server/                       # Backend Express + SQLite
+│   ├── src/
+│   │   ├── server.ts             # Point d'entrée (migrate → listen)
+│   │   ├── app.ts                # App Express (routes, middlewares)
+│   │   ├── routes/               # Définition des routes
+│   │   ├── controllers/          # Logique des requêtes
+│   │   ├── services/             # Logique métier
+│   │   ├── repositories/         # Accès SQLite
+│   │   ├── validation/           # Schémas Zod
+│   │   ├── db/                   # Connexion + runner de migrations
+│   │   └── config/               # Env & chemins
+│   └── migrations/               # Migrations SQL (appliquées au démarrage)
+├── docs/screenshots/             # Captures pour ce README
+├── Dockerfile                    # Build multi-étapes Alpine
+├── docker-compose.yml
+└── .env.example
+```
+
+---
+
+## 🧪 Tests
+
+```bash
+npm test                         # exécution unique (depuis la racine)
+npm run test:watch --prefix server   # mode watch
+```
+
+Les tests couvrent les routes de l'API (Supertest) et la validation des entrées (Zod).
+
+---
+
+## 🖥️ Déploiement Unraid
+
+Un template est fourni dans [`.gitea/template-unraid/my-home-board.xml`](.gitea/template-unraid/my-home-board.xml).
 
 1. Construire et pousser l'image :
    ```bash
    docker build -t lbeaufils/home-board:latest .
    docker push lbeaufils/home-board:latest
    ```
-2. Sur Unraid → **Docker** → **Add Container** → importer `home-board.xml`
-3. Ajuster le port hôte si le `3000` est déjà utilisé
-4. Le chemin de données est pré-rempli à `/mnt/user/appdata/home-board`
+2. Sur Unraid → **Docker** → **Add Container** → importer le template XML.
+3. Ajuster le port hôte si `3000` est déjà pris.
+4. Le chemin de données est pré-rempli sur `/mnt/user/appdata/home-board`.
 
 ---
 
-## Structure du projet
+## 📜 Licence
 
-```
-home-board/
-├── client/                  # Frontend React + Vite
-│   └── src/
-│       ├── App.tsx          # Composant racine, état global
-│       ├── components.tsx   # Topbar, Tabs, CategorySection, modales…
-│       ├── dnd.tsx          # Moteur glisser-déposer (Pointer Events)
-│       ├── api.ts           # Client HTTP vers l'API
-│       ├── types.ts         # Types partagés
-│       └── styles.css       # Feuille de style unique
-├── server/
-│   ├── src/
-│   │   ├── server.ts        # Point d'entrée Express
-│   │   ├── app.ts           # Application Express (routes, middleware)
-│   │   └── …                # Contrôleurs, validation, config
-│   ├── migrations/          # Migrations SQL (appliquées au démarrage)
-│   └── data/                # Base SQLite + fichiers uploadés (ignoré par git)
-├── Dockerfile               # Build multi-étapes Alpine
-├── docker-compose.yml
-├── home-board.xml           # Template Unraid
-└── .env.example
-```
-
----
-
-## Modèle de données
-
-```
-pages        (id, name, position)
-  └── categories  (id, page_id, name, position)
-        └── links (id, category_id, title, description, url, icon, position)
-settings     (id unique, thème, fond, logo…)
-```
-
-Les migrations SQL dans `server/migrations/` sont appliquées automatiquement au démarrage du serveur.
-
----
-
-## Tests
-
-```bash
-npm test              # Vitest, exécution unique
-npm run test:watch    # Mode watch
-```
-
-Les tests couvrent les routes API du serveur (supertest) et la validation des entrées.
+ISC.
