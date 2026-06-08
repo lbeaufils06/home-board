@@ -254,6 +254,12 @@ export default function App() {
         const result = await api.settings.uploadLogo(image);
         return result.url;
       }}
+      onExportBookmarks={() => api.bookmarks.export()}
+      onImportBookmarks={async (html) => {
+        const summary = await api.bookmarks.import(html);
+        await load();
+        return summary;
+      }}
     />
     {nameEditor && <NameModal kind={nameEditor.kind} initial={nameEditor.item?.name} onClose={() => setNameEditor(null)} onSave={saveName} />}
     {linkEditor && <LinkModal

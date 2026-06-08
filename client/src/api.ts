@@ -1,5 +1,5 @@
 import type {
-  ApiErrorResponse, ApiResponse, BoardLink, Category, Page, Settings,
+  ApiErrorResponse, ApiResponse, BoardLink, Category, ImportSummary, Page, Settings,
 } from "@/types";
 
 export function resolveAssetUrl(value: string): string {
@@ -80,5 +80,18 @@ export const api = {
     uploadBackground: (theme: Settings["theme"], file: File) =>
       uploadBinary(`/api/settings/background?theme=${theme}`, file),
     uploadLogo: (image: Blob) => uploadBinary("/api/settings/logo", image),
+  },
+  bookmarks: {
+    import: (html: string) =>
+      request<ImportSummary>("/api/import", {
+        method: "POST",
+        headers: { "Content-Type": "text/html" },
+        body: html,
+      }),
+    export: async () => {
+      const response = await fetch("/api/export");
+      if (!response.ok) throw new Error("Échec de l'export des favoris");
+      return response.text();
+    },
   },
 };

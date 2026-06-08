@@ -37,6 +37,13 @@ export type Settings = {
   lightOverlay: number;
 };
 
+export type ImportSummary = {
+  pages: number;
+  categories: number;
+  links: number;
+  skipped: number;
+};
+
 export type ApiResponse<T> = { success: true; data: T };
 export type ApiErrorResponse = {
   success: false;
