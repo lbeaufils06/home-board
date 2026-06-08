@@ -1,8 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { resolveFromServerRoot } from "../config/paths";
+import { migrationsDir } from "../config/paths";
 import { db } from "./database";
-import { env } from "../config/env";
 import { logger } from "../utils/logger";
 
 export function migrate() {
@@ -13,8 +12,6 @@ export function migrate() {
       executed_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
-
-  const migrationsDir = resolveFromServerRoot(env.migrations);
 
   if (!fs.existsSync(migrationsDir)) {
     throw new Error(

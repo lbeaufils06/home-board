@@ -9,6 +9,7 @@ dotenv.config({
 
 const port = Number(process.env.PORT ?? 3000);
 const logLevel = process.env.LOG_LEVEL ?? "info";
+const nodeEnv = process.env.NODE_ENV ?? "development";
 const allowedLogLevels = new Set(["error", "warn", "info", "debug"]);
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -25,8 +26,9 @@ export const env = {
   port,
   databasePath:
     process.env.DATABASE_PATH ?? "./data/database.sqlite",
-  migrations: process.env.MIGRATIONS_PATH ?? "./migrations/",
   uploadsPath: process.env.UPLOADS_PATH ?? "./data",
-  clientDistPath: process.env.CLIENT_DIST_PATH ?? "",
   logLevel: logLevel as "error" | "warn" | "info" | "debug",
+  nodeEnv,
+  // En production, Express sert le build React (cf. app.ts).
+  isProduction: nodeEnv === "production",
 };

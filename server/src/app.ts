@@ -7,7 +7,7 @@ import healthRoutes from "./routes/healthRoutes";
 import linkRoutes from "./routes/linkRoutes";
 import pageRoutes from "./routes/pageRoutes";
 import settingsRoutes from "./routes/settingsRoutes";
-import { resolveFromServerRoot } from "./config/paths";
+import { clientDistDir, resolveFromServerRoot } from "./config/paths";
 import { env } from "./config/env";
 
 const app = express();
@@ -25,15 +25,14 @@ app.use("/api/links", linkRoutes);
 app.use("/api/settings", settingsRoutes);
 
 // En production, servir le build React et renvoyer index.html pour toutes les routes non-API (SPA).
-if (env.clientDistPath) {
-  const clientDist = env.clientDistPath;
-  app.use(express.static(clientDist));
+if (env.isProduction) {
+  app.use(express.static(clientDistDir));
   app.use((req, res, next) => {
     if (req.method !== "GET" || req.path.startsWith("/api/")) {
       next();
       return;
     }
-    void res.sendFile(path.join(clientDist, "index.html"));
+    void res.sendFile(path.join(clientDistDir, "index.html"));
   });
 }
 
