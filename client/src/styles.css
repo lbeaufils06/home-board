@@ -475,6 +475,7 @@ button { color: inherit; }
   background: transparent;
   border: 0;
 }
+.settings-section.open .panel-section-head { margin-bottom: 11px; border-bottom: 1px solid var(--border); }
 .panel-section-title { font: 600 14px var(--display); }
 .panel-section-chevron { color: var(--muted); transition: transform .22s ease; transform: rotate(180deg); }
 .settings-section.open .panel-section-chevron { transform: rotate(-90deg); }
