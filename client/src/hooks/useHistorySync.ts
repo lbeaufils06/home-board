@@ -16,15 +16,17 @@ export function useHistorySync(opts: {
   settingsOpen: boolean;
   nameEditorOpen: boolean;
   linkEditorOpen: boolean;
+  confirmOpen: boolean;
   setActiveId: (id: string) => void;
   setQuery: (query: string) => void;
   closeSettings: () => void;
   closeNameEditor: () => void;
   closeLinkEditor: () => void;
+  closeConfirm: () => void;
 }) {
   const {
-    activeId, pages, query, settingsOpen, nameEditorOpen, linkEditorOpen,
-    setActiveId, setQuery, closeSettings, closeNameEditor, closeLinkEditor,
+    activeId, pages, query, settingsOpen, nameEditorOpen, linkEditorOpen, confirmOpen,
+    setActiveId, setQuery, closeSettings, closeNameEditor, closeLinkEditor, closeConfirm,
   } = opts;
 
   // Références « toujours à jour » lues par l'écouteur popstate (attaché une fois).
@@ -35,11 +37,11 @@ export function useHistorySync(opts: {
   // L'URL (#nom-de-page) suit la page active, en remplaçant l'entrée d'historique
   // (sans l'empiler). Ignoré en recherche : l'ancre #search reste en place.
   useEffect(() => {
-    if (query || settingsOpen || nameEditorOpen || linkEditorOpen || !activeId) return;
+    if (query || settingsOpen || nameEditorOpen || linkEditorOpen || confirmOpen || !activeId) return;
     const page = pages.find((p) => p.id === activeId);
     const hash = page ? encodeURIComponent(page.name.toLowerCase()) : activeId;
     history.replaceState(null, "", `#${hash}`);
-  }, [activeId, pages, query, settingsOpen, nameEditorOpen, linkEditorOpen]);
+  }, [activeId, pages, query, settingsOpen, nameEditorOpen, linkEditorOpen, confirmOpen]);
 
   // Empile #search une seule fois quand la recherche démarre.
   useEffect(() => {
@@ -50,6 +52,7 @@ export function useHistorySync(opts: {
   // Ferme la modale, efface la recherche ou navigue entre pages sur « Précédent ».
   useEffect(() => {
     const onPop = () => {
+      if (confirmOpen) { closeConfirm(); return; }
       if (settingsOpen) { closeSettings(); return; }
       if (nameEditorOpen) { closeNameEditor(); return; }
       if (linkEditorOpen) { closeLinkEditor(); return; }
@@ -64,5 +67,5 @@ export function useHistorySync(opts: {
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [settingsOpen, nameEditorOpen, linkEditorOpen]);
+  }, [settingsOpen, nameEditorOpen, linkEditorOpen, confirmOpen]);
 }

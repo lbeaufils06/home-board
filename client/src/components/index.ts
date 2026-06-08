@@ -7,4 +7,5 @@ export { Tabs } from "@/components/layout/Tabs";
 export { CategorySection } from "@/components/board/CategorySection";
 export { NameModal } from "@/components/modals/NameModal";
 export { LinkModal } from "@/components/modals/LinkModal";
+export { ConfirmModal } from "@/components/modals/ConfirmModal";
 export { SettingsPanel } from "@/components/settings/SettingsPanel";

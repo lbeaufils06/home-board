@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { api } from "@/api";
-import { CategorySection, Empty, Hero, LinkModal, NameModal, ScrollToTop, SettingsPanel, Tabs, Topbar } from "@/components";
+import { CategorySection, ConfirmModal, Empty, Hero, LinkModal, NameModal, ScrollToTop, SettingsPanel, Tabs, Topbar } from "@/components";
 import { PlusIcon } from "@/components/icons";
 import { defaultSettings, getBackground } from "@/presets";
 import { DragOverlay, moveCategoryToPage, moveLinkToPage, reorderCategory, reorderLink, reorderPage, useDnD, type DnDCommit } from "@/dnd";
@@ -14,6 +14,7 @@ import type { BoardLink, Category, Page } from "@/types";
 
 type NameEditor = { kind: "page"; item?: Page } | { kind: "category"; item?: Category };
 type LinkEditor = { item?: BoardLink; categoryId: string };
+type Confirm = { title: string; message: string; confirmLabel?: string; onConfirm: () => Promise<void> };
 
 export default function App() {
   const [pages, setPages] = useState<Page[]>([]);
@@ -27,6 +28,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [nameEditor, setNameEditor] = useState<NameEditor | null>(null);
   const [linkEditor, setLinkEditor] = useState<LinkEditor | null>(null);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [importingBookmarks, setImportingBookmarks] = useState(false);
   const [themeSaving, setThemeSaving] = useState(false);
   const themeSavingRef = useRef(false);
@@ -99,7 +101,7 @@ export default function App() {
 
   useEffect(() => { void load(); }, [load]);
   useDocumentTheme(settings);
-  useBodyScrollLock(settingsOpen || !!nameEditor || !!linkEditor);
+  useBodyScrollLock(settingsOpen || !!nameEditor || !!linkEditor || !!confirm);
 
   const activeCategories = useMemo(
     () => categories.filter((category) => category.pageId === activeId).sort((a, b) => a.position - b.position),
@@ -133,11 +135,12 @@ export default function App() {
 
   useHistorySync({
     activeId, pages, query,
-    settingsOpen, nameEditorOpen: !!nameEditor, linkEditorOpen: !!linkEditor,
+    settingsOpen, nameEditorOpen: !!nameEditor, linkEditorOpen: !!linkEditor, confirmOpen: !!confirm,
     setActiveId, setQuery,
     closeSettings: () => setSettingsOpen(false),
     closeNameEditor: () => setNameEditor(null),
     closeLinkEditor: () => setLinkEditor(null),
+    closeConfirm: () => setConfirm(null),
   });
 
   const persistError = useCallback(async (reason: unknown) => {
@@ -203,6 +206,7 @@ export default function App() {
   const openSettings = () => { history.pushState(null, "", "#settings"); setSettingsOpen(true); };
   const openNameEditor = (editor: NameEditor) => { history.pushState(null, "", "#edit"); setNameEditor(editor); };
   const openLinkEditor = (editor: LinkEditor) => { history.pushState(null, "", "#edit"); setLinkEditor(editor); };
+  const openConfirm = (next: Confirm) => { history.pushState(null, "", "#confirm"); setConfirm(next); };
 
   const saveName = async (name: string) => {
     if (!nameEditor) return;
@@ -221,15 +225,25 @@ export default function App() {
     await load();
   };
 
-  const deletePage = async (page: Page) => {
-    if (!window.confirm(`Supprimer la page « ${page.name} » et tout son contenu ?`)) return;
-    await api.pages.remove(page.id);
-    await load();
+  const deletePage = (page: Page) => {
+    openConfirm({
+      title: "Supprimer la page",
+      message: `« ${page.name} » et tout son contenu seront définitivement supprimés.`,
+      onConfirm: async () => {
+        await api.pages.remove(page.id);
+        await load();
+      },
+    });
   };
-  const deleteCategory = async (category: Category) => {
-    if (!window.confirm(`Supprimer la catégorie « ${category.name} » et ses liens ?`)) return;
-    await api.categories.remove(category.id);
-    await load();
+  const deleteCategory = (category: Category) => {
+    openConfirm({
+      title: "Supprimer la catégorie",
+      message: `« ${category.name} » et ses liens seront définitivement supprimés.`,
+      onConfirm: async () => {
+        await api.categories.remove(category.id);
+        await load();
+      },
+    });
   };
   const saveLink = async (link: BoardLink) => {
     if (linkEditor?.item) await api.links.update(link);
@@ -240,11 +254,18 @@ export default function App() {
     setLinkEditor(null);
     await load();
   };
-  const deleteLink = async () => {
-    if (!linkEditor?.item || !window.confirm(`Supprimer « ${linkEditor.item.title} » ?`)) return;
-    await api.links.remove(linkEditor.item.id);
-    setLinkEditor(null);
-    await load();
+  const deleteLink = () => {
+    const item = linkEditor?.item;
+    if (!item) return;
+    openConfirm({
+      title: "Supprimer le lien",
+      message: `« ${item.title} » sera définitivement supprimé.`,
+      onConfirm: async () => {
+        await api.links.remove(item.id);
+        setLinkEditor(null);
+        await load();
+      },
+    });
   };
   const openNewLink = (categoryId?: string) => {
     const target = categoryId ?? activeCategories[0]?.id;
@@ -332,7 +353,22 @@ export default function App() {
       }}
       onRemoveIcon={(id, url) => api.links.removeIcon(id, url)}
     />}
-    <ScrollToTop hidden={settingsOpen || !!nameEditor || !!linkEditor} />
+    {confirm && <ConfirmModal
+      title={confirm.title}
+      message={confirm.message}
+      confirmLabel={confirm.confirmLabel}
+      onClose={() => setConfirm(null)}
+      onConfirm={async () => {
+        try {
+          await confirm.onConfirm();
+          setConfirm(null);
+        } catch (reason) {
+          setConfirm(null);
+          await persistError(reason);
+        }
+      }}
+    />}
+    <ScrollToTop hidden={settingsOpen || !!nameEditor || !!linkEditor || !!confirm} />
     <DragOverlay drag={dnd.drag} ghostRef={dnd.ghostRef} indicatorRef={dnd.indicatorRef} />
   </div>;
 }

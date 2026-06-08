@@ -17,7 +17,7 @@ export function LinkModal({
 }: {
   initial?: BoardLink; categories: Category[]; defaultCategoryId: string;
   onClose: () => void; onSave: (link: BoardLink) => Promise<void>;
-  onDelete?: () => Promise<void>;
+  onDelete?: () => void;
   onUploadIcon: (id: string, image: Blob) => Promise<string>;
   onRemoveIcon: (id: string, url?: string) => Promise<void>;
 }) {
