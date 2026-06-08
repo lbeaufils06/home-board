@@ -442,7 +442,7 @@ button { color: inherit; }
   border: 1px solid var(--border);
   border-radius: 12px;
 }
-.brand-logo { object-fit: cover; padding: 0; }
+.brand-logo { object-fit: cover; padding: 0; background: var(--surface); }
 .branding-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .branding-upload .upload-btn { flex: 1; margin-top: 0; min-width: 150px; }
 .branding-upload .btn-danger { flex: 0 0 auto; }
