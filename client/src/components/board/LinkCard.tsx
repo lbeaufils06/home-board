@@ -15,6 +15,13 @@ export function LinkCard({ link, editable, dnd, isSource, onEdit }: {
     rel="noreferrer"
     draggable={false}
     onPointerDown={editable ? (event) => dnd.onCardPointerDown(event, link.categoryId, link) : undefined}
+    onPointerMove={(event) => {
+      // Projecteur de survol : on positionne le halo sous le curseur (souris uniquement).
+      if (event.pointerType !== "mouse") return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+      event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    }}
     onClick={(event) => {
       if (dnd.suppressClick()) { event.preventDefault(); return; }
       if (editable) { event.preventDefault(); onEdit(link); }
