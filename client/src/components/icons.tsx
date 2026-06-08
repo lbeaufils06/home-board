@@ -14,5 +14,6 @@ export const CloseIcon = (props: Props) => <svg {...base} {...props}><path d="M1
 export const CheckIcon = (props: Props) => <svg {...base} {...props}><path d="M20 6 9 17l-5-5" /></svg>;
 export const ArrowIcon = (props: Props) => <svg {...base} {...props}><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 export const ArrowUpIcon = (props: Props) => <svg {...base} {...props}><path d="m6 15 6-6 6 6" /></svg>;
+export const ChevronIcon = (props: Props) => <svg {...base} {...props}><path d="m15 18-6-6 6-6" /></svg>;
 export const LockIcon = (props: Props) => <svg {...base} {...props}><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>;
 export const UnlockIcon = (props: Props) => <svg {...base} {...props}><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" /></svg>;
