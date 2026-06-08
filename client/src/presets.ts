@@ -44,7 +44,7 @@ export const defaultSettings: Settings = {
   shellWidthDesktop: 1180, shellWidthDesktopUnit: "px",
   shellWidthTablet: 100, shellWidthTabletUnit: "%",
   shellWidthMobile: 100, shellWidthMobileUnit: "%",
-  gridColumnsDesktop: 5, gridColumnsTablet: 3, gridColumnsMobile: 1,
+  gridColumnsDesktop: 5, gridColumnsTablet: 4, gridColumnsMobile: 2,
   cardMinWidth: 160,
 };
 

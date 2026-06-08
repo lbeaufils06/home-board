@@ -54,8 +54,8 @@ describe("API settings", () => {
       shellWidthMobile: 100,
       shellWidthMobileUnit: "%",
       gridColumnsDesktop: 5,
-      gridColumnsTablet: 3,
-      gridColumnsMobile: 1,
+      gridColumnsTablet: 4,
+      gridColumnsMobile: 2,
       cardMinWidth: 160,
     });
   });

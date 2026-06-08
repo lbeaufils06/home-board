@@ -11,7 +11,7 @@ ALTER TABLE settings
 ADD COLUMN grid_columns_desktop INTEGER NOT NULL DEFAULT 5;
 
 ALTER TABLE settings
-ADD COLUMN grid_columns_tablet INTEGER NOT NULL DEFAULT 3;
+ADD COLUMN grid_columns_tablet INTEGER NOT NULL DEFAULT 4;
 
 ALTER TABLE settings
-ADD COLUMN grid_columns_mobile INTEGER NOT NULL DEFAULT 1;
+ADD COLUMN grid_columns_mobile INTEGER NOT NULL DEFAULT 2;
