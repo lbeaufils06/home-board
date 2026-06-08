@@ -29,6 +29,9 @@ export function SettingsPanel({
   const [draft, setDraft] = useState(settings);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [uploading, setUploading] = useState(false);
+  // Orientation de l'image de fond, détectée au chargement : commande la
+  // disposition (paysage → boutons dessous, portrait → boutons à côté).
+  const [bgPortrait, setBgPortrait] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
   const draftRef = useRef(settings);
@@ -173,9 +176,31 @@ export function SettingsPanel({
         <Field label="Couleur d'accent"><div className="swatches">{accents.map((accent) => <button key={accent.id} className={`swatch ${draft.accent === accent.id ? "active" : ""}`} style={{ background: accent.css }} onClick={() => patch({ accent: accent.id }, true)} title={accent.name}>{draft.accent === accent.id && <CheckIcon />}</button>)}</div></Field>
         <Field label={`Fond du mode ${theme === "dark" ? "nuit" : "jour"}`}>
           <div className="preset-grid">{backgrounds[theme].map((item) => <button key={item.id} className={`preset ${draft[bgKey] === item.id ? "active" : ""}`} style={{ background: item.css }} onClick={() => patch({ [bgKey]: item.id, [bgTypeKey]: "gradient" }, true)}><span>{item.name}</span></button>)}</div>
-          <button className="upload-btn" disabled={uploading} onClick={() => fileInput.current?.click()}>
-            {uploading ? "Téléchargement..." : "Télécharger une image"}
-          </button>
+          {draft[bgTypeKey] === "image" && draft[bgKey] ? (
+            <div className={`background-editor ${bgPortrait ? "portrait" : "landscape"}`}>
+              <img
+                className="background-full"
+                src={imageSource}
+                alt="Fond d’écran actuel"
+                onLoad={(event) => setBgPortrait(event.currentTarget.naturalHeight > event.currentTarget.naturalWidth)}
+              />
+              <div className="background-actions">
+                <button type="button" className="upload-btn" disabled={uploading} onClick={() => fileInput.current?.click()}>
+                  {uploading ? "Téléchargement..." : "Remplacer l’image"}
+                </button>
+                <button type="button" className="btn btn-danger" onClick={() => requestConfirm({
+                  title: "Retirer le fond",
+                  message: "Le fond d’écran reviendra à un dégradé prédéfini.",
+                  confirmLabel: "Retirer",
+                  onConfirm: async () => patch({ [bgKey]: backgrounds[theme][0].id, [bgTypeKey]: "gradient" }, true),
+                })}>Retirer</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="upload-btn" disabled={uploading} onClick={() => fileInput.current?.click()}>
+              {uploading ? "Téléchargement..." : "Télécharger un fond"}
+            </button>
+          )}
           <input
             ref={fileInput}
             type="file"
@@ -194,9 +219,6 @@ export function SettingsPanel({
               }
             }}
           />
-          {draft[bgTypeKey] === "image" && draft[bgKey] && (
-            <div className="background-preview" style={{ backgroundImage: `url("${imageSource}")` }} />
-          )}
         </Field>
         <Field label={`Opacité ${Math.round((theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100)}%`}><input type="range" min="0" max="100" value={(theme === "dark" ? draft.darkOverlay : draft.lightOverlay) * 100} onChange={(event) => patch(theme === "dark" ? { darkOverlay: Number(event.target.value) / 100 } : { lightOverlay: Number(event.target.value) / 100 })} /></Field>
         <Field label="Style des cartes"><Segment options={[["glass", "Verre"], ["solid", "Opaque"]]} value={draft.cardStyle} onChange={(value) => patch({ cardStyle: value as Settings["cardStyle"] }, true)} /></Field>
