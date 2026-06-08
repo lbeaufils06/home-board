@@ -874,7 +874,7 @@ body.dnd-active * { cursor: grabbing !important; }
   .sec-tool:hover { color: var(--accent); background: var(--surface); }
   .sec-tool.danger:hover { color: #ef6c78; }
   .section-add:hover { color: var(--accent); }
-  .card:hover { z-index: 2; background: var(--surface-hover); border-color: color-mix(in oklch, var(--accent) 34%, var(--border)); box-shadow: var(--shadow); transform: translateY(-3px); }
+  .card:hover { z-index: 2; background: var(--surface-hover); border-color: color-mix(in oklch, var(--accent) 35%, var(--border)); box-shadow: var(--shadow); transform: translateY(-3px); }
   /* Projecteur qui suit le curseur (desktop uniquement) : halo radial teinté à l'accent, derrière le contenu. */
   .card::before {
     content: "";
