@@ -45,6 +45,9 @@ export function SettingsPanel({
   const pendingSave = useRef(false);
   const [bookmarkBusy, setBookmarkBusy] = useState(false);
   const [bookmarkMessage, setBookmarkMessage] = useState<string | null>(null);
+  // Accordéon : une seule section dépliée à la fois (« general » par défaut).
+  const [openSection, setOpenSection] = useState("general");
+  const toggleSection = (id: string) => setOpenSection((current) => (current === id ? "" : id));
 
   const persist = (next: Settings) => {
     if (!next.title.trim() || !next.description.trim()) {
@@ -177,7 +180,7 @@ export function SettingsPanel({
         </div>
       </div>
       <div className="panel-body" ref={panelBody}>
-        <Section title={t("sectionGeneral")}>
+        <Section title={t("sectionGeneral")} open={openSection === "general"} onToggle={() => toggleSection("general")}>
         <Field label={t("boardName")}><input className="text-input" value={draft.title} onChange={(event) => patch({ title: event.target.value })} /></Field>
         <Field label={t("description")}><input className="text-input" value={draft.description} onChange={(event) => patch({ description: event.target.value })} maxLength={80} /></Field>
         <Field label={t("logo")}>
@@ -196,7 +199,7 @@ export function SettingsPanel({
           />
         </Field>
         </Section>
-        <Section title={t("appearance")}>
+        <Section title={t("appearance")} open={openSection === "appearance"} onToggle={() => toggleSection("appearance")}>
         <Field label={t("themeMode")}><Segment options={[["light", t("day")], ["dark", t("night")]]} value={draft.theme} onChange={(value) => patch({ theme: value as Settings["theme"] }, true)} /></Field>
         <Field label={t("accentColor")}><div className="swatches">{accents.map((accent) => <button key={accent.id} className={`swatch ${draft.accent === accent.id ? "active" : ""}`} style={{ background: accent.css }} onClick={() => patch({ accent: accent.id }, true)} title={accent.name}>{draft.accent === accent.id && <CheckIcon />}</button>)}</div></Field>
         <Field label={theme === "dark" ? t("darkBackground") : t("lightBackground")}>
@@ -249,8 +252,8 @@ export function SettingsPanel({
         <Field label={t("cardStyle")}><Segment options={[["glass", t("glass")], ["solid", t("solid")]]} value={draft.cardStyle} onChange={(value) => patch({ cardStyle: value as Settings["cardStyle"] }, true)} /></Field>
         <label className="toggle-row settings-clock"><span>{t("showClock")}</span><input type="checkbox" checked={draft.showClock} onChange={(event) => patch({ showClock: event.target.checked }, true)} /></label>
         </Section>
-        <Section title={t("sectionLayout")} defaultOpen={false}>
-        <Field label={t("responsiveLayout")}>
+        <Section title={t("sectionLayout")} open={openSection === "layout"} onToggle={() => toggleSection("layout")}>
+        <div className="field">
           <label className="layout-min-width">
             <span>{t("minCardWidth")}</span>
             <span className="number-unit">
@@ -333,9 +336,9 @@ export function SettingsPanel({
           >
             {t("resetLayout")}
           </button>
-        </Field>
+        </div>
         </Section>
-        <Section title={t("sectionBookmarks")} defaultOpen={false}>
+        <Section title={t("sectionBookmarks")} open={openSection === "bookmarks"} onToggle={() => toggleSection("bookmarks")}>
         <Field label={t("bookmarks")}>
           <div className="branding-upload">
             <button type="button" className="upload-btn" disabled={bookmarkBusy} onClick={handleExport}>{t("exportHtml")}</button>

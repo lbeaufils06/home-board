@@ -464,7 +464,7 @@ button { color: inherit; }
 .panel-body { flex: 1; padding: 16px; overflow-y: auto; }
 .settings-section { margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
 .settings-section:last-child { margin-bottom: 0; }
-.section-head {
+.panel-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -475,11 +475,11 @@ button { color: inherit; }
   background: transparent;
   border: 0;
 }
-.section-title { font: 600 14px var(--display); }
-.section-chevron { color: var(--muted); transition: transform .22s ease; transform: rotate(180deg); }
-.settings-section.open .section-chevron { transform: rotate(-90deg); }
-.section-body { padding: 4px 16px 18px; }
-.section-body > .field:last-child, .section-body > .settings-clock:last-child { margin-bottom: 0; }
+.panel-section-title { font: 600 14px var(--display); }
+.panel-section-chevron { color: var(--muted); transition: transform .22s ease; transform: rotate(180deg); }
+.settings-section.open .panel-section-chevron { transform: rotate(-90deg); }
+.panel-section-body { padding: 4px 16px 18px; }
+.panel-section-body > .field:last-child, .panel-section-body > .settings-clock:last-child { margin-bottom: 0; }
 .field { margin-bottom: 24px; }
 .field-label, .form-row > span { display: block; margin-bottom: 8px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
 .seg { display: flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 11px; }
