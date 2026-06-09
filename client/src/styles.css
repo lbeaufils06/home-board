@@ -524,9 +524,13 @@ button { color: inherit; }
 .preset.active { outline: 2px solid var(--solid); box-shadow: 0 0 0 4px var(--accent); }
 .preset span { position: absolute; left: 7px; bottom: 6px; color: white; font-size: 10px; font-weight: 800; text-shadow: 0 1px 4px #000; }
 .upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  min-height: 43px;
-  margin-top: 13px;
+  min-height: 40px;
+  margin-top: 10px;
   color: var(--muted);
   cursor: pointer;
   background: var(--surface);
@@ -534,12 +538,27 @@ button { color: inherit; }
   border-radius: 11px;
   font-weight: 700;
 }
+.upload-btn svg { width: 16px; height: 16px; }
 .upload-btn:disabled { cursor: wait; opacity: .6; }
 .icon-upload-row { display: flex; align-items: center; gap: 10px; }
 .icon-upload-row .upload-btn { flex: 1; margin-top: 0; }
 .icon-remove { flex: 0 0 auto; margin-right: 0; }
-.field-help { margin: 8px 0 0; color: var(--faint); font-size: 11px; line-height: 1.45; }
-.form-error { margin: 12px 0 0; color: #ef6975; font-size: 12px; line-height: 1.45; }
+.field-help { margin: 6px 0 0; color: var(--faint); font-size: 11px; line-height: 1.4; }
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  color: #f1a0a8;
+  background: color-mix(in oklch, #ef6975 14%, transparent);
+  border: 1px solid color-mix(in oklch, #ef6975 32%, transparent);
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.form-error svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; color: #ef6975; }
+.form-error span { min-width: 0; }
 .background-editor { display: flex; gap: 10px; margin-top: 12px; }
 .background-editor.landscape { flex-direction: column; }
 .background-editor.portrait { flex-direction: row; align-items: stretch; }
@@ -585,10 +604,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   padding: 20px;
   overflow-y: auto;
 }
-.modal { position: relative; z-index: 61; width: min(460px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 26px; background: var(--solid); border: 1px solid var(--border); border-radius: 21px; box-shadow: 0 35px 90px -25px rgba(0,0,0,.8); }
-.modal h3 { margin: 5px 0 4px; font: 600 21px var(--display); }
-.modal-sub { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
-.form-row { display: block; margin-bottom: 15px; }
+.modal { position: relative; z-index: 61; width: min(460px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 22px; background: var(--solid); border: 1px solid var(--border); border-radius: 21px; box-shadow: 0 35px 90px -25px rgba(0,0,0,.8); }
+.modal h3 { margin: 3px 0 3px; font: 600 20px var(--display); }
+.modal-sub { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; }
+.form-row { display: block; margin-bottom: 12px; }
 .layout-min-width {
   display: flex;
   align-items: center;
@@ -778,14 +797,14 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   pointer-events: none;
 }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.link-preview { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; }
+.link-preview { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
 .link-preview-content { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
 .link-preview span { overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
-.deep-link-input { margin-top: 12px; }
-.device-scope { display: flex; gap: 8px; margin-top: 10px; }
+.deep-link-input { margin-top: 10px; }
+.device-scope { display: flex; gap: 8px; margin-top: 8px; }
 .device-chip {
   flex: 1;
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 10px;
   color: var(--muted);
   cursor: pointer;
@@ -797,7 +816,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   transition: .15s ease;
 }
 .device-chip.active { color: white; background: var(--accent); border-color: var(--accent); }
-.modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 23px; }
+.modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .btn {
   display: inline-flex;
   align-items: center;
@@ -812,6 +831,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   border-radius: 11px;
   font-weight: 700;
 }
+.btn-icon { width: 42px; flex: 0 0 auto; padding: 0; }
+.btn-icon svg { width: 17px; height: 17px; }
 .btn:disabled { cursor: not-allowed; opacity: .5; }
 .btn-primary { color: white; background: var(--accent); border-color: var(--accent); }
 .btn-danger { margin-right: auto; color: #ef6975; background: transparent; border-color: transparent; }
@@ -853,12 +874,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   .background-editor.portrait .background-actions .upload-btn { flex: 1; }
   .background-editor.portrait .background-actions .btn-danger { flex: 0 0 auto; }
   .modal-wrap { padding: 12px; }
-  .modal { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 22px 18px; }
-  /* Boutons : on les empile pour qu'ils respirent. Annuler/Enregistrer se
-     partagent une ligne, Supprimer passe en pleine largeur dessous. */
-  .modal-actions { flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-  .modal-actions .btn { flex: 1 1 0; min-width: 0; padding: 0 14px; }
-  .modal-actions .btn-danger { order: 3; flex: 1 1 100%; margin-right: 0; }
+  .modal { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 20px 16px; }
+  /* La suppression est une icône compacte : tout tient sur une ligne, Annuler
+     et Enregistrer s'étirent pour remplir l'espace restant. */
+  .modal-actions { gap: 8px; margin-top: 16px; }
+  .modal-actions .btn-danger { margin-right: 0; }
+  .modal-actions .btn:not(.btn-icon) { flex: 1 1 0; min-width: 0; padding: 0 12px; }
   .notice { align-items: flex-start; flex-direction: column; }
   .scroll-top {
     right: max(14px, env(safe-area-inset-right));

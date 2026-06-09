@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { IconTile } from "@/components/board/IconTile";
+import { AlertIcon, ImageIcon, TrashIcon } from "@/components/icons";
 import { CustomSelect } from "@/components/common/CustomSelect";
 import { Modal } from "@/components/modals/Modal";
 import { cropSquareImage } from "@/lib/image";
@@ -150,16 +151,16 @@ export function LinkModal({
     <label className="form-row"><span>{t("customLogo")}</span><input className="text-input" value={form.icon ?? ""} onChange={(event) => change("icon", event.target.value)} placeholder="https://..." /></label>
     <div className="icon-upload-row">
       <button type="button" className="upload-btn" disabled={uploading} onClick={() => iconInput.current?.click()}>
-        {uploading ? t("preparing") : t("uploadImage")}
+        <ImageIcon />{uploading ? t("preparing") : t("uploadImage")}
       </button>
       {form.icon && (
-        <button type="button" className="btn btn-danger icon-remove" onClick={async () => {
+        <button type="button" className="btn btn-danger btn-icon icon-remove" title={t("removeImage")} aria-label={t("removeImage")} onClick={async () => {
           if (form.icon?.startsWith("/uploads/icons/")) {
             await onRemoveIcon(form.id, form.icon);
           }
           setTemporaryIcon(null);
           change("icon", null);
-        }}>{t("removeImage")}</button>
+        }}><TrashIcon /></button>
       )}
     </div>
     <input
@@ -186,7 +187,7 @@ export function LinkModal({
       }}
     />
     <p className="field-help">{t("cropHelp")}</p>
-    {error && <p className="form-error" role="alert">{error}</p>}
-    <div className="modal-actions">{onDelete && <button type="button" className="btn btn-danger" onClick={onDelete}>{t("delete")}</button>}<button type="button" className="btn" onClick={() => void close()}>{t("cancel")}</button><button className="btn btn-primary" disabled={saving || uploading || !form.title.trim() || !form.url.trim()}>{saving ? t("saving") : t("save")}</button></div>
+    {error && <p className="form-error" role="alert"><AlertIcon /><span>{error}</span></p>}
+    <div className="modal-actions">{onDelete && <button type="button" className="btn btn-danger btn-icon" title={t("delete")} aria-label={t("delete")} onClick={onDelete}><TrashIcon /></button>}<button type="button" className="btn" onClick={() => void close()}>{t("cancel")}</button><button className="btn btn-primary" disabled={saving || uploading || !form.title.trim() || !form.url.trim()}>{saving ? t("saving") : t("save")}</button></div>
   </form></Modal>;
 }
