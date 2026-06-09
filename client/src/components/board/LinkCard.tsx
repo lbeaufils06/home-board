@@ -1,27 +1,15 @@
-import { useEffect, useState } from "react";
 import { GlobeIcon, PencilIcon } from "@/components/icons";
 import { IconTile } from "@/components/board/IconTile";
-import { getDevice, resolveHref, safeHref } from "@/lib/deepLink";
+import { getDeepLinkDevice, resolveHref, safeHref } from "@/lib/deepLink";
 import type { DnD } from "@/dnd";
-import type { BoardLink, Device } from "@/types";
+import type { BoardLink } from "@/types";
 import { useI18n } from "@/i18n";
-
-// Suit le type d'appareil courant pour que le href s'adapte au redimensionnement.
-function useDevice(): Device {
-  const [device, setDevice] = useState<Device>(getDevice);
-  useEffect(() => {
-    const onResize = () => setDevice(getDevice());
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return device;
-}
 
 export function LinkCard({ link, editable, dnd, isSource, onEdit }: {
   link: BoardLink; editable: boolean; dnd: DnD; isSource: boolean; onEdit: (link: BoardLink) => void;
 }) {
   const { t } = useI18n();
-  const device = useDevice();
+  const device = getDeepLinkDevice();
   // Le deep link ouvre l'app sur les appareils ciblés ; l'URL web reste le repli.
   const deepLinkActive = !!link.deepLink && (link.deepLinkScope?.includes(device) ?? false);
   const webHref = safeHref(link.url);

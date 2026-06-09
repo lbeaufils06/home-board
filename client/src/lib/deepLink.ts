@@ -1,4 +1,4 @@
-import type { BoardLink, Device } from "@/types";
+import type { BoardLink, DeepLinkDevice } from "@/types";
 
 // Neutralise une URL dont le schéma serait exécuté par le navigateur
 // (javascript:, data:, vbscript:) — défense en profondeur en plus de la validation serveur.
@@ -38,23 +38,32 @@ export function isDeepLink(value: string): boolean {
   }
 }
 
-// Type d'appareil dérivé de la largeur du viewport — mêmes seuils que la mise en
-// page responsive : mobile ≤ 520, tablette 521-1060, desktop > 1060.
-export function deviceForWidth(width: number): Device {
-  if (width <= 520) return "mobile";
-  if (width <= 1060) return "tablet";
+type NavigatorInfo = Pick<Navigator, "maxTouchPoints" | "platform" | "userAgent">;
+
+// La détection ne concerne que le choix du deep link. Elle distingue les deux
+// plateformes mobiles utiles, avec le cas iPadOS qui se présente comme macOS.
+export function deepLinkDeviceForNavigator(navigatorInfo: NavigatorInfo): DeepLinkDevice {
+  if (/Android/i.test(navigatorInfo.userAgent)) return "android";
+  if (
+    /iPad|iPhone|iPod/i.test(navigatorInfo.userAgent) ||
+    (/Mac/i.test(navigatorInfo.platform) && navigatorInfo.maxTouchPoints > 1)
+  ) {
+    return "ios";
+  }
   return "desktop";
 }
 
-export function getDevice(): Device {
-  return deviceForWidth(typeof window === "undefined" ? 1280 : window.innerWidth);
+export function getDeepLinkDevice(): DeepLinkDevice {
+  return typeof navigator === "undefined"
+    ? "desktop"
+    : deepLinkDeviceForNavigator(navigator);
 }
 
 // URL effective d'une card pour l'appareil courant : le deep link s'il cible cet
 // appareil, sinon l'URL web (toujours le socle de repli).
 export function resolveHref(
   link: Pick<BoardLink, "url" | "deepLink" | "deepLinkScope">,
-  device: Device,
+  device: DeepLinkDevice,
 ): string {
   if (link.deepLink && link.deepLinkScope?.includes(device)) {
     return link.deepLink;

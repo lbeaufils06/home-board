@@ -1,6 +1,6 @@
 import { db } from "../db/database";
 
-export type LinkDeviceScope = "mobile" | "tablet" | "desktop";
+export type LinkDeviceScope = "android" | "ios" | "desktop";
 
 export type Link = {
   id: string;

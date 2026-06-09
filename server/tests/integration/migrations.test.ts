@@ -40,6 +40,7 @@ describe("Migrations", () => {
       { filename: "007_add_locale_settings.sql" },
       { filename: "008_add_change_versions.sql" },
       { filename: "009_add_link_deep_link.sql" },
+      { filename: "010_migrate_deep_link_devices.sql" },
     ]);
   });
 });

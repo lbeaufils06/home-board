@@ -6,10 +6,10 @@ import { Modal } from "@/components/modals/Modal";
 import { cropSquareImage } from "@/lib/image";
 import { isDeepLink, isWebUrl, normalizeWebUrl } from "@/lib/deepLink";
 import { generateId } from "@/lib/id";
-import type { BoardLink, Category, Device } from "@/types";
+import type { BoardLink, Category, DeepLinkDevice } from "@/types";
 import { useI18n } from "@/i18n";
 
-const DEVICES: Device[] = ["mobile", "tablet", "desktop"];
+const DEVICES: DeepLinkDevice[] = ["android", "ios", "desktop"];
 
 const capitalizeFirst = (value: string) =>
   value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
@@ -53,7 +53,7 @@ export function LinkModal({
     setDeepLinkOpen(open);
     if (!open) setForm((current) => ({ ...current, deepLink: "", deepLinkScope: null }));
   };
-  const toggleDevice = (device: Device) => {
+  const toggleDevice = (device: DeepLinkDevice) => {
     setError(null);
     setForm((current) => {
       const scope = current.deepLinkScope ?? [];

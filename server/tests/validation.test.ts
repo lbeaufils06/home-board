@@ -161,10 +161,10 @@ describe("validation Zod", () => {
     const result = parseLinkCreate({
       ...baseLink,
       deepLink: "obsidian://open?vault=Notes",
-      deepLinkScope: ["mobile", "tablet"],
+      deepLinkScope: ["android", "ios"],
     });
     expect(result.deepLink).toBe("obsidian://open?vault=Notes");
-    expect(result.deepLinkScope).toEqual(["mobile", "tablet"]);
+    expect(result.deepLinkScope).toEqual(["android", "ios"]);
   });
 
   it("met deepLink et deepLinkScope à null par défaut", () => {
@@ -195,7 +195,7 @@ describe("validation Zod", () => {
     ["tel:+33612345678"],
     ["homeassistant://navigate/lovelace"],
   ])("accepte les protocoles d'application comme deep link %s", (deepLink) => {
-    const result = parseLinkCreate({ ...baseLink, deepLink, deepLinkScope: ["mobile"] });
+    const result = parseLinkCreate({ ...baseLink, deepLink, deepLinkScope: ["android"] });
     expect(result.deepLink).toBe(deepLink);
   });
 
@@ -206,7 +206,7 @@ describe("validation Zod", () => {
     expect(() => parseLinkCreate({
       ...baseLink,
       deepLink,
-      deepLinkScope: ["mobile"],
+      deepLinkScope: ["android"],
     })).toThrowError(
       expect.objectContaining<AppError>({
         name: "AppError",
@@ -222,7 +222,7 @@ describe("validation Zod", () => {
     expect(() => parseLinkCreate({
       ...baseLink,
       deepLink: "javascript:alert(1)",
-      deepLinkScope: ["mobile"],
+      deepLinkScope: ["android"],
     })).toThrowError(
       expect.objectContaining<AppError>({
         name: "AppError",
@@ -233,11 +233,11 @@ describe("validation Zod", () => {
     );
   });
 
-  it("rejette un appareil cible inconnu", () => {
+  it.each(["mobile", "tablet", "watch"])("rejette l'appareil cible %s", (device) => {
     expect(() => parseLinkCreate({
       ...baseLink,
       deepLink: "obsidian://open",
-      deepLinkScope: ["watch"],
+      deepLinkScope: [device],
     })).toThrowError(
       expect.objectContaining<AppError>({
         name: "AppError",

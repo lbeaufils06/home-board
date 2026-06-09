@@ -7,7 +7,7 @@ export type Category = {
   position: number;
 };
 
-export type Device = "mobile" | "tablet" | "desktop";
+export type DeepLinkDevice = "android" | "ios" | "desktop";
 
 export type BoardLink = {
   id: string;
@@ -19,7 +19,7 @@ export type BoardLink = {
   icon: string | null;
   position: number;
   deepLink: string | null;
-  deepLinkScope: Device[] | null;
+  deepLinkScope: DeepLinkDevice[] | null;
 };
 
 export type Theme = "dark" | "light";

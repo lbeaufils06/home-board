@@ -168,7 +168,7 @@ describe("API links", () => {
 
     const response = await request(app)
       .post("/api/links")
-      .send({ ...link, deepLink: "https://example.com", deepLinkScope: ["mobile"] });
+      .send({ ...link, deepLink: "https://example.com", deepLinkScope: ["android"] });
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("INVALID_REQUEST");
@@ -182,19 +182,19 @@ describe("API links", () => {
       .send({
         ...link,
         deepLink: "homeassistant://navigate/lovelace",
-        deepLinkScope: ["mobile", "tablet"],
+        deepLinkScope: ["android", "ios"],
       });
 
     expect(createResponse.status).toBe(201);
     expect(createResponse.body.data.deepLink).toBe("homeassistant://navigate/lovelace");
-    expect(createResponse.body.data.deepLinkScope).toEqual(["mobile", "tablet"]);
+    expect(createResponse.body.data.deepLinkScope).toEqual(["android", "ios"]);
 
     const listResponse = await request(app)
       .get("/api/links")
       .query({ categoryId: "tools" });
 
     expect(listResponse.body.data[0].deepLink).toBe("homeassistant://navigate/lovelace");
-    expect(listResponse.body.data[0].deepLinkScope).toEqual(["mobile", "tablet"]);
+    expect(listResponse.body.data[0].deepLinkScope).toEqual(["android", "ios"]);
   });
 
   it("refuse un deep link sans appareil cible", async () => {

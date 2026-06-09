@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  deviceForWidth,
+  deepLinkDeviceForNavigator,
   isDeepLink,
   isWebUrl,
   normalizeWebUrl,
@@ -12,26 +12,26 @@ import type { BoardLink } from "@/types";
 const base: Pick<BoardLink, "url" | "deepLink" | "deepLinkScope"> = {
   url: "https://ha.example.com",
   deepLink: "homeassistant://navigate/lovelace",
-  deepLinkScope: ["mobile", "tablet"],
+  deepLinkScope: ["android", "ios"],
 };
 
-describe("deviceForWidth", () => {
+describe("deepLinkDeviceForNavigator", () => {
   it.each([
-    [320, "mobile"],
-    [520, "mobile"],
-    [521, "tablet"],
-    [1060, "tablet"],
-    [1061, "desktop"],
-    [1920, "desktop"],
-  ])("largeur %s → %s", (width, device) => {
-    expect(deviceForWidth(width)).toBe(device);
+    ["Mozilla/5.0 (Linux; Android 15; Pixel 9)", "Linux armv8l", 5, "android"],
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", "iPhone", 5, "ios"],
+    ["Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)", "iPad", 5, "ios"],
+    ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)", "MacIntel", 5, "ios"],
+    ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)", "MacIntel", 0, "desktop"],
+    ["Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Win32", 10, "desktop"],
+  ])("%s → %s", (userAgent, platform, maxTouchPoints, device) => {
+    expect(deepLinkDeviceForNavigator({ userAgent, platform, maxTouchPoints })).toBe(device);
   });
 });
 
 describe("resolveHref", () => {
   it("renvoie le deep link sur un appareil ciblé", () => {
-    expect(resolveHref(base, "mobile")).toBe("homeassistant://navigate/lovelace");
-    expect(resolveHref(base, "tablet")).toBe("homeassistant://navigate/lovelace");
+    expect(resolveHref(base, "android")).toBe("homeassistant://navigate/lovelace");
+    expect(resolveHref(base, "ios")).toBe("homeassistant://navigate/lovelace");
   });
 
   it("renvoie l'URL web sur un appareil non ciblé", () => {
@@ -39,13 +39,13 @@ describe("resolveHref", () => {
   });
 
   it("renvoie l'URL web sans deep link", () => {
-    expect(resolveHref({ ...base, deepLink: null, deepLinkScope: null }, "mobile")).toBe(
+    expect(resolveHref({ ...base, deepLink: null, deepLinkScope: null }, "android")).toBe(
       "https://ha.example.com",
     );
   });
 
   it("renvoie l'URL web si le scope est vide", () => {
-    expect(resolveHref({ ...base, deepLinkScope: [] }, "mobile")).toBe("https://ha.example.com");
+    expect(resolveHref({ ...base, deepLinkScope: [] }, "android")).toBe("https://ha.example.com");
   });
 });
 

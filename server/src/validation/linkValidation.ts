@@ -23,10 +23,10 @@ const deepLinkSchema = z.preprocess(
   (value) => (value === undefined || value === null || value === "" ? null : value),
   deepLinkUrlSchema.nullable(),
 );
-// Appareils ciblés par le deep link : sous-ensemble de {mobile, tablet, desktop}.
+// Plateformes ciblées par le deep link : sous-ensemble de {android, ios, desktop}.
 const deepLinkScopeSchema = z.preprocess(
   (value) => (value === undefined ? null : value),
-  z.array(enumSchema("deepLinkScope", ["mobile", "tablet", "desktop"])).nullable(),
+  z.array(enumSchema("deepLinkScope", ["android", "ios", "desktop"])).nullable(),
 );
 
 const linkShape = {
