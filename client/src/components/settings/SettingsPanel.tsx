@@ -9,6 +9,12 @@ import { accents, backgrounds, defaultSettings, timeZones } from "@/presets";
 import { useI18n } from "@/i18n";
 import type { ImportSummary, Settings } from "@/types";
 
+// Choix de « max colonnes » par écran, de 1 à 20.
+const COLUMN_OPTIONS = Array.from({ length: 20 }, (_, index) => ({
+  value: String(index + 1),
+  label: String(index + 1),
+}));
+
 export function SettingsPanel({
   open,
   settings,
@@ -305,14 +311,14 @@ export function SettingsPanel({
                     }}
                   />
                 </div>
-                <input
-                  className="text-input"
-                  type="number"
-                  min="1"
-                  max="8"
-                  step="1"
-                  value={draft[columnsKey]}
-                  onChange={(event) => patch({ [columnsKey]: Number(event.target.value) })}
+                <CustomSelect
+                  value={String(draft[columnsKey])}
+                  options={COLUMN_OPTIONS}
+                  ariaLabel={`${label} - ${t("maxColumns")}`}
+                  searchPlaceholder={t("selectSearch")}
+                  emptyLabel={t("noResults")}
+                  compact
+                  onChange={(value) => patch({ [columnsKey]: Number(value) }, true)}
                 />
               </div>
             ))}

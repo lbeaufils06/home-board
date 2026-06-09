@@ -90,7 +90,7 @@ describe("API settings", () => {
     [{ ...settings, shellWidthMobile: 2401 }],
     [{ ...settings, gridColumnsDesktop: 0 }],
     [{ ...settings, gridColumnsTablet: 2.5 }],
-    [{ ...settings, gridColumnsMobile: 9 }],
+    [{ ...settings, gridColumnsMobile: 21 }],
     [{ ...settings, cardMinWidth: 139 }],
     [{ ...settings, cardMinWidth: 400.5 }],
     [{ ...settings, language: "de" }],
