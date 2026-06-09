@@ -44,7 +44,7 @@ export function LinkModal({
   };
   const changeUrl = (value: string) => {
     let domain = form.domain;
-    try { domain = new URL(/^https?:\/\//.test(value) ? value : `https://${value}`).hostname.replace(/^www\./, ""); } catch { /* incomplete input */ }
+    try { domain = new URL(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value) ? value : `https://${value}`).hostname.replace(/^www\./, ""); } catch { /* incomplete input */ }
     setForm((current) => ({ ...current, url: value, domain }));
   };
   const submit = async (event: FormEvent) => {
@@ -60,7 +60,7 @@ export function LinkModal({
     setError(null);
     setSaving(true);
     try {
-      const url = /^https?:\/\//.test(form.url) ? form.url : `https://${form.url}`;
+      const url = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(form.url) ? form.url : `https://${form.url}`;
       let icon = form.icon?.trim() || null;
       // Le logo distant suit le même recadrage WebP que les fichiers locaux.
       if (icon && /^https?:\/\//i.test(icon)) {
@@ -77,7 +77,9 @@ export function LinkModal({
         await onRemoveIcon(form.id, temporaryIcon);
         setTemporaryIcon(null);
       }
-      await onSave({ ...form, title: capitalizeFirst(title), url, description: description ? capitalizeFirst(description) : null, domain: form.domain?.trim() || null, icon });
+      // Ne pas calculer le domaine si l'URL utilise un schéma personnalisé (pas http/https).
+      const domain = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(form.url) && !/^https?:\/\//i.test(form.url) ? null : form.domain?.trim() || null;
+      await onSave({ ...form, title: capitalizeFirst(title), url, description: description ? capitalizeFirst(description) : null, domain, icon });
     } finally { setSaving(false); }
   };
   const close = async () => {

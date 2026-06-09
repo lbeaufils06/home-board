@@ -55,13 +55,37 @@ describe("validation Zod", () => {
     });
   });
 
-  it("rejette les protocoles de lien non HTTP", () => {
+  it("accepte les schémas personnalisés d'applications", () => {
+    const customUrls = [
+      "obsidian://open?vault=Notes",
+      "notion://space/abc123",
+      "vscode://file/proj/main.ts",
+      "steam://run/12345",
+      "mailto:test@example.com",
+      "tel:+33612345678",
+    ];
+    for (const url of customUrls) {
+      const result = parseLinkCreate({
+        id: "link-1",
+        categoryId: "category-1",
+        title: "Custom",
+        description: null,
+        url,
+        domain: null,
+        icon: null,
+        position: 0,
+      });
+      expect(result.url).toBe(url);
+    }
+  });
+
+  it("rejette une URL sans schéma", () => {
     expect(() => parseLinkCreate({
       id: "link-1",
       categoryId: "category-1",
       title: "Exemple",
       description: null,
-      url: "ftp://example.com",
+      url: "example.com",
       domain: null,
       icon: null,
       position: 0,
@@ -70,12 +94,12 @@ describe("validation Zod", () => {
         name: "AppError",
         statusCode: 400,
         code: "INVALID_REQUEST",
-        message: 'Le champ "url" doit utiliser HTTP ou HTTPS',
+        message: 'Le champ "url" doit contenir une URL valide',
       }),
     );
   });
 
-  it("applique la plage correspondant à l’unité de largeur", () => {
+  it("applique la plage correspondant à l'unité de largeur", () => {
     expect(() => parseSettings({
       ...validSettings,
       shellWidthDesktop: 150,
