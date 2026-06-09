@@ -7,6 +7,9 @@ import { generateId } from "@/lib/id";
 import type { BoardLink, Category } from "@/types";
 import { useI18n } from "@/i18n";
 
+const capitalizeFirst = (value: string) =>
+  value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+
 export function LinkModal({
   initial,
   categories,
@@ -32,9 +35,13 @@ export function LinkModal({
   });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [temporaryIcon, setTemporaryIcon] = useState<string | null>(null);
   const iconInput = useRef<HTMLInputElement>(null);
-  const change = <K extends keyof BoardLink>(key: K, value: BoardLink[K]) => setForm((current) => ({ ...current, [key]: value }));
+  const change = <K extends keyof BoardLink>(key: K, value: BoardLink[K]) => {
+    setError(null);
+    setForm((current) => ({ ...current, [key]: value }));
+  };
   const changeUrl = (value: string) => {
     let domain = form.domain;
     try { domain = new URL(/^https?:\/\//.test(value) ? value : `https://${value}`).hostname.replace(/^www\./, ""); } catch { /* incomplete input */ }
@@ -42,7 +49,15 @@ export function LinkModal({
   };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!form.title.trim() || !form.url.trim()) return;
+    const title = form.title.trim();
+    const description = form.description?.trim() ?? "";
+    if (!title || !form.url.trim()) return;
+    // Règle de format : pas de parenthèses (réservées à la description dans l'export).
+    if (/[()]/.test(title) || /[()]/.test(description)) {
+      setError(t("noParentheses"));
+      return;
+    }
+    setError(null);
     setSaving(true);
     try {
       const url = /^https?:\/\//.test(form.url) ? form.url : `https://${form.url}`;
@@ -61,7 +76,7 @@ export function LinkModal({
         await onRemoveIcon(form.id, temporaryIcon);
         setTemporaryIcon(null);
       }
-      await onSave({ ...form, title: form.title.trim(), url, description: form.description?.trim() || null, domain: form.domain?.trim() || null, icon });
+      await onSave({ ...form, title: capitalizeFirst(title), url, description: description ? capitalizeFirst(description) : null, domain: form.domain?.trim() || null, icon });
     } finally { setSaving(false); }
   };
   const close = async () => {
@@ -120,6 +135,7 @@ export function LinkModal({
       }}
     />
     <p className="field-help">{t("cropHelp")}</p>
+    {error && <p className="form-error" role="alert">{error}</p>}
     <div className="modal-actions">{onDelete && <button type="button" className="btn btn-danger" onClick={onDelete}>{t("delete")}</button>}<button type="button" className="btn" onClick={() => void close()}>{t("cancel")}</button><button className="btn btn-primary" disabled={saving || uploading || !form.title.trim() || !form.url.trim()}>{saving ? t("saving") : t("save")}</button></div>
   </form></Modal>;
 }

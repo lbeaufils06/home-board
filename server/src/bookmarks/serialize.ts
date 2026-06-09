@@ -2,6 +2,8 @@
 // Symétrique du parseur : une catégorie dont le nom contient « / » est ré-éclatée
 // en sous-dossiers imbriqués, pour un aller-retour import → export fidèle.
 
+import { capitalizeFirst, stripParentheses } from "./text";
+
 export type ExportLink = {
   title: string;
   url: string;
@@ -22,6 +24,17 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
+// Construit le libellé du favori : titre nettoyé de toute parenthèse, suivi de la
+// description entre parenthèses (« Titre (Description) »). Les deux commencent par
+// une majuscule.
+function buildLinkTitle(title: string, description: string | null): string {
+  const cleanTitle = capitalizeFirst(stripParentheses(title));
+  const cleanDescription = description
+    ? capitalizeFirst(stripParentheses(description))
+    : "";
+  return cleanDescription ? `${cleanTitle} (${cleanDescription})` : cleanTitle;
+}
+
 function renderFolder(folder: ExportFolder, indent: string): string {
   const inner = indent + "    ";
   let out = `${indent}<DT><H3>${escapeHtml(folder.name)}</H3>\n${indent}<DL><p>\n`;
@@ -33,10 +46,8 @@ function renderFolder(folder: ExportFolder, indent: string): string {
     const image = link.image
       ? ` data-img="${escapeHtml(link.image)}"`
       : "";
-    const description = link.description
-      ? ` data-desc="${escapeHtml(link.description)}"`
-      : "";
-    out += `${inner}<DT><A HREF="${escapeHtml(link.url)}"${image}${description}>${escapeHtml(link.title)}</A>\n`;
+    const title = buildLinkTitle(link.title, link.description);
+    out += `${inner}<DT><A HREF="${escapeHtml(link.url)}"${image}>${escapeHtml(title)}</A>\n`;
   }
 
   out += `${indent}</DL><p>\n`;

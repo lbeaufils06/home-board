@@ -510,6 +510,7 @@ button { color: inherit; }
 .icon-upload-row .upload-btn { flex: 1; margin-top: 0; }
 .icon-remove { flex: 0 0 auto; margin-right: 0; }
 .field-help { margin: 8px 0 0; color: var(--faint); font-size: 11px; line-height: 1.45; }
+.form-error { margin: 12px 0 0; color: #ef6975; font-size: 12px; line-height: 1.45; }
 .background-editor { display: flex; gap: 10px; margin-top: 12px; }
 .background-editor.landscape { flex-direction: column; }
 .background-editor.portrait { flex-direction: row; align-items: stretch; }

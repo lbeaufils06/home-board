@@ -3,6 +3,8 @@
 // donc pas avec un parseur XML strict, mais via un automate à pile sur les seules
 // balises significatives — <H3> (dossier), <A> (favori), <DL>/<\/DL> (imbrication).
 
+import { capitalizeFirst, firstParenthetical, stripParentheses } from "./text";
+
 export type ParsedBookmark = {
   // Chemin des dossiers, du 1er niveau jusqu'au dossier contenant le favori.
   path: string[];
@@ -65,12 +67,17 @@ export function parseBookmarks(html: string): ParsedBookmark[] {
     } else if (tag.startsWith("<a")) {
       const href = readAttribute(match[2], "href");
       if (!href) continue;
+      // La description est portée par la première parenthèse du titre ; on retire
+      // ensuite toute parenthèse du titre avant de le conserver.
+      const rawTitle = decodeEntities(match[3]).trim();
+      const description = firstParenthetical(rawTitle);
+      const title = stripParentheses(rawTitle);
       bookmarks.push({
         path: stack.filter((name) => name !== ""),
-        title: decodeEntities(match[3]).trim() || href,
+        title: title ? capitalizeFirst(title) : href,
         url: href,
         image: readImage(match[2]),
-        description: readAttribute(match[2], "data-desc")?.trim() || null,
+        description: description ? capitalizeFirst(description) : null,
       });
     } else if (tag.startsWith("<dl")) {
       stack.push(pendingFolder ?? "");

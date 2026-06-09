@@ -20,15 +20,24 @@ describe("parseBookmarks", () => {
     ]);
   });
 
-  it("conserve la description via data-desc", () => {
+  it("extrait la description de la première parenthèse et nettoie le titre", () => {
     const html = `<DL><p>
-      <DT><A HREF="https://a.test/" DATA-DESC="Tom &amp; Jerry">A</A>
-      <DT><A HREF="https://b.test/">B</A>
+      <DT><A HREF="https://a.test/">Titre (Description) (Autre)</A>
+      <DT><A HREF="https://b.test/">Simple</A>
     </DL><p>`;
 
     const [a, b] = parseBookmarks(html);
-    expect(a.description).toBe("Tom & Jerry");
+    expect(a.title).toBe("Titre");
+    expect(a.description).toBe("Description");
+    expect(b.title).toBe("Simple");
     expect(b.description).toBeNull();
+  });
+
+  it("met une majuscule en début de titre et de description", () => {
+    const html = `<DL><p><DT><A HREF="https://a.test/">titre (description)</A></DL><p>`;
+    const [a] = parseBookmarks(html);
+    expect(a.title).toBe("Titre");
+    expect(a.description).toBe("Description");
   });
 
   it("ignore ICON mais conserve une URL ou une image base64 en data-img", () => {

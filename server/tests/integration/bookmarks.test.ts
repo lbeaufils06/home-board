@@ -66,6 +66,19 @@ describe("POST /api/import", () => {
     expect(links.find((l) => l.url === "https://logo.test/")!.icon).toBe(base64);
   });
 
+  it("importe la description depuis les parenthèses du titre", async () => {
+    await importHtml(
+      `<DL><p><DT><A HREF="https://p.test/">titre (ma description)</A></DL><p>`,
+    );
+    const links = (await request(app).get("/api/links")).body.data as {
+      url: string; title: string; description: string | null;
+    }[];
+
+    const link = links.find((l) => l.url === "https://p.test/")!;
+    expect(link.title).toBe("Titre");
+    expect(link.description).toBe("Ma description");
+  });
+
   it("ignore les entrées non http(s)", async () => {
     await importHtml(SAMPLE);
     const links = (await request(app).get("/api/links")).body.data as { url: string }[];
@@ -105,6 +118,16 @@ describe("GET /api/export", () => {
     const exported = (await request(app).get("/api/export")).text;
 
     expect(exported).toContain(`data-img="${base64}"`);
+  });
+
+  it("exporte la description entre parenthèses dans le titre, sans data-desc", async () => {
+    await importHtml(
+      `<DL><p><DT><A HREF="https://p.test/">Titre (Ma description)</A></DL><p>`,
+    );
+    const exported = (await request(app).get("/api/export")).text;
+
+    expect(exported).toContain(">Titre (Ma description)</A>");
+    expect(exported).not.toContain("data-desc");
   });
 
   it("fait un aller-retour fidèle (ré-import sans doublon)", async () => {
