@@ -1,5 +1,5 @@
 import type {
-  ApiErrorResponse, ApiResponse, BoardLink, Category, ImportSummary, Page, Settings,
+  ApiErrorResponse, ApiResponse, BoardLink, Category, ChangeVersions, ImportSummary, Page, Settings,
 } from "@/types";
 
 export function resolveAssetUrl(value: string): string {
@@ -39,6 +39,9 @@ async function uploadBinary(path: string, body: Blob): Promise<{ url: string }> 
 const json = (value: unknown) => JSON.stringify(value);
 
 export const api = {
+  changes: {
+    get: () => request<ChangeVersions>("/api/changes"),
+  },
   pages: {
     list: () => request<Page[]>("/api/pages"),
     create: (item: Page) => request<Page>("/api/pages", { method: "POST", body: json(item) }),

@@ -11,7 +11,7 @@ import { useLatest } from "@/hooks/useLatest";
 import { generateId } from "@/lib/id";
 import { matchesQuery } from "@/lib/search";
 import { I18nProvider, translate } from "@/i18n";
-import type { BoardLink, Category, Page } from "@/types";
+import type { BoardLink, Category, ChangeVersions, Page } from "@/types";
 
 type NameEditor = { kind: "page"; item?: Page } | { kind: "category"; item?: Category };
 type LinkEditor = { item?: BoardLink; categoryId: string };
@@ -72,6 +72,32 @@ export default function App() {
     }
   };
 
+  const refreshDashboard = useCallback(async () => {
+    const [nextPages, nextCategories, nextLinks] = await Promise.all([
+      api.pages.list(), api.categories.list(), api.links.list(),
+    ]);
+    setPages(nextPages);
+    setCategories(nextCategories);
+    setLinks(nextLinks);
+    if (nextPages.length === 0 && nextCategories.length === 0 && nextLinks.length === 0) {
+      setLocked(false);
+      localStorage.setItem("homeboard.locked", "false");
+    }
+    setActiveId((current) => {
+      if (nextPages.some((page) => page.id === current)) return current;
+      const hash = decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
+      return (
+        nextPages.find((page) => page.name.toLowerCase() === hash)?.id ??
+        nextPages.find((page) => page.id === hash)?.id ??
+        nextPages[0]?.id ?? null
+      );
+    });
+  }, []);
+
+  const refreshSettings = useCallback(async () => {
+    setSettings(await api.settings.get());
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     // Réglages (logo, thème, titre) appliqués dès que possible, sans attendre les
@@ -108,6 +134,68 @@ export default function App() {
   useEffect(() => { void load(); }, [load]);
   useDocumentTheme(settings);
   useBodyScrollLock(settingsOpen || !!nameEditor || !!linkEditor || !!confirm);
+
+  const dashboardSyncBlockedRef = useLatest(
+    !!nameEditor || !!linkEditor || !!confirm || importingBookmarks,
+  );
+  const settingsSyncBlockedRef = useLatest(settingsOpen || themeSaving);
+  const changeVersionsRef = useRef<ChangeVersions | null>(null);
+  const syncInFlightRef = useRef(false);
+
+  useEffect(() => {
+    if (loading) return;
+
+    let disposed = false;
+    const sync = async () => {
+      if (disposed || syncInFlightRef.current || document.hidden) return;
+      syncInFlightRef.current = true;
+      try {
+        const versions = await api.changes.get();
+        const current = changeVersionsRef.current;
+
+        if (
+          versions.dashboard !== current?.dashboard &&
+          !dashboardSyncBlockedRef.current
+        ) {
+          await refreshDashboard();
+          if (!disposed) {
+            changeVersionsRef.current = {
+              dashboard: versions.dashboard,
+              settings: changeVersionsRef.current?.settings ?? -1,
+            };
+          }
+        }
+        if (
+          versions.settings !== current?.settings &&
+          !settingsSyncBlockedRef.current
+        ) {
+          await refreshSettings();
+          if (!disposed) {
+            changeVersionsRef.current = {
+              dashboard: changeVersionsRef.current?.dashboard ?? -1,
+              settings: versions.settings,
+            };
+          }
+        }
+      } catch {
+        // Les erreurs visibles restent gerees par le chargement initial et la nouvelle tentative.
+      } finally {
+        syncInFlightRef.current = false;
+      }
+    };
+
+    void sync();
+    const interval = window.setInterval(() => void sync(), 5000);
+    const onFocus = () => void sync();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      disposed = true;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [loading, refreshDashboard, refreshSettings]);
 
   const activeCategories = useMemo(
     () => categories.filter((category) => category.pageId === activeId).sort((a, b) => a.position - b.position),

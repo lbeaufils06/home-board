@@ -58,6 +58,11 @@ export type ImportSummary = {
   skipped: number;
 };
 
+export type ChangeVersions = {
+  dashboard: number;
+  settings: number;
+};
+
 export type ApiResponse<T> = { success: true; data: T };
 export type ApiErrorResponse = {
   success: false;

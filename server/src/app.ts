@@ -4,23 +4,27 @@ import { errorHandler } from "./middlewares/errorHandler";
 import { notFoundHandler } from "./middlewares/notFoundHandler";
 import bookmarkRoutes from "./routes/bookmarkRoutes";
 import categoryRoutes from "./routes/categoryRoutes";
+import changeRoutes from "./routes/changeRoutes";
 import faviconRoutes from "./routes/faviconRoutes";
 import healthRoutes from "./routes/healthRoutes";
 import linkRoutes from "./routes/linkRoutes";
 import pageRoutes from "./routes/pageRoutes";
 import settingsRoutes from "./routes/settingsRoutes";
+import { trackChanges } from "./middlewares/changeTracker";
 import { clientDistDir, resolveFromServerRoot } from "./config/paths";
 import { env } from "./config/env";
 
 const app = express();
 
 app.use(express.json());
+app.use(trackChanges);
 app.use(
   "/uploads",
   express.static(resolveFromServerRoot(env.uploadsPath)),
 );
 
 app.use("/api/health", healthRoutes);
+app.use("/api/changes", changeRoutes);
 app.use("/api/favicon", faviconRoutes);
 app.use("/api/pages", pageRoutes);
 app.use("/api/categories", categoryRoutes);
