@@ -25,6 +25,8 @@ const link = {
   domain: "github.com",
   icon: "github",
   position: 0,
+  deepLink: null,
+  deepLinkScope: null,
 };
 
 describe("API links", () => {
@@ -167,6 +169,40 @@ describe("API links", () => {
     expect(response.status).toBe(201);
     expect(response.body.data.url).toBe(url);
     expect(response.body.data.domain).toBe(domain);
+  });
+
+  it("persiste un deep link et ses appareils cibles", async () => {
+    await createCategory();
+
+    const createResponse = await request(app)
+      .post("/api/links")
+      .send({
+        ...link,
+        deepLink: "homeassistant://navigate/lovelace",
+        deepLinkScope: ["mobile", "tablet"],
+      });
+
+    expect(createResponse.status).toBe(201);
+    expect(createResponse.body.data.deepLink).toBe("homeassistant://navigate/lovelace");
+    expect(createResponse.body.data.deepLinkScope).toEqual(["mobile", "tablet"]);
+
+    const listResponse = await request(app)
+      .get("/api/links")
+      .query({ categoryId: "tools" });
+
+    expect(listResponse.body.data[0].deepLink).toBe("homeassistant://navigate/lovelace");
+    expect(listResponse.body.data[0].deepLinkScope).toEqual(["mobile", "tablet"]);
+  });
+
+  it("refuse un deep link sans appareil cible", async () => {
+    await createCategory();
+
+    const response = await request(app)
+      .post("/api/links")
+      .send({ ...link, deepLink: "obsidian://open", deepLinkScope: [] });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("INVALID_REQUEST");
   });
 
   it("retourne 404 pour un lien absent", async () => {

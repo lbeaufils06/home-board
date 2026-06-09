@@ -3,9 +3,12 @@ import { IconTile } from "@/components/board/IconTile";
 import { CustomSelect } from "@/components/common/CustomSelect";
 import { Modal } from "@/components/modals/Modal";
 import { cropSquareImage } from "@/lib/image";
+import { safeHref } from "@/lib/deepLink";
 import { generateId } from "@/lib/id";
-import type { BoardLink, Category } from "@/types";
+import type { BoardLink, Category, Device } from "@/types";
 import { useI18n } from "@/i18n";
+
+const DEVICES: Device[] = ["mobile", "tablet", "desktop"];
 
 const capitalizeFirst = (value: string) =>
   value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
@@ -32,15 +35,30 @@ export function LinkModal({
   const [form, setForm] = useState<BoardLink>(initial ?? {
     id: generateId(), categoryId: defaultCategoryId, title: "",
     description: "", url: "", domain: "", icon: "", position: 0,
+    deepLink: "", deepLinkScope: null,
   });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [temporaryIcon, setTemporaryIcon] = useState<string | null>(null);
+  const [deepLinkOpen, setDeepLinkOpen] = useState(!!initial?.deepLink);
   const iconInput = useRef<HTMLInputElement>(null);
   const change = <K extends keyof BoardLink>(key: K, value: BoardLink[K]) => {
     setError(null);
     setForm((current) => ({ ...current, [key]: value }));
+  };
+  const toggleDeepLink = (open: boolean) => {
+    setError(null);
+    setDeepLinkOpen(open);
+    if (!open) setForm((current) => ({ ...current, deepLink: "", deepLinkScope: null }));
+  };
+  const toggleDevice = (device: Device) => {
+    setError(null);
+    setForm((current) => {
+      const scope = current.deepLinkScope ?? [];
+      const next = scope.includes(device) ? scope.filter((item) => item !== device) : [...scope, device];
+      return { ...current, deepLinkScope: next.length ? next : null };
+    });
   };
   const changeUrl = (value: string) => {
     let domain = form.domain;
@@ -55,6 +73,16 @@ export function LinkModal({
     // Règle de format : pas de parenthèses (réservées à la description dans l'export).
     if (/[()]/.test(title) || /[()]/.test(description)) {
       setError(t("noParentheses"));
+      return;
+    }
+    const deepLink = deepLinkOpen ? form.deepLink?.trim() || null : null;
+    const deepLinkScope = deepLink ? form.deepLinkScope : null;
+    if (deepLink && !safeHref(deepLink)) {
+      setError(t("deepLinkInvalid"));
+      return;
+    }
+    if (deepLink && (!deepLinkScope || deepLinkScope.length === 0)) {
+      setError(t("deepLinkScopeRequired"));
       return;
     }
     setError(null);
@@ -79,7 +107,7 @@ export function LinkModal({
       }
       // Ne pas calculer le domaine si l'URL utilise un schéma personnalisé (pas http/https).
       const domain = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(form.url) && !/^https?:\/\//i.test(form.url) ? null : form.domain?.trim() || null;
-      await onSave({ ...form, title: capitalizeFirst(title), url, description: description ? capitalizeFirst(description) : null, domain, icon });
+      await onSave({ ...form, title: capitalizeFirst(title), url, description: description ? capitalizeFirst(description) : null, domain, icon, deepLink, deepLinkScope });
     } finally { setSaving(false); }
   };
   const close = async () => {
@@ -138,6 +166,19 @@ export function LinkModal({
       }}
     />
     <p className="field-help">{t("cropHelp")}</p>
+    <div className="form-row deep-link-row">
+      <label className="toggle-row"><span>{t("addDeepLink")}</span><input type="checkbox" checked={deepLinkOpen} onChange={(event) => toggleDeepLink(event.target.checked)} /></label>
+      {deepLinkOpen && <>
+        <input className="text-input deep-link-input" value={form.deepLink ?? ""} onChange={(event) => change("deepLink", event.target.value)} placeholder={t("deepLinkPlaceholder")} />
+        <div className="device-scope" role="group" aria-label={t("addDeepLink")}>
+          {DEVICES.map((device) => {
+            const active = form.deepLinkScope?.includes(device) ?? false;
+            return <button type="button" key={device} className={`device-chip${active ? " active" : ""}`} aria-pressed={active} onClick={() => toggleDevice(device)}>{t(device)}</button>;
+          })}
+        </div>
+        <p className="field-help">{t("deepLinkHelp")}</p>
+      </>}
+    </div>
     {error && <p className="form-error" role="alert">{error}</p>}
     <div className="modal-actions">{onDelete && <button type="button" className="btn btn-danger" onClick={onDelete}>{t("delete")}</button>}<button type="button" className="btn" onClick={() => void close()}>{t("cancel")}</button><button className="btn btn-primary" disabled={saving || uploading || !form.title.trim() || !form.url.trim()}>{saving ? t("saving") : t("save")}</button></div>
   </form></Modal>;

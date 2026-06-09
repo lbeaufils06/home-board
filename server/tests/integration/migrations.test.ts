@@ -39,6 +39,7 @@ describe("Migrations", () => {
       { filename: "006_add_shell_width_units.sql" },
       { filename: "007_add_locale_settings.sql" },
       { filename: "008_add_change_versions.sql" },
+      { filename: "009_add_link_deep_link.sql" },
     ]);
   });
 });

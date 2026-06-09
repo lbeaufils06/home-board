@@ -7,6 +7,8 @@ export type Category = {
   position: number;
 };
 
+export type Device = "mobile" | "tablet" | "desktop";
+
 export type BoardLink = {
   id: string;
   categoryId: string;
@@ -16,6 +18,8 @@ export type BoardLink = {
   domain: string | null;
   icon: string | null;
   position: number;
+  deepLink: string | null;
+  deepLinkScope: Device[] | null;
 };
 
 export type Theme = "dark" | "light";

@@ -349,6 +349,31 @@ button { color: inherit; }
   transition: .15s ease;
 }
 .card-edit svg { width: 13px; }
+.card-web {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  color: var(--muted);
+  cursor: pointer;
+  background: var(--solid);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  transition: .15s ease;
+}
+.card-web svg { width: 13px; }
+/* Survol disponible (desktop) : on révèle le bouton de secours au survol.
+   Sans survol (tactile) : il reste visible en permanence. */
+@media (hover: hover) {
+  .card-web { opacity: 0; pointer-events: none; }
+  .card:hover .card-web { opacity: 1; pointer-events: auto; }
+  .card-web:hover { color: var(--accent); }
+}
 .add-card, .add-category {
   display: flex;
   align-items: center;
@@ -756,6 +781,22 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .link-preview { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; }
 .link-preview-content { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
 .link-preview span { overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.deep-link-input { margin-top: 12px; }
+.device-scope { display: flex; gap: 8px; margin-top: 10px; }
+.device-chip {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 10px;
+  color: var(--muted);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .15s ease;
+}
+.device-chip.active { color: white; background: var(--accent); border-color: var(--accent); }
 .modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 23px; }
 .btn {
   display: inline-flex;

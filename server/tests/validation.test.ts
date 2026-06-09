@@ -52,6 +52,8 @@ describe("validation Zod", () => {
       domain: null,
       icon: null,
       position: 0,
+      deepLink: null,
+      deepLinkScope: null,
     });
   });
 
@@ -139,6 +141,79 @@ describe("validation Zod", () => {
         statusCode: 400,
         code: "INVALID_REQUEST",
         message: 'Le champ "url" doit utiliser HTTP ou HTTPS',
+      }),
+    );
+  });
+
+  const baseLink = {
+    id: "link-1",
+    categoryId: "category-1",
+    title: "Exemple",
+    description: null,
+    url: "https://example.com",
+    domain: null,
+    icon: null,
+    position: 0,
+  };
+
+  it("accepte un deep link avec ses appareils cibles", () => {
+    const result = parseLinkCreate({
+      ...baseLink,
+      deepLink: "obsidian://open?vault=Notes",
+      deepLinkScope: ["mobile", "tablet"],
+    });
+    expect(result.deepLink).toBe("obsidian://open?vault=Notes");
+    expect(result.deepLinkScope).toEqual(["mobile", "tablet"]);
+  });
+
+  it("met deepLink et deepLinkScope à null par défaut", () => {
+    const result = parseLinkCreate(baseLink);
+    expect(result.deepLink).toBeNull();
+    expect(result.deepLinkScope).toBeNull();
+  });
+
+  it.each([
+    [undefined],
+    [[]],
+  ])("rejette un deep link sans appareil cible (scope %s)", (scope) => {
+    expect(() => parseLinkCreate({
+      ...baseLink,
+      deepLink: "obsidian://open?vault=Notes",
+      deepLinkScope: scope,
+    })).toThrowError(
+      expect.objectContaining<AppError>({
+        name: "AppError",
+        statusCode: 400,
+        code: "INVALID_REQUEST",
+      }),
+    );
+  });
+
+  it("rejette un deep link au schéma dangereux", () => {
+    expect(() => parseLinkCreate({
+      ...baseLink,
+      deepLink: "javascript:alert(1)",
+      deepLinkScope: ["mobile"],
+    })).toThrowError(
+      expect.objectContaining<AppError>({
+        name: "AppError",
+        statusCode: 400,
+        code: "INVALID_REQUEST",
+        message: 'Le champ "url" utilise un schéma non autorisé',
+      }),
+    );
+  });
+
+  it("rejette un appareil cible inconnu", () => {
+    expect(() => parseLinkCreate({
+      ...baseLink,
+      deepLink: "obsidian://open",
+      deepLinkScope: ["watch"],
+    })).toThrowError(
+      expect.objectContaining<AppError>({
+        name: "AppError",
+        statusCode: 400,
+        code: "INVALID_REQUEST",
       }),
     );
   });
