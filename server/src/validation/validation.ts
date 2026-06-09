@@ -81,6 +81,26 @@ export function enumSchema<const T extends readonly [string, ...string[]]>(
   });
 }
 
+export const httpUrlSchema = nonEmptyString("url").superRefine((value, context) => {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    context.addIssue({
+      code: "custom",
+      message: 'Le champ "url" doit contenir une URL valide',
+    });
+    return;
+  }
+
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    context.addIssue({
+      code: "custom",
+      message: 'Le champ "url" doit utiliser HTTP ou HTTPS',
+    });
+  }
+});
+
 export const urlSchema = nonEmptyString("url").superRefine((value, context) => {
   try {
     new URL(value);

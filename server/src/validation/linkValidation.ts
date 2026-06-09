@@ -7,6 +7,7 @@ import {
   parseValue,
   positionSchema,
   urlSchema,
+  httpUrlSchema,
 } from "./validation";
 
 type LinkUpdate = Omit<Link, "id">;
@@ -32,7 +33,7 @@ export function parseLinkId(value: unknown): string {
 }
 
 export function parseRemoteImageUrl(value: unknown): string {
-  return parseValue(urlSchema, value);
+  return parseValue(httpUrlSchema, value);
 }
 
 export function parseOptionalCategoryId(

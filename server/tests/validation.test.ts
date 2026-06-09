@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AppError } from "../src/errors/AppError";
-import { parseLinkCreate } from "../src/validation/linkValidation";
+import { parseLinkCreate, parseRemoteImageUrl } from "../src/validation/linkValidation";
 import { parseSettings } from "../src/validation/settingsValidation";
 
 const validSettings = {
@@ -95,6 +95,25 @@ describe("validation Zod", () => {
         statusCode: 400,
         code: "INVALID_REQUEST",
         message: 'Le champ "url" doit contenir une URL valide',
+      }),
+    );
+  });
+
+  it("rejette une URL d'image non HTTP(S)", () => {
+    expect(() => parseRemoteImageUrl("ftp://img.test/logo.png")).toThrowError(
+      expect.objectContaining<AppError>({
+        name: "AppError",
+        statusCode: 400,
+        code: "INVALID_REQUEST",
+        message: 'Le champ "url" doit utiliser HTTP ou HTTPS',
+      }),
+    );
+    expect(() => parseRemoteImageUrl("obsidian://open?vault=Notes")).toThrowError(
+      expect.objectContaining<AppError>({
+        name: "AppError",
+        statusCode: 400,
+        code: "INVALID_REQUEST",
+        message: 'Le champ "url" doit utiliser HTTP ou HTTPS',
       }),
     );
   });

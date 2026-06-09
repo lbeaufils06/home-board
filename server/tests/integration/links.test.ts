@@ -130,8 +130,8 @@ describe("API links", () => {
   });
 
   it.each([
-    ["ftp://example.com"],
     ["not-an-url"],
+    ["example.com"],
   ])("refuse l'URL invalide %s", async (url) => {
     await createCategory();
 
@@ -144,6 +144,29 @@ describe("API links", () => {
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("INVALID_REQUEST");
+  });
+
+  it.each([
+    ["obsidian://open?vault=Notes", null],
+    ["mailto:test@example.com", null],
+    ["vscode://file/proj/main.ts", null],
+    ["steam://run/12345", null],
+  ])("accepte l'URL avec schéma personnalisé %s", async (url, domain) => {
+    await createCategory();
+
+    const response = await request(app)
+      .post("/api/links")
+      .send({
+        ...link,
+        id: `link-${url.replace(/[^a-zA-Z0-9]/g, "")}`,
+        url,
+        domain,
+        icon: null,
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.data.url).toBe(url);
+    expect(response.body.data.domain).toBe(domain);
   });
 
   it("retourne 404 pour un lien absent", async () => {
