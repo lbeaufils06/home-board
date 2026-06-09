@@ -101,13 +101,26 @@ export const httpUrlSchema = nonEmptyString("url").superRefine((value, context) 
   }
 });
 
+// Schémas que le navigateur exécute comme du code dans un href : interdits pour
+// éviter une injection (XSS) via un lien enregistré.
+const DANGEROUS_URL_PROTOCOLS = new Set(["javascript:", "data:", "vbscript:"]);
+
 export const urlSchema = nonEmptyString("url").superRefine((value, context) => {
+  let url: URL;
   try {
-    new URL(value);
+    url = new URL(value);
   } catch {
     context.addIssue({
       code: "custom",
       message: 'Le champ "url" doit contenir une URL valide',
+    });
+    return;
+  }
+
+  if (DANGEROUS_URL_PROTOCOLS.has(url.protocol)) {
+    context.addIssue({
+      code: "custom",
+      message: 'Le champ "url" utilise un schéma non autorisé',
     });
   }
 });

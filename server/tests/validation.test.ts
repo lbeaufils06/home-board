@@ -99,6 +99,31 @@ describe("validation Zod", () => {
     );
   });
 
+  it.each([
+    ["javascript:alert(1)"],
+    ["JavaScript:alert(document.cookie)"],
+    ["data:text/html,<script>alert(1)</script>"],
+    ["vbscript:msgbox(1)"],
+  ])("rejette une URL au schéma dangereux %s", (url) => {
+    expect(() => parseLinkCreate({
+      id: "link-1",
+      categoryId: "category-1",
+      title: "Exemple",
+      description: null,
+      url,
+      domain: null,
+      icon: null,
+      position: 0,
+    })).toThrowError(
+      expect.objectContaining<AppError>({
+        name: "AppError",
+        statusCode: 400,
+        code: "INVALID_REQUEST",
+        message: 'Le champ "url" utilise un schéma non autorisé',
+      }),
+    );
+  });
+
   it("rejette une URL d'image non HTTP(S)", () => {
     expect(() => parseRemoteImageUrl("ftp://img.test/logo.png")).toThrowError(
       expect.objectContaining<AppError>({
