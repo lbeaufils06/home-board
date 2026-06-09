@@ -74,14 +74,18 @@ export default function App() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    // Réglages (logo, thème, titre) appliqués dès que possible, sans attendre les
+    // données du tableau, pour éviter le flash du logo par défaut au 1er chargement.
+    void api.settings.get().then(setSettings).catch(() => {
+      /* une panne serveur éventuelle est déjà signalée par le chargement du tableau */
+    });
     try {
-      const [nextPages, nextCategories, nextLinks, nextSettings] = await Promise.all([
-        api.pages.list(), api.categories.list(), api.links.list(), api.settings.get(),
+      const [nextPages, nextCategories, nextLinks] = await Promise.all([
+        api.pages.list(), api.categories.list(), api.links.list(),
       ]);
       setPages(nextPages);
       setCategories(nextCategories);
       setLinks(nextLinks);
-      setSettings(nextSettings);
       if (nextPages.length === 0 && nextCategories.length === 0 && nextLinks.length === 0) {
         setLocked(false);
         localStorage.setItem("homeboard.locked", "false");
