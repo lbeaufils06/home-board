@@ -5,6 +5,7 @@ import { notFoundHandler } from "./middlewares/notFoundHandler";
 import bookmarkRoutes from "./routes/bookmarkRoutes";
 import categoryRoutes from "./routes/categoryRoutes";
 import changeRoutes from "./routes/changeRoutes";
+import dashboardRoutes from "./routes/dashboardRoutes";
 import faviconRoutes from "./routes/faviconRoutes";
 import healthRoutes from "./routes/healthRoutes";
 import linkRoutes from "./routes/linkRoutes";
@@ -25,6 +26,7 @@ app.use(
 
 app.use("/api/health", healthRoutes);
 app.use("/api/changes", changeRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/favicon", faviconRoutes);
 app.use("/api/pages", pageRoutes);
 app.use("/api/categories", categoryRoutes);

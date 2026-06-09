@@ -1,5 +1,6 @@
 import type {
-  ApiErrorResponse, ApiResponse, BoardLink, Category, ChangeVersions, ImportSummary, Page, Settings,
+  ApiErrorResponse, ApiResponse, BoardLink, Category, ChangeVersions,
+  DashboardOrder, DashboardSnapshot, ImportSummary, Page, Settings,
 } from "@/types";
 
 export function resolveAssetUrl(value: string): string {
@@ -41,6 +42,14 @@ const json = (value: unknown) => JSON.stringify(value);
 export const api = {
   changes: {
     get: () => request<ChangeVersions>("/api/changes"),
+  },
+  dashboard: {
+    get: () => request<DashboardSnapshot>("/api/dashboard"),
+    reorder: (revision: number, order: DashboardOrder) =>
+      request<DashboardSnapshot>("/api/dashboard/order", {
+        method: "PUT",
+        body: json({ revision, ...order }),
+      }),
   },
   pages: {
     list: () => request<Page[]>("/api/pages"),

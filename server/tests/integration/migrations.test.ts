@@ -20,6 +20,7 @@ describe("Migrations", () => {
         "pages",
         "categories",
         "links",
+        "change_versions",
       ]),
     );
   });
@@ -37,6 +38,7 @@ describe("Migrations", () => {
       { filename: "005_add_card_min_width_setting.sql" },
       { filename: "006_add_shell_width_units.sql" },
       { filename: "007_add_locale_settings.sql" },
+      { filename: "008_add_change_versions.sql" },
     ]);
   });
 });

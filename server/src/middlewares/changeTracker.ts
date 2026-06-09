@@ -5,6 +5,7 @@ const mutationMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function getChangeScope(req: Request): ChangeScope | null {
   if (!mutationMethods.has(req.method)) return null;
+  if (req.path === "/api/dashboard/order") return null;
 
   if (req.method === "PUT" && req.path === "/api/settings") {
     return "settings";

@@ -63,6 +63,19 @@ export type ChangeVersions = {
   settings: number;
 };
 
+export type DashboardSnapshot = {
+  revision: number;
+  pages: Page[];
+  categories: Category[];
+  links: BoardLink[];
+};
+
+export type DashboardOrder = {
+  pages: Pick<Page, "id" | "position">[];
+  categories: Pick<Category, "id" | "pageId" | "position">[];
+  links: Pick<BoardLink, "id" | "categoryId" | "position">[];
+};
+
 export type ApiResponse<T> = { success: true; data: T };
 export type ApiErrorResponse = {
   success: false;
