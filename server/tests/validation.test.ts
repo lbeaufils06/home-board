@@ -57,28 +57,29 @@ describe("validation Zod", () => {
     });
   });
 
-  it("accepte les schémas personnalisés d'applications", () => {
-    const customUrls = [
-      "obsidian://open?vault=Notes",
-      "notion://space/abc123",
-      "vscode://file/proj/main.ts",
-      "steam://run/12345",
-      "mailto:test@example.com",
-      "tel:+33612345678",
-    ];
-    for (const url of customUrls) {
-      const result = parseLinkCreate({
-        id: "link-1",
-        categoryId: "category-1",
-        title: "Custom",
-        description: null,
-        url,
-        domain: null,
-        icon: null,
-        position: 0,
-      });
-      expect(result.url).toBe(url);
-    }
+  it.each([
+    ["obsidian://open?vault=Notes"],
+    ["notion://space/abc123"],
+    ["mailto:test@example.com"],
+    ["tel:+33612345678"],
+  ])("refuse un schéma applicatif dans l'URL web %s", (url) => {
+    expect(() => parseLinkCreate({
+      id: "link-1",
+      categoryId: "category-1",
+      title: "Custom",
+      description: null,
+      url,
+      domain: null,
+      icon: null,
+      position: 0,
+    })).toThrowError(
+      expect.objectContaining<AppError>({
+        name: "AppError",
+        statusCode: 400,
+        code: "INVALID_REQUEST",
+        message: 'Le champ "url" doit utiliser HTTP ou HTTPS',
+      }),
+    );
   });
 
   it("rejette une URL sans schéma", () => {
@@ -106,7 +107,7 @@ describe("validation Zod", () => {
     ["JavaScript:alert(document.cookie)"],
     ["data:text/html,<script>alert(1)</script>"],
     ["vbscript:msgbox(1)"],
-  ])("rejette une URL au schéma dangereux %s", (url) => {
+  ])("rejette une URL web au schéma dangereux %s", (url) => {
     expect(() => parseLinkCreate({
       id: "link-1",
       categoryId: "category-1",
@@ -121,7 +122,7 @@ describe("validation Zod", () => {
         name: "AppError",
         statusCode: 400,
         code: "INVALID_REQUEST",
-        message: 'Le champ "url" utilise un schéma non autorisé',
+        message: 'Le champ "url" doit utiliser HTTP ou HTTPS',
       }),
     );
   });
@@ -189,6 +190,34 @@ describe("validation Zod", () => {
     );
   });
 
+  it.each([
+    ["mailto:test@example.com"],
+    ["tel:+33612345678"],
+    ["homeassistant://navigate/lovelace"],
+  ])("accepte les protocoles d'application comme deep link %s", (deepLink) => {
+    const result = parseLinkCreate({ ...baseLink, deepLink, deepLinkScope: ["mobile"] });
+    expect(result.deepLink).toBe(deepLink);
+  });
+
+  it.each([
+    ["https://example.com"],
+    ["http://example.com"],
+  ])("refuse une URL web comme deep link %s", (deepLink) => {
+    expect(() => parseLinkCreate({
+      ...baseLink,
+      deepLink,
+      deepLinkScope: ["mobile"],
+    })).toThrowError(
+      expect.objectContaining<AppError>({
+        name: "AppError",
+        statusCode: 400,
+        code: "INVALID_REQUEST",
+        message:
+          'Le champ "deepLink" doit utiliser un protocole d\'application (ex. obsidian://), pas http(s)',
+      }),
+    );
+  });
+
   it("rejette un deep link au schéma dangereux", () => {
     expect(() => parseLinkCreate({
       ...baseLink,
@@ -199,7 +228,7 @@ describe("validation Zod", () => {
         name: "AppError",
         statusCode: 400,
         code: "INVALID_REQUEST",
-        message: 'Le champ "url" utilise un schéma non autorisé',
+        message: 'Le champ "deepLink" utilise un schéma non autorisé',
       }),
     );
   });

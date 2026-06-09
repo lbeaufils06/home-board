@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { deviceForWidth, resolveHref, safeHref } from "./deepLink";
+import {
+  deviceForWidth,
+  isDeepLink,
+  isWebUrl,
+  normalizeWebUrl,
+  resolveHref,
+  safeHref,
+} from "./deepLink";
 import type { BoardLink } from "@/types";
 
 const base: Pick<BoardLink, "url" | "deepLink" | "deepLinkScope"> = {
@@ -39,6 +46,51 @@ describe("resolveHref", () => {
 
   it("renvoie l'URL web si le scope est vide", () => {
     expect(resolveHref({ ...base, deepLinkScope: [] }, "mobile")).toBe("https://ha.example.com");
+  });
+});
+
+describe("normalizeWebUrl", () => {
+  it("préfixe https:// quand aucun protocole n'est fourni", () => {
+    expect(normalizeWebUrl("example.com")).toBe("https://example.com");
+    expect(normalizeWebUrl("subdomain.example.com/path")).toBe("https://subdomain.example.com/path");
+  });
+
+  it("conserve un protocole déjà présent", () => {
+    expect(normalizeWebUrl("http://example.com")).toBe("http://example.com");
+    expect(normalizeWebUrl("https://example.com")).toBe("https://example.com");
+    expect(normalizeWebUrl("obsidian://open")).toBe("obsidian://open");
+  });
+});
+
+describe("isWebUrl", () => {
+  it.each(["https://example.com", "http://example.com"])("accepte %s", (url) => {
+    expect(isWebUrl(url)).toBe(true);
+  });
+
+  it.each(["obsidian://open", "mailto:a@b.co", "tel:+33", "example.com", "not-an-url"])(
+    "refuse %s",
+    (url) => {
+      expect(isWebUrl(url)).toBe(false);
+    },
+  );
+});
+
+describe("isDeepLink", () => {
+  it.each(["obsidian://open?vault=Notes", "homeassistant://x", "mailto:a@b.co", "tel:+33612345678"])(
+    "accepte %s",
+    (url) => {
+      expect(isDeepLink(url)).toBe(true);
+    },
+  );
+
+  it.each([
+    "https://example.com",
+    "http://example.com",
+    "example.com",
+    "javascript:alert(1)",
+    "data:text/html,x",
+  ])("refuse %s", (url) => {
+    expect(isDeepLink(url)).toBe(false);
   });
 });
 

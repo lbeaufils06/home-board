@@ -7,7 +7,7 @@ import {
   parseBody,
   parseValue,
   positionSchema,
-  urlSchema,
+  deepLinkUrlSchema,
   httpUrlSchema,
 } from "./validation";
 
@@ -17,11 +17,11 @@ const linkIdSchema = nonEmptyString("id");
 const categoryIdSchema = nonEmptyString("categoryId");
 const optionalCategoryIdSchema = categoryIdSchema.optional();
 
-// Deep link : URL à schéma personnalisé (homeassistant://, obsidian://, …),
-// optionnelle. urlSchema accepte les schémas custom et bloque déjà javascript:/data:.
+// Deep link : URL à protocole d'application (homeassistant://, obsidian://, mailto:, …),
+// optionnelle. deepLinkUrlSchema refuse http(s) et les schémas dangereux.
 const deepLinkSchema = z.preprocess(
   (value) => (value === undefined || value === null || value === "" ? null : value),
-  urlSchema.nullable(),
+  deepLinkUrlSchema.nullable(),
 );
 // Appareils ciblés par le deep link : sous-ensemble de {mobile, tablet, desktop}.
 const deepLinkScopeSchema = z.preprocess(
@@ -33,7 +33,7 @@ const linkShape = {
   categoryId: categoryIdSchema,
   title: nonEmptyString("title"),
   description: nullableString("description"),
-  url: urlSchema,
+  url: httpUrlSchema,
   domain: nullableString("domain"),
   icon: nullableString("icon"),
   position: positionSchema,

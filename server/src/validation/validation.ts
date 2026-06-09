@@ -105,14 +105,25 @@ export const httpUrlSchema = nonEmptyString("url").superRefine((value, context) 
 // éviter une injection (XSS) via un lien enregistré.
 const DANGEROUS_URL_PROTOCOLS = new Set(["javascript:", "data:", "vbscript:"]);
 
-export const urlSchema = nonEmptyString("url").superRefine((value, context) => {
+// Deep link : doit utiliser un protocole d'application (obsidian://, mailto:, …),
+// jamais http(s) ni un schéma exécutable par le navigateur.
+export const deepLinkUrlSchema = nonEmptyString("deepLink").superRefine((value, context) => {
   let url: URL;
   try {
     url = new URL(value);
   } catch {
     context.addIssue({
       code: "custom",
-      message: 'Le champ "url" doit contenir une URL valide',
+      message: 'Le champ "deepLink" doit contenir un deep link valide',
+    });
+    return;
+  }
+
+  if (url.protocol === "http:" || url.protocol === "https:") {
+    context.addIssue({
+      code: "custom",
+      message:
+        'Le champ "deepLink" doit utiliser un protocole d\'application (ex. obsidian://), pas http(s)',
     });
     return;
   }
@@ -120,7 +131,7 @@ export const urlSchema = nonEmptyString("url").superRefine((value, context) => {
   if (DANGEROUS_URL_PROTOCOLS.has(url.protocol)) {
     context.addIssue({
       code: "custom",
-      message: 'Le champ "url" utilise un schéma non autorisé',
+      message: 'Le champ "deepLink" utilise un schéma non autorisé',
     });
   }
 });

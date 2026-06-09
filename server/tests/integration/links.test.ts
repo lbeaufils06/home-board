@@ -149,26 +149,29 @@ describe("API links", () => {
   });
 
   it.each([
-    ["obsidian://open?vault=Notes", null],
-    ["mailto:test@example.com", null],
-    ["vscode://file/proj/main.ts", null],
-    ["steam://run/12345", null],
-  ])("accepte l'URL avec schéma personnalisé %s", async (url, domain) => {
+    ["obsidian://open?vault=Notes"],
+    ["mailto:test@example.com"],
+    ["tel:+33612345678"],
+  ])("refuse un schéma applicatif dans l'URL web %s", async (url) => {
     await createCategory();
 
     const response = await request(app)
       .post("/api/links")
-      .send({
-        ...link,
-        id: `link-${url.replace(/[^a-zA-Z0-9]/g, "")}`,
-        url,
-        domain,
-        icon: null,
-      });
+      .send({ ...link, url });
 
-    expect(response.status).toBe(201);
-    expect(response.body.data.url).toBe(url);
-    expect(response.body.data.domain).toBe(domain);
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("INVALID_REQUEST");
+  });
+
+  it("refuse une URL web comme deep link", async () => {
+    await createCategory();
+
+    const response = await request(app)
+      .post("/api/links")
+      .send({ ...link, deepLink: "https://example.com", deepLinkScope: ["mobile"] });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("INVALID_REQUEST");
   });
 
   it("persiste un deep link et ses appareils cibles", async () => {

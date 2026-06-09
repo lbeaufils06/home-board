@@ -8,6 +8,36 @@ export function safeHref(url: string): string | undefined {
   return DANGEROUS_HREF.test(url.replace(/[\t\n\r]/g, "")) ? undefined : url;
 }
 
+export function hasScheme(value: string): boolean {
+  return /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value);
+}
+
+// URL web : préfixe https:// si aucun protocole n'est saisi (exemple.com → https://exemple.com).
+export function normalizeWebUrl(value: string): string {
+  return hasScheme(value) ? value : `https://${value}`;
+}
+
+// Vrai uniquement pour une URL web http(s) valide.
+export function isWebUrl(value: string): boolean {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+// Vrai uniquement pour un deep link applicatif (protocole ≠ http(s) et non dangereux).
+export function isDeepLink(value: string): boolean {
+  try {
+    const { protocol } = new URL(value);
+    if (protocol === "http:" || protocol === "https:") return false;
+    return !["javascript:", "data:", "vbscript:"].includes(protocol);
+  } catch {
+    return false;
+  }
+}
+
 // Type d'appareil dérivé de la largeur du viewport — mêmes seuils que la mise en
 // page responsive : mobile ≤ 520, tablette 521-1060, desktop > 1060.
 export function deviceForWidth(width: number): Device {

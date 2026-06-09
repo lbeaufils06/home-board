@@ -3,7 +3,7 @@ import { IconTile } from "@/components/board/IconTile";
 import { CustomSelect } from "@/components/common/CustomSelect";
 import { Modal } from "@/components/modals/Modal";
 import { cropSquareImage } from "@/lib/image";
-import { safeHref } from "@/lib/deepLink";
+import { isDeepLink, isWebUrl, normalizeWebUrl } from "@/lib/deepLink";
 import { generateId } from "@/lib/id";
 import type { BoardLink, Category, Device } from "@/types";
 import { useI18n } from "@/i18n";
@@ -62,7 +62,7 @@ export function LinkModal({
   };
   const changeUrl = (value: string) => {
     let domain = form.domain;
-    try { domain = new URL(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value) ? value : `https://${value}`).hostname.replace(/^www\./, ""); } catch { /* incomplete input */ }
+    try { domain = new URL(normalizeWebUrl(value)).hostname.replace(/^www\./, ""); } catch { /* incomplete input */ }
     setForm((current) => ({ ...current, url: value, domain }));
   };
   const submit = async (event: FormEvent) => {
@@ -75,9 +75,18 @@ export function LinkModal({
       setError(t("noParentheses"));
       return;
     }
+    const url = normalizeWebUrl(form.url.trim());
+    if (!isWebUrl(url)) {
+      setError(t("webUrlInvalid"));
+      return;
+    }
     const deepLink = deepLinkOpen ? form.deepLink?.trim() || null : null;
     const deepLinkScope = deepLink ? form.deepLinkScope : null;
-    if (deepLink && !safeHref(deepLink)) {
+    if (deepLinkOpen && !deepLink) {
+      setError(t("deepLinkRequired"));
+      return;
+    }
+    if (deepLink && !isDeepLink(deepLink)) {
       setError(t("deepLinkInvalid"));
       return;
     }
@@ -88,7 +97,6 @@ export function LinkModal({
     setError(null);
     setSaving(true);
     try {
-      const url = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(form.url) ? form.url : `https://${form.url}`;
       let icon = form.icon?.trim() || null;
       // Le logo distant suit le même recadrage WebP que les fichiers locaux.
       if (icon && /^https?:\/\//i.test(icon)) {
@@ -105,8 +113,7 @@ export function LinkModal({
         await onRemoveIcon(form.id, temporaryIcon);
         setTemporaryIcon(null);
       }
-      // Ne pas calculer le domaine si l'URL utilise un schéma personnalisé (pas http/https).
-      const domain = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(form.url) && !/^https?:\/\//i.test(form.url) ? null : form.domain?.trim() || null;
+      const domain = form.domain?.trim() || null;
       await onSave({ ...form, title: capitalizeFirst(title), url, description: description ? capitalizeFirst(description) : null, domain, icon, deepLink, deepLinkScope });
     } finally { setSaving(false); }
   };
@@ -121,7 +128,20 @@ export function LinkModal({
     <h3>{initial ? t("editLink") : t("addLink")}</h3>
     <p className="modal-sub">{t("linkDetails")}</p>
     <div className="link-preview"><IconTile link={form} /><div className="link-preview-content"><strong>{form.title || t("linkPreview")}</strong><span>{form.description || form.domain || t("shortDescription")}</span></div></div>
-    <label className="form-row"><span>URL</span><input className="text-input" autoFocus value={form.url} onChange={(event) => changeUrl(event.target.value)} placeholder="https://exemple.com" /></label>
+    <label className="form-row"><span>{t("webUrl")}</span><input className="text-input" autoFocus value={form.url} onChange={(event) => changeUrl(event.target.value)} placeholder="https://exemple.com" /></label>
+    <div className="form-row deep-link-row">
+      <label className="toggle-row"><span>{t("addDeepLink")}</span><input type="checkbox" checked={deepLinkOpen} onChange={(event) => toggleDeepLink(event.target.checked)} /></label>
+      {deepLinkOpen && <>
+        <input className="text-input deep-link-input" value={form.deepLink ?? ""} onChange={(event) => change("deepLink", event.target.value)} placeholder={t("deepLinkPlaceholder")} />
+        <div className="device-scope" role="group" aria-label={t("deepLinkScopeLabel")}>
+          {DEVICES.map((device) => {
+            const active = form.deepLinkScope?.includes(device) ?? false;
+            return <button type="button" key={device} className={`device-chip${active ? " active" : ""}`} aria-pressed={active} title={t(device)} onClick={() => toggleDevice(device)}>{t(device)}</button>;
+          })}
+        </div>
+        <p className="field-help">{t("deepLinkHelp")}</p>
+      </>}
+    </div>
     <div className="row2">
       <label className="form-row"><span>{t("title")}</span><input className="text-input" value={form.title} onChange={(event) => change("title", event.target.value)} /></label>
       <div className="form-row"><span>{t("category")}</span><CustomSelect value={form.categoryId} options={categories.map((category) => ({ value: category.id, label: category.name }))} ariaLabel={t("category")} searchPlaceholder={t("selectSearch")} emptyLabel={t("noResults")} searchable={categories.length > 8} onChange={(categoryId) => change("categoryId", categoryId)} /></div>
@@ -166,19 +186,6 @@ export function LinkModal({
       }}
     />
     <p className="field-help">{t("cropHelp")}</p>
-    <div className="form-row deep-link-row">
-      <label className="toggle-row"><span>{t("addDeepLink")}</span><input type="checkbox" checked={deepLinkOpen} onChange={(event) => toggleDeepLink(event.target.checked)} /></label>
-      {deepLinkOpen && <>
-        <input className="text-input deep-link-input" value={form.deepLink ?? ""} onChange={(event) => change("deepLink", event.target.value)} placeholder={t("deepLinkPlaceholder")} />
-        <div className="device-scope" role="group" aria-label={t("addDeepLink")}>
-          {DEVICES.map((device) => {
-            const active = form.deepLinkScope?.includes(device) ?? false;
-            return <button type="button" key={device} className={`device-chip${active ? " active" : ""}`} aria-pressed={active} onClick={() => toggleDevice(device)}>{t(device)}</button>;
-          })}
-        </div>
-        <p className="field-help">{t("deepLinkHelp")}</p>
-      </>}
-    </div>
     {error && <p className="form-error" role="alert">{error}</p>}
     <div className="modal-actions">{onDelete && <button type="button" className="btn btn-danger" onClick={onDelete}>{t("delete")}</button>}<button type="button" className="btn" onClick={() => void close()}>{t("cancel")}</button><button className="btn btn-primary" disabled={saving || uploading || !form.title.trim() || !form.url.trim()}>{saving ? t("saving") : t("save")}</button></div>
   </form></Modal>;
