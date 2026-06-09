@@ -1,135 +1,102 @@
-<div align="center">
-
 # 🧭 home-board
 
-**Votre page d'accueil auto-hébergée — un tableau de bord de liens élégant, rapide et entièrement personnalisable.**
+**home-board, c'est quoi ?**
 
-Organisez vos favoris par pages et catégories, glissez-déposez pour réordonner,
-recherchez instantanément, et adaptez l'apparence à votre goût. Sans dépendance externe, sans télémétrie.
+C'est votre page d'accueil personnelle. Un tableau de bord simple et élégant où vous rangez tous vos liens favoris — sites web, outils, applications — organisés par pages et par catégories. Vous l'installez chez vous (sur votre propre serveur ou votre NAS) et vous en êtes le seul maître. Pas de abonnement, pas de publicité, pas de données envoyées ailleurs.
 
-[![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
-[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com)
-[![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-003b57?logo=sqlite&logoColor=white)](https://github.com/WiseLibs/better-sqlite3)
-[![Docker](https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white)](#-docker)
+Concrètement, ça ressemble à ça : une belle page avec des tuiles colorées, regroupées par thème. Un clic sur une tuile et vous arrivez sur le site. Vous pouvez changer l'ordre des tuiles à la souris, rechercher un lien instantanément, personnaliser les couleurs, le fond d'écran, le nom de votre tableau… Bref, vous faites ce que vous voulez.
 
-<img src="docs/screenshots/board-dark.png" alt="Aperçu de home-board en thème sombre" width="860">
+**Ce que vous pouvez faire avec :**
 
-</div>
-
----
-
-## ✨ Fonctionnalités
-
-- **📄 Pages** — des onglets pour séparer vos univers (perso, dev, médias, homelab…), chacun avec une ancre d'URL lisible (`#dev`, `#media`…).
-- **🗂️ Catégories** — regroupez les liens par thème à l'intérieur de chaque page.
-- **🔗 Cartes de lien** — titre, description, URL et icône. Le favicon est récupéré automatiquement, ou remplacez-le par une image locale ou distante, recadrée au centre et convertie en WebP 256 × 256.
-- **🖐️ Glisser-déposer** — réordonnez cartes, catégories et onglets ; déposez une carte ou une catégorie sur un autre onglet pour la déplacer de page. Moteur maison basé sur les *Pointer Events*, sans librairie externe.
-- **🔒 Mode édition / verrouillé** — verrouillé, les liens sont cliquables et aucun contrôle d'édition n'apparaît ; déverrouillé, tout devient modifiable.
-- **🔍 Recherche globale** — filtre les liens de **toutes les pages** en même temps, par début de mot.
-- **🎨 Apparence** — thème clair / sombre, large palette de couleurs principales, style de carte (verre dépoli / opaque), et un effet de survol « projecteur » sur desktop.
-- **🖼️ Arrière-plan** — dégradés prédéfinis, ou votre propre image (avec réglage d'opacité par thème).
-- **📐 Mise en page responsive** — largeur du conteneur, largeur minimale des cartes et nombre de colonnes configurables par taille d'écran (desktop / tablette / mobile).
-- **🏷️ Personnalisation** — nom du tableau, logo applicatif et favicon, langue (🇫🇷 / 🇬🇧), fuseau horaire de l'horloge.
-- **📥 Import / export** — importez vos favoris au format Netscape HTML (export navigateur), exportez les vôtres en un clic.
-- **🔄 Synchronisation automatique** — le dashboard et les réglages sont actualisés lorsqu'ils sont modifiés depuis un autre onglet ou appareil.
-- **🛡️ Modifications fiables** — le glisser-déposer est enregistré en une seule transaction. Si le tableau a changé entre-temps, les données récentes sont rechargées et un avertissement est affiché.
-
-<div align="center">
-<table>
-<tr>
-<td align="center"><img src="docs/screenshots/settings.png" alt="Panneau de réglages" width="380"><br><sub>Réglages en sections repliables</sub></td>
-<td align="center"><img src="docs/screenshots/edit-mode.png" alt="Mode édition" width="380"><br><sub>Mode édition & glisser-déposer</sub></td>
-</tr>
-</table>
-</div>
+- Créer plusieurs **pages** (onglets), par exemple : Personnel, Travail, Médias, Homelab… Chaque page a sa propre URL (`#perso`, `#travail`).
+- Créer des **catégories** à l'intérieur de chaque page, par exemple : Streaming, Banques, Outils Dev, Actualités…
+- Ajouter des **liens** sous forme de cartes avec un titre, une description, l'URL et une icône. L'icône se récupère toute seule depuis le site, ou vous en mettez une vous-même.
+- **Glisser-déposer** les cartes et les catégories pour les réorganiser. Vous pouvez même déplacer une carte d'une page à une autre en la lâchant sur un autre onglet.
+- **Verrouiller / déverrouiller** le tableau. Verrouillé, c'est juste des liens cliquables. Déverrouillé, vous pouvez tout modifier.
+- **Rechercher** un lien parmi toutes vos pages, en tapant quelques lettres.
+- **Personnaliser l'apparence** : thème clair ou sombre, couleur principale, style des cartes, fond d'écran (dégradé ou votre propre image).
+- **Importer** vos favoris depuis votre navigateur (fichier HTML d'export) et **exporter** votre tableau pour le sauvegarder.
+- **Synchronisation** : si vous ouvrez le tableau sur plusieurs onglets ou appareils, les changements apparaissent automatiquement partout.
 
 ---
 
-## 🧱 Stack technique
+## 📸 Quelques images
 
-| Couche | Technologie |
-|---|---|
-| Frontend | React 19 · TypeScript · Vite 8 |
-| Backend | Express 5 · TypeScript |
-| Base de données | SQLite (`better-sqlite3`, synchrone) |
-| Validation | Zod |
-| Glisser-déposer | Pointer Events API (zéro dépendance) |
-| Synchronisation | Snapshot versionné, révisions persistées et polling léger |
-| Conteneur | Image Docker Alpine multi-étapes, healthcheck inclus |
+| Tableau de bord (mode sombre) | Réglages | Mode édition |
+|---|---|---|
+| ![Aperçu](docs/screenshots/board-dark.png) | ![Réglages](docs/screenshots/settings.png) | ![Édition](docs/screenshots/edit-mode.png) |
 
 ---
 
-## 🚀 Démarrage rapide
+## 🚀 Comment l'installer
 
-### Prérequis
-- **Node.js ≥ 20** (LTS recommandée : 22)
-- **npm ≥ 10**
+### Avec Docker (recommandé — le plus simple)
 
-### 1 · Installer
+Si vous avez déjà Docker et Docker Compose :
 
 ```bash
-npm install                      # outils racine (concurrently)
-npm install --prefix server      # dépendances backend
-npm install --prefix client      # dépendances frontend
+# Télécharger et démarrer
+docker compose up -d
+
+# Voir ce qui se passe
+docker compose logs -f
+
+# Arrêter
+docker compose down
 ```
 
-### 2 · Configurer
+L'application est disponible sur **http://localhost:3000**.
+
+Vos données (base de données et images uploadées) sont stockées dans le dossier `./server/data` à côté du projet. Elles survivent même si vous supprimez le conteneur.
+
+> Si le port 3000 est déjà pris chez vous :
+> ```bash
+> CLIENT_PORT=8080 docker compose up -d
+> ```
+> → dispo sur http://localhost:8080
+
+### Sans Docker (développement)
+
+**Prérequis** : Node.js 20+ et npm 10+.
 
 ```bash
-cp .env.example server/.env      # les valeurs par défaut conviennent au développement
-```
+# 1. Installer les dépendances
+npm install
+npm install --prefix server
+npm install --prefix client
 
-### 3 · Lancer (serveur + client en parallèle)
+# 2. Copier la configuration (les valeurs par défaut suffisent en dev)
+cp .env.example server/.env
 
-```bash
+# 3. Lancer le serveur ET le client en même temps
 npm run dev
 ```
 
-| Service | URL |
+| Ce qui démarre | Adresse |
 |---|---|
-| **Client (Vite)** | http://localhost:5173 |
-| **API (Express)** | http://localhost:3000 |
+| Le tableau de bord (interface) | http://localhost:5173 |
+| L'API (le serveur qui stocke vos données) | http://localhost:3000 |
 
-> Le proxy Vite redirige automatiquement `/api` et `/uploads` vers le serveur — **aucune configuration CORS** nécessaire. Ouvrez simplement le client.
+Vous n'avez pas besoin d'ouvrir les deux : le client redirige automatiquement les appels vers le serveur.
 
-### Commandes npm
+### Commandes utiles
 
-| Commande | Effet |
+| Commande | À quoi ça sert |
 |---|---|
-| `npm run dev` | Serveur + client en parallèle (logs colorés) |
-| `npm run build` | Build du client (Vite) puis du serveur (tsc) |
-| `npm start` | Démarre le serveur compilé (production) |
-| `npm test` | Tests du serveur (Vitest + Supertest) |
+| `npm run dev` | Lancer serveur + client ensemble (développement) |
+| `npm run build` | Compiler le projet pour la mise en production |
+| `npm start` | Démarrer le serveur compilé |
+| `npm test` | Lancer les tests automatiques |
 
 ---
 
-## 🐳 Docker
-
-### Option A — Docker Compose (recommandé)
+## 🐳 Docker simple (sans Compose)
 
 ```bash
-docker compose up -d            # build + démarrage en arrière-plan
-docker compose logs -f          # suivre les logs
-docker compose down             # arrêter
-```
-
-Par défaut, l'application est publiée sur **http://localhost:3000** et la base
-SQLite + les uploads sont persistés dans `./server/data`. Changez le port hôte
-via la variable `CLIENT_PORT` :
-
-```bash
-CLIENT_PORT=8080 docker compose up -d   # → http://localhost:8080
-```
-
-### Option B — Docker simple
-
-```bash
-# Build de l'image
+# Construire l'image
 docker build -t home-board .
 
-# Run avec volume de persistance
+# Lancer
 docker run -d \
   --name home-board \
   -p 3000:3000 \
@@ -138,124 +105,103 @@ docker run -d \
   home-board
 ```
 
-> En production, Express sert **à la fois l'API et le build React** sur le port `3000` du conteneur — un seul service, un seul port à exposer.
+En production (mode Docker), un seul service tourne sur le port 3000. Il sert à la fois l'interface et l'API. Vous n'avez qu'un seul port à ouvrir.
 
 ---
 
-## ⚙️ Règles de démarrage & cycle de vie
+## ⚙️ Ce qui se passe au démarrage
 
-À chaque lancement (dev, `npm start` ou conteneur), le serveur suit toujours le même ordre :
+À chaque fois que vous lancez l'application, elle fait ça dans l'ordre :
 
-1. **Chargement de la configuration** — lecture du `.env` puis des valeurs par défaut du code ([`server/src/config/env.ts`](server/src/config/env.ts)).
-2. **Migrations automatiques** — les fichiers `server/migrations/*.sql` sont appliqués dans l'ordre. Chaque migration n'est jouée **qu'une seule fois** (suivi dans une table `migrations`) : le schéma est donc toujours à jour, sans intervention manuelle.
-3. **Initialisation des réglages** — la ligne de réglages (unique, `id = 1`) est créée avec ses valeurs par défaut si elle n'existe pas. Le tableau démarre **vide** : créez vos pages/catégories/liens, ou importez vos favoris.
-4. **Écoute HTTP** — le serveur écoute sur `PORT`.
-5. **Arrêt gracieux** — sur `SIGTERM` / `SIGINT` (ex. `docker stop`), le serveur cesse d'accepter des connexions puis ferme proprement la base SQLite avant de quitter.
+1. **Lit la configuration** (fichier `.env`, ou valeurs par défaut).
+2. **Met à jour la base de données** si besoin. Les modifications de structure sont appliquées automatiquement (on appelle ça des *migrations*), vous n'avez rien à faire.
+3. **Crée les réglages par défaut** (thème, langue, etc.) si c'est la première fois.
+4. **Démarre le serveur** et attend vos requêtes.
 
-**Spécifique au conteneur :** l'entrypoint ajuste d'abord les droits du volume de données (en root), puis lance l'application avec l'utilisateur non privilégié `node` (uid 1000). SQLite peut ainsi écrire son journal même si le dossier monté appartient à `root`. Une sonde **HEALTHCHECK** interroge `/api/health` toutes les 30 s.
+Quand vous arrêtez l'application (par exemple `docker stop` ou Ctrl+C), elle ferme proprement la base de données pour éviter toute corruption.
 
-> ⚠️ **Permissions du volume** — le dossier hôte monté sur `/app/server/data` doit être accessible en écriture par l'uid `1000`. Sur Unraid/NAS, ajustez le propriétaire si nécessaire.
+> **Permission du dossier de données** : si vous montez un dossier personnalisé (surtout sur Unraid/NAS), assurez-vous que l'utilisateur avec l'ID `1000` peut y écrire. Sinon, ajustez le propriétaire du dossier.
 
 ---
 
-## 🔧 Variables d'environnement
+## 🔧 Configuration
 
-Fichier : `server/.env` (copié depuis `.env.example`).
+Les réglages se trouvent dans le fichier `server/.env` (à créer à partir de `.env.example`).
 
-| Variable | Défaut | Description |
+| Réglage | Valeur par défaut | Ça change quoi ? |
 |---|---|---|
-| `PORT` | `3000` | Port d'écoute du serveur |
-| `CLIENT_PORT` | `5173` | Port du serveur de dev Vite (dev uniquement) |
-| `DATABASE_PATH` | `./data/database.sqlite` | Chemin de la base SQLite (relatif à `server/`) |
-| `UPLOADS_PATH` | `./data` | Stockage des fichiers uploadés (logos, fonds) |
-| `LOG_LEVEL` | `info` | Verbosité : `error` · `warn` · `info` · `debug` |
-| `NODE_ENV` | *(vide)* | `production` fait servir le build React par Express (fixé dans l'image Docker) |
+| `PORT` | `3000` | Le port sur lequel l'application écoute |
+| `DATABASE_PATH` | `./data/database.sqlite` | Où est stockée votre base de données |
+| `UPLOADS_PATH` | `./data` | Où sont stockées les images que vous uploadez |
+| `LOG_LEVEL` | `info` | Verbosité des logs : `error`, `warn`, `info` ou `debug` |
+| `NODE_ENV` | *(vide)* | Mettez `production` pour servir l'interface compilée |
 
 ---
 
-## 🌐 API REST
+## 🌐 Les routes de l'API
 
-Base : `/api` · réponses JSON `{ "success": true, "data": … }` (ou `{ "success": false, "error": … }`).
+L'API est l'endroit où l'interface va chercher et enregistrer vos données. Toutes les réponses sont en JSON.
 
-| Méthode | Endpoint | Rôle |
-|---|---|---|
-| `GET` | `/api/health` | Sonde de santé (utilisée par le healthcheck Docker) |
-| `GET` | `/api/changes` | Révisions courantes du dashboard et des réglages |
-| `GET` | `/api/dashboard` | Snapshot cohérent des pages, catégories et liens avec sa révision |
-| `PUT` | `/api/dashboard/order` | Réordonnancement atomique du dashboard |
-| `GET` | `/api/favicon?...` | Récupération/proxy du favicon d'un domaine |
-| `GET` · `POST` | `/api/pages` · `/api/pages/:id` · … | CRUD des pages |
-| `GET` · `POST` | `/api/categories` · `/api/categories/:id` · … | CRUD des catégories |
-| `GET` · `POST` · `PUT` · `DELETE` | `/api/links` · `/api/links/:id` | CRUD des liens |
-| `POST` · `DELETE` | `/api/links/:id/icon` | Upload / suppression d'une icône de lien |
-| `GET` | `/api/links/icon-source?url=...` | Téléchargement sécurisé d'une image distante avant recadrage et conversion |
-| `GET` · `PUT` | `/api/settings` | Lecture / mise à jour des réglages |
-| `GET` | `/api/export` | Export des favoris (Netscape HTML) |
-| `POST` | `/api/import` | Import d'un fichier de favoris |
+Point de départ : `/api`
 
----
+| Ce que vous faites | Adresse |
+|---|---|
+| Vérifier que tout va bien | `GET /api/health` |
+| Récupérer tout le tableau | `GET /api/dashboard` |
+| Réorganiser les éléments | `PUT /api/dashboard/order` |
+| Voir/créer/modifier/supprimer les pages | `GET/POST/PUT/DELETE /api/pages` |
+| Voir/créer/modifier/supprimer les catégories | `GET/POST/PUT/DELETE /api/categories` |
+| Voir/créer/modifier/supprimer les liens | `GET/POST/PUT/DELETE /api/links` |
+| Upload/supprimer une icône personnalisée | `POST/DELETE /api/links/:id/icon` |
+| Récupérer un favicon depuis un site | `GET /api/favicon?url=...` |
+| Lire/modifier les réglages | `GET/PUT /api/settings` |
+| Exporter vos favoris | `GET /api/export` |
+| Importer un fichier de favoris | `POST /api/import` |
 
-## 🗃️ Modèle de données
+---\n
+## 🗃️ Comment les données sont stockées
 
-```text
-settings (id = 1, thème, accent, fond, logo, mise en page, langue, fuseau…)
-change_versions (scope = dashboard/settings, revision)
+home-board utilise une base de données **SQLite** (un simple fichier sur le disque, pas besoin d'installer MySQL ou PostgreSQL). Voici la structure :
 
-pages (id, name, position)
-  └── categories (id, page_id → pages, name, position)
-        └── links (id, category_id → categories, title, description, url, domain, icon, position)
+```
+settings        → les préférences (thème, couleurs, langue…)
+change_versions → le numéro de version pour la synchro
+pages           → vos onglets (Personnel, Travail…)
+  └── categories → les groupes à l'intérieur de chaque page
+        └── links → les liens individuels (titre, URL, icône…)
 ```
 
-Suppression en cascade : retirer une page supprime ses catégories et leurs liens.
-Le schéma est défini et fait évoluer par les migrations dans [`server/migrations/`](server/migrations/).
+Si vous supprimez une page, toutes ses catégories et leurs liens partent avec. Ça évite les données orphelines.
 
-### Cohérence et synchronisation
+**Pourquoi il y a un numéro de version ?**
 
-Le client charge le dashboard sous la forme d'un **snapshot unique** : pages,
-catégories, liens et numéro de révision proviennent de la même lecture de la
-base. La révision est conservée dans SQLite et augmente à chaque modification.
-
-Lors d'un glisser-déposer, toutes les positions concernées sont écrites dans une
-seule transaction. Si la révision envoyée par le client est devenue obsolète,
-l'écriture est refusée sans modification partielle, le dashboard récent est
-rechargé et un avertissement compréhensible est affiché.
+Chaque fois que vous modifiez quelque chose (déplacement d'une carte, ajout d'un lien…), le numéro de version augmente. Quand vous faites un glisser-déposer, l'application vérifie ce numéro. Si quelqu'un d'autre (ou un autre onglet) a fait une modification entre-temps, votre action est refusée pour éviter d'écraser des changements récents. Vous voyez alors un message vous proposant de recharger.
 
 ---
 
-## 📁 Structure du projet
+## 📁 Organisation des fichiers
 
-```text
+```
 home-board/
-├── client/                       # Frontend React + Vite
+├── client/              → L'interface (ce que vous voyez dans le navigateur)
 │   └── src/
-│       ├── App.tsx               # Composant racine, état global
-│       ├── components/
-│       │   ├── board/            # Cartes, catégories, tuiles d'icône
-│       │   ├── layout/           # Topbar, Hero (horloge), Tabs
-│       │   ├── settings/         # Panneau de réglages
-│       │   ├── modals/           # Modales (lien, confirmation…)
-│       │   └── common/           # Composants partagés (CustomSelect…)
-│       ├── dnd/                  # Moteur glisser-déposer (Pointer Events)
-│       ├── hooks/                # Données dashboard, DnD, synchro distante, thème, historique…
-│       ├── lib/                  # Utilitaires (recherche, initiales…)
-│       ├── i18n.tsx              # Traductions fr / en
-│       └── styles.css            # Feuille de style unique
-├── server/                       # Backend Express + SQLite
+│       ├── App.tsx      → Composant principal
+│       ├── components/  → Les blocs d'interface (cartes, onglets, réglages…)
+│       ├── hooks/       → La logique de données, glisser-déposer, synchro
+│       └── styles.css   → La feuille de style
+├── server/              → Le serveur (ce qui stocke et sert les données)
 │   ├── src/
-│   │   ├── server.ts             # Point d'entrée (migrate → listen)
-│   │   ├── app.ts                # App Express (routes, middlewares)
-│   │   ├── routes/               # Définition des routes
-│   │   ├── controllers/          # Logique des requêtes
-│   │   ├── services/             # Logique métier
-│   │   ├── repositories/         # Accès SQLite
-│   │   ├── validation/           # Schémas Zod
-│   │   ├── db/                   # Connexion + runner de migrations
-│   │   └── config/               # Env & chemins
-│   └── migrations/               # Migrations SQL (appliquées au démarrage)
-├── docs/screenshots/             # Captures pour ce README
-├── Dockerfile                    # Build multi-étapes Alpine
-├── docker-compose.yml
-└── .env.example
+│   │   ├── server.ts    → Point d'entrée
+│   │   ├── routes/      → Les adresses de l'API
+│   │   ├── controllers/ → La logique des requêtes
+│   │   ├── services/    → La logique métier
+│   │   ├── repositories/ → L'accès à la base SQLite
+│   │   └── migrations/  → Les mises à jour de structure de la base
+│   └── migrations/
+├── docs/screenshots/    → Les images de ce README
+├── Dockerfile           → Pour construire l'image Docker
+├── docker-compose.yml   → Pour lancer avec Docker Compose
+└── .env.example         → Exemple de configuration
 ```
 
 ---
@@ -263,33 +209,33 @@ home-board/
 ## 🧪 Tests
 
 ```bash
-npm test                              # tests du serveur depuis la racine
-npm test --prefix client              # tests du client
-npm run test:watch --prefix server    # serveur en mode watch
-npm run test:watch --prefix client    # client en mode watch
+npm test                         # Tests du serveur
+npm test --prefix client         # Tests du client
+npm run test:watch --prefix server    # Tests serveur en mode continu
+npm run test:watch --prefix client    # Tests client en mode continu
 ```
 
-Les tests serveur couvrent les routes de l'API (Supertest), les migrations, la
-validation Zod, les conflits de révision et l'atomicité du réordonnancement.
-Les tests client couvrent notamment le moteur de glisser-déposer, les traductions
-et les utilitaires d'affichage.
+Les tests vérifient que l'API fonctionne correctement, que la base de données se met à jour bien, que le glisser-déposer ne casse rien, et que les traductions sont complètes.
 
 ---
 
-## 🖥️ Déploiement Unraid
+## 🖥️ Déploiement sur Unraid
 
-Un template est fourni dans [`.gitea/template-unraid/my-home-board.xml`](.gitea/template-unraid/my-home-board.xml).
+Un modèle de conteneur est fourni dans `.gitea/template-unraid/my-home-board.xml`.
 
-1. Construire l'image :
-   ```bash
-   docker build -t home-board:latest .
-   ```
-2. Sur Unraid → **Docker** → **Add Container** → importer le template XML.
-3. Ajuster le port hôte si `3000` est déjà pris.
-4. Le chemin de données est pré-rempli sur `/mnt/user/appdata/home-board`.
+1. Construire l'image : `docker build -t home-board:latest .`
+2. Dans l'interface Unraid : **Docker** → **Add Container** → importer le fichier XML.
+3. Modifiez le port hôte si 3000 est déjà utilisé.
+4. Le chemin des données est pré-rempli sur `/mnt/user/appdata/home-board`.
 
 ---
 
 ## 📜 Licence
 
-Sous licence MIT — voir [LICENSE](LICENSE).
+Sous licence MIT — voir le fichier [LICENSE](LICENSE).
+
+---
+
+<p align="center">
+  Fait avec ❤️ pour un web plus personnel.
+</p>
