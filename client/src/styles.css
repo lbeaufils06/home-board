@@ -558,8 +558,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   display: grid;
   place-items: center;
   padding: 20px;
+  overflow-y: auto;
 }
-.modal { position: relative; z-index: 61; width: min(460px, 100%); padding: 26px; background: var(--solid); border: 1px solid var(--border); border-radius: 21px; box-shadow: 0 35px 90px -25px rgba(0,0,0,.8); }
+.modal { position: relative; z-index: 61; width: min(460px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: 26px; background: var(--solid); border: 1px solid var(--border); border-radius: 21px; box-shadow: 0 35px 90px -25px rgba(0,0,0,.8); }
 .modal h3 { margin: 5px 0 4px; font: 600 21px var(--display); }
 .modal-sub { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
 .form-row { display: block; margin-bottom: 15px; }
