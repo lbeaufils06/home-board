@@ -24,15 +24,17 @@ recherchez instantanément, et adaptez l'apparence à votre goût. Sans dépenda
 
 - **📄 Pages** — des onglets pour séparer vos univers (perso, dev, médias, homelab…), chacun avec une ancre d'URL lisible (`#dev`, `#media`…).
 - **🗂️ Catégories** — regroupez les liens par thème à l'intérieur de chaque page.
-- **🔗 Cartes de lien** — titre, description, URL et icône. Le favicon est récupéré automatiquement, ou remplacez-le par votre propre image.
+- **🔗 Cartes de lien** — titre, description, URL et icône. Le favicon est récupéré automatiquement, ou remplacez-le par une image locale ou distante, recadrée au centre et convertie en WebP 256 × 256.
 - **🖐️ Glisser-déposer** — réordonnez cartes, catégories et onglets ; déposez une carte ou une catégorie sur un autre onglet pour la déplacer de page. Moteur maison basé sur les *Pointer Events*, sans librairie externe.
 - **🔒 Mode édition / verrouillé** — verrouillé, les liens sont cliquables et aucun contrôle d'édition n'apparaît ; déverrouillé, tout devient modifiable.
 - **🔍 Recherche globale** — filtre les liens de **toutes les pages** en même temps, par début de mot.
 - **🎨 Apparence** — thème clair / sombre, large palette de couleurs principales, style de carte (verre dépoli / opaque), et un effet de survol « projecteur » sur desktop.
 - **🖼️ Arrière-plan** — dégradés prédéfinis, ou votre propre image (avec réglage d'opacité par thème).
-- **📐 Mise en page responsive** — largeur du conteneur et nombre de colonnes configurables par taille d'écran (desktop / tablette / mobile).
+- **📐 Mise en page responsive** — largeur du conteneur, largeur minimale des cartes et nombre de colonnes configurables par taille d'écran (desktop / tablette / mobile).
 - **🏷️ Personnalisation** — nom du tableau, logo applicatif et favicon, langue (🇫🇷 / 🇬🇧), fuseau horaire de l'horloge.
 - **📥 Import / export** — importez vos favoris au format Netscape HTML (export navigateur), exportez les vôtres en un clic.
+- **🔄 Synchronisation automatique** — le dashboard et les réglages sont actualisés lorsqu'ils sont modifiés depuis un autre onglet ou appareil.
+- **🛡️ Modifications fiables** — le glisser-déposer est enregistré en une seule transaction. Si le tableau a changé entre-temps, les données récentes sont rechargées et un avertissement est affiché.
 
 <div align="center">
 <table>
@@ -54,6 +56,7 @@ recherchez instantanément, et adaptez l'apparence à votre goût. Sans dépenda
 | Base de données | SQLite (`better-sqlite3`, synchrone) |
 | Validation | Zod |
 | Glisser-déposer | Pointer Events API (zéro dépendance) |
+| Synchronisation | Snapshot versionné, révisions persistées et polling léger |
 | Conteneur | Image Docker Alpine multi-étapes, healthcheck inclus |
 
 ---
@@ -177,11 +180,15 @@ Base : `/api` · réponses JSON `{ "success": true, "data": … }` (ou `{ "succe
 | Méthode | Endpoint | Rôle |
 |---|---|---|
 | `GET` | `/api/health` | Sonde de santé (utilisée par le healthcheck Docker) |
+| `GET` | `/api/changes` | Révisions courantes du dashboard et des réglages |
+| `GET` | `/api/dashboard` | Snapshot cohérent des pages, catégories et liens avec sa révision |
+| `PUT` | `/api/dashboard/order` | Réordonnancement atomique du dashboard |
 | `GET` | `/api/favicon?...` | Récupération/proxy du favicon d'un domaine |
 | `GET` · `POST` | `/api/pages` · `/api/pages/:id` · … | CRUD des pages |
 | `GET` · `POST` | `/api/categories` · `/api/categories/:id` · … | CRUD des catégories |
 | `GET` · `POST` · `PUT` · `DELETE` | `/api/links` · `/api/links/:id` | CRUD des liens |
 | `POST` · `DELETE` | `/api/links/:id/icon` | Upload / suppression d'une icône de lien |
+| `GET` | `/api/links/icon-source?url=...` | Téléchargement sécurisé d'une image distante avant recadrage et conversion |
 | `GET` · `PUT` | `/api/settings` | Lecture / mise à jour des réglages |
 | `GET` | `/api/export` | Export des favoris (Netscape HTML) |
 | `POST` | `/api/import` | Import d'un fichier de favoris |
@@ -192,6 +199,7 @@ Base : `/api` · réponses JSON `{ "success": true, "data": … }` (ou `{ "succe
 
 ```text
 settings (id = 1, thème, accent, fond, logo, mise en page, langue, fuseau…)
+change_versions (scope = dashboard/settings, revision)
 
 pages (id, name, position)
   └── categories (id, page_id → pages, name, position)
@@ -200,6 +208,17 @@ pages (id, name, position)
 
 Suppression en cascade : retirer une page supprime ses catégories et leurs liens.
 Le schéma est défini et fait évoluer par les migrations dans [`server/migrations/`](server/migrations/).
+
+### Cohérence et synchronisation
+
+Le client charge le dashboard sous la forme d'un **snapshot unique** : pages,
+catégories, liens et numéro de révision proviennent de la même lecture de la
+base. La révision est conservée dans SQLite et augmente à chaque modification.
+
+Lors d'un glisser-déposer, toutes les positions concernées sont écrites dans une
+seule transaction. Si la révision envoyée par le client est devenue obsolète,
+l'écriture est refusée sans modification partielle, le dashboard récent est
+rechargé et un avertissement compréhensible est affiché.
 
 ---
 
@@ -217,7 +236,7 @@ home-board/
 │       │   ├── modals/           # Modales (lien, confirmation…)
 │       │   └── common/           # Composants partagés (CustomSelect…)
 │       ├── dnd/                  # Moteur glisser-déposer (Pointer Events)
-│       ├── hooks/                # Hooks (thème, synchro historique…)
+│       ├── hooks/                # Données dashboard, DnD, synchro distante, thème, historique…
 │       ├── lib/                  # Utilitaires (recherche, initiales…)
 │       ├── i18n.tsx              # Traductions fr / en
 │       └── styles.css            # Feuille de style unique
@@ -244,11 +263,16 @@ home-board/
 ## 🧪 Tests
 
 ```bash
-npm test                         # exécution unique (depuis la racine)
-npm run test:watch --prefix server   # mode watch
+npm test                              # tests du serveur depuis la racine
+npm test --prefix client              # tests du client
+npm run test:watch --prefix server    # serveur en mode watch
+npm run test:watch --prefix client    # client en mode watch
 ```
 
-Les tests couvrent les routes de l'API (Supertest) et la validation des entrées (Zod).
+Les tests serveur couvrent les routes de l'API (Supertest), les migrations, la
+validation Zod, les conflits de révision et l'atomicité du réordonnancement.
+Les tests client couvrent notamment le moteur de glisser-déposer, les traductions
+et les utilitaires d'affichage.
 
 ---
 
