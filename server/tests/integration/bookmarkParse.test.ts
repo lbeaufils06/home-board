@@ -31,7 +31,7 @@ describe("parseBookmarks", () => {
     expect(b.description).toBeNull();
   });
 
-  it("ignore ICON et conserve uniquement une URL data-img valide", () => {
+  it("ignore ICON mais conserve une URL ou une image base64 en data-img", () => {
     const html = `<DL><p>
       <DT><A HREF="https://a.test/" ICON="data:image/png;base64,ZZ">A</A>
       <DT><A HREF="https://b.test/" DATA-IMG="https://img.test/b.png?x=1&amp;y=2">B</A>
@@ -41,7 +41,8 @@ describe("parseBookmarks", () => {
     const [a, b, c] = parseBookmarks(html);
     expect(a.image).toBeNull();
     expect(b.image).toBe("https://img.test/b.png?x=1&y=2");
-    expect(c.image).toBeNull();
+    // data-img base64 (logo personnalisé) repris tel quel comme icône.
+    expect(c.image).toBe("data:image/png;base64,ZZ");
   });
 
   it("décode les entités HTML des titres", () => {

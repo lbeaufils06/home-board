@@ -5,6 +5,14 @@ import {
   serializeBookmarks,
   type ExportFolder,
 } from "../bookmarks/serialize";
+import { readLinkIconAsDataUri } from "./linkIconService";
+
+// Fige l'icône pour l'export : une image uploadée sur la card est convertie en
+// data URI base64 (portable hors de ce serveur), placée dans data-img ; les URLs
+// distantes et les data URIs déjà personnalisées sont conservées telles quelles.
+function exportImage(icon: string | null): string | null {
+  return readLinkIconAsDataUri(icon) ?? icon;
+}
 
 // Descend (en créant au besoin) la chaîne de sous-dossiers correspondant aux
 // segments d'un nom de catégorie éclaté sur « / », et renvoie le dossier feuille.
@@ -53,7 +61,7 @@ export function exportBookmarks(): string {
         target.links.push({
           title: link.title,
           url: link.url,
-          image: link.icon,
+          image: exportImage(link.icon),
           description: link.description,
         });
       }

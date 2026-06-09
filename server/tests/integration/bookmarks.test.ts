@@ -54,6 +54,18 @@ describe("POST /api/import", () => {
     expect(example.icon).toBe("https://images.example.com/icon.png?size=128&theme=dark");
   });
 
+  it("importe un logo base64 via data-img comme icône de la card", async () => {
+    const base64 = "data:image/webp;base64,UklGRhYAAABXRUJQ";
+    await importHtml(
+      `<DL><p><DT><A HREF="https://logo.test/" DATA-IMG="${base64}">Logo</A></DL><p>`,
+    );
+    const links = (await request(app).get("/api/links")).body.data as {
+      url: string; icon: string | null;
+    }[];
+
+    expect(links.find((l) => l.url === "https://logo.test/")!.icon).toBe(base64);
+  });
+
   it("ignore les entrées non http(s)", async () => {
     await importHtml(SAMPLE);
     const links = (await request(app).get("/api/links")).body.data as { url: string }[];
@@ -83,6 +95,16 @@ describe("GET /api/export", () => {
     expect(response.text).toContain(
       'data-img="https://images.example.com/icon.png?size=128&amp;theme=dark"',
     );
+  });
+
+  it("conserve un logo base64 (data-img) à l'export", async () => {
+    const base64 = "data:image/webp;base64,UklGRhYAAABXRUJQ";
+    await importHtml(
+      `<DL><p><DT><A HREF="https://logo.test/" DATA-IMG="${base64}">Logo</A></DL><p>`,
+    );
+    const exported = (await request(app).get("/api/export")).text;
+
+    expect(exported).toContain(`data-img="${base64}"`);
   });
 
   it("fait un aller-retour fidèle (ré-import sans doublon)", async () => {

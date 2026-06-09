@@ -14,6 +14,12 @@ const extensions = new Map([
   ["image/png", "png"],
   ["image/webp", "webp"],
 ]);
+const mimeByExtension = new Map([
+  ["jpg", "image/jpeg"],
+  ["jpeg", "image/jpeg"],
+  ["png", "image/png"],
+  ["webp", "image/webp"],
+]);
 
 function safeId(linkId: string): string {
   if (!/^[a-zA-Z0-9_-]+$/.test(linkId)) {
@@ -69,6 +75,27 @@ export function saveLinkIcon(
   fs.writeFileSync(path.join(iconsDirectory, filename), image);
 
   return `/uploads/icons/${filename}`;
+}
+
+// Lit une icône uploadée et la renvoie en data URI base64, pour figer la
+// personnalisation dans un export portable (indépendant du serveur). Renvoie
+// null si l'icône n'est pas un upload local ou si le fichier est introuvable.
+export function readLinkIconAsDataUri(icon: string | null): string | null {
+  const filePath = iconPathFromUrl(icon);
+  if (!filePath) {
+    return null;
+  }
+
+  let image: Buffer;
+  try {
+    image = fs.readFileSync(filePath);
+  } catch {
+    return null;
+  }
+
+  const extension = path.extname(filePath).slice(1).toLowerCase();
+  const mime = mimeByExtension.get(extension) ?? "application/octet-stream";
+  return `data:${mime};base64,${image.toString("base64")}`;
 }
 
 export function deleteLinkIcon(icon: string | null): void {

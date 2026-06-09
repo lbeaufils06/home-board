@@ -38,7 +38,10 @@ function readAttribute(tag: string, name: string): string | null {
 
 function readImage(tag: string): string | null {
   const image = readAttribute(tag, "data-img")?.trim();
-  return image && (/^https?:\/\//i.test(image) || image.startsWith("/uploads/"))
+  return image &&
+    (/^https?:\/\//i.test(image) ||
+      /^data:image\//i.test(image) ||
+      image.startsWith("/uploads/"))
     ? image
     : null;
 }

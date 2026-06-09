@@ -30,7 +30,7 @@ function renderFolder(folder: ExportFolder, indent: string): string {
     out += renderFolder(child, inner);
   }
   for (const link of folder.links) {
-    const image = link.image && !/^data:image\//i.test(link.image)
+    const image = link.image
       ? ` data-img="${escapeHtml(link.image)}"`
       : "";
     const description = link.description
