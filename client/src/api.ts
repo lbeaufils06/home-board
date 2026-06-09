@@ -3,6 +3,17 @@ import type {
   DashboardOrder, DashboardSnapshot, ImportSummary, Page, Settings,
 } from "@/types";
 
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export function resolveAssetUrl(value: string): string {
   return value;
 }
@@ -18,7 +29,14 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
   const body = (await response.json()) as ApiResponse<T> | ApiErrorResponse;
   if (!response.ok || !body.success) {
-    throw new Error(body.success ? "Une erreur est survenue" : body.error.message);
+    if (!body.success) {
+      throw new ApiError(
+        body.error.status,
+        body.error.code,
+        body.error.message,
+      );
+    }
+    throw new Error("Une erreur est survenue");
   }
   return body.data;
 }

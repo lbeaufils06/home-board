@@ -402,6 +402,10 @@ button { color: inherit; }
 }
 .notice div { display: flex; flex-direction: column; gap: 3px; }
 .notice span { color: var(--muted); font-size: 13px; }
+.notice.warning {
+  background: color-mix(in oklch, #e9a23b 10%, var(--surface));
+  border-color: color-mix(in oklch, #e9a23b 35%, var(--border));
+}
 .scroll-top {
   position: fixed;
   z-index: 35;

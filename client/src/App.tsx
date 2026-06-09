@@ -25,7 +25,7 @@ export default function App() {
     categories, setCategories,
     links, setLinks,
     activeId, setActiveId,
-    loading, error, setError,
+    loading, error, errorCode, setError,
     savingOrder, revisionRef,
     refreshDashboard, loadDashboard, persistOrder,
   } = useDashboardData();
@@ -283,7 +283,15 @@ export default function App() {
     <main className="shell">
       <Topbar settings={settings} query={query} onQuery={updateQuery} locked={locked} themeSaving={themeSaving} onToggleLock={toggleLock} onTheme={() => void toggleTheme()} onSettings={openSettings} />
 
-      {error && <div className="notice"><div><strong>{t("connectionFailed")}</strong><span>{error}</span></div><button className="btn" onClick={() => void load()}>{t("retry")}</button></div>}
+      {error && <div className={`notice${errorCode === "DASHBOARD_CHANGED" ? " warning" : ""}`} role="alert">
+        <div>
+          <strong>{errorCode === "DASHBOARD_CHANGED" ? t("dashboardChangedTitle") : t("connectionFailed")}</strong>
+          <span>{errorCode === "DASHBOARD_CHANGED" ? t("dashboardChangedMessage") : error}</span>
+        </div>
+        {errorCode === "DASHBOARD_CHANGED"
+          ? <button className="btn" onClick={() => setError(null)}>{t("dismiss")}</button>
+          : <button className="btn" onClick={() => void load()}>{t("retry")}</button>}
+      </div>}
       {loading ? <div className="loading"><span /><p>{t("loading")}</p></div> : <>
         <Hero visible={settings.showClock && !query} timeZone={settings.timeZone} />
         {!query && <Tabs pages={sortedPages} activeId={activeId} editable={editable} dnd={dnd} draggingPageId={dnd.draggingPageId} onSelect={selectPage} onAdd={() => openNameEditor({ kind: "page" })} onEdit={(item) => openNameEditor({ kind: "page", item })} onDelete={(item) => void deletePage(item)} />}

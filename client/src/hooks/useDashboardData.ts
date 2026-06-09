@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { api } from "@/api";
+import { ApiError, api } from "@/api";
 import type {
   BoardLink,
   Category,
@@ -25,11 +25,17 @@ export function useDashboardData() {
   const [links, setLinks] = useState<BoardLink[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setErrorState] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [savingOrder, setSavingOrder] = useState(false);
   const revisionRef = useRef(0);
   const orderChainRef = useRef<Promise<void>>(Promise.resolve());
   const pendingOrdersRef = useRef(0);
+
+  const setError = useCallback((message: string | null) => {
+    setErrorState(message);
+    setErrorCode(null);
+  }, []);
 
   const applySnapshot = useCallback((snapshot: DashboardSnapshot) => {
     revisionRef.current = snapshot.revision;
@@ -59,7 +65,7 @@ export function useDashboardData() {
     } finally {
       setLoading(false);
     }
-  }, [refreshDashboard]);
+  }, [refreshDashboard, setError]);
 
   const persistOrder = useCallback((order: DashboardOrder) => {
     pendingOrdersRef.current += 1;
@@ -75,19 +81,32 @@ export function useDashboardData() {
         setError(null);
       })
       .catch(async (reason) => {
-        setError(
-          reason instanceof Error
-            ? reason.message
-            : "Échec de l’enregistrement",
-        );
-        await refreshDashboard();
+        if (reason instanceof ApiError && reason.code === "DASHBOARD_CHANGED") {
+          setErrorState(reason.message);
+          setErrorCode(reason.code);
+        } else {
+          setError(
+            reason instanceof Error
+              ? reason.message
+              : "Échec de l’enregistrement",
+          );
+        }
+        try {
+          await refreshDashboard();
+        } catch (refreshReason) {
+          setError(
+            refreshReason instanceof Error
+              ? refreshReason.message
+              : "Impossible de recharger le tableau",
+          );
+        }
       })
       .finally(() => {
         pendingOrdersRef.current -= 1;
         if (pendingOrdersRef.current === 0) setSavingOrder(false);
       });
     orderChainRef.current = task;
-  }, [refreshDashboard]);
+  }, [refreshDashboard, setError]);
 
   return {
     pages,
@@ -100,6 +119,7 @@ export function useDashboardData() {
     setActiveId,
     loading,
     error,
+    errorCode,
     setError,
     savingOrder,
     revisionRef,
