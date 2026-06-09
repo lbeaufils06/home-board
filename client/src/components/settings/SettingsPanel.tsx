@@ -341,8 +341,8 @@ export function SettingsPanel({
         <Section title={t("sectionBookmarks")} open={openSection === "bookmarks"} onToggle={() => toggleSection("bookmarks")}>
         <Field label={t("bookmarks")}>
           <div className="branding-upload">
-            <button type="button" className="upload-btn" disabled={bookmarkBusy} onClick={handleExport}>{t("exportHtml")}</button>
             <button type="button" className="upload-btn" disabled={bookmarkBusy} onClick={() => importInput.current?.click()}>{bookmarkBusy ? t("processing") : t("importFile")}</button>
+            <button type="button" className="upload-btn" disabled={bookmarkBusy} onClick={handleExport}>{t("exportHtml")}</button>
             <input ref={importInput} type="file" accept=".html,text/html" hidden onChange={handleImport} />
             <p className="field-help">{t("bookmarksHelp")}{bookmarkMessage ? ` ${bookmarkMessage}` : ""}</p>
           </div>
