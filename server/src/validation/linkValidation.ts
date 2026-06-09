@@ -31,6 +31,10 @@ export function parseLinkId(value: unknown): string {
   return parseValue(linkIdSchema, value);
 }
 
+export function parseRemoteImageUrl(value: unknown): string {
+  return parseValue(urlSchema, value);
+}
+
 export function parseOptionalCategoryId(
   value: unknown,
 ): string | undefined {

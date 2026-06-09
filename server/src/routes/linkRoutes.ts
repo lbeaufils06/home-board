@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   getLinks,
+  getLinkIconSource,
   postLinkIcon,
   postLink,
   putLink,
@@ -12,6 +13,7 @@ import express from "express";
 const router = Router();
 
 router.get("/", getLinks);
+router.get("/icon-source", getLinkIconSource);
 router.post("/", postLink);
 router.post(
   "/:id/icon",

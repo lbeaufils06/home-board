@@ -366,6 +366,7 @@ export default function App() {
         return result.url;
       }}
       onRemoveIcon={(id, url) => api.links.removeIcon(id, url)}
+      onFetchIconSource={(url) => api.links.fetchIconSource(url)}
     />}
     {confirm && <ConfirmModal
       title={confirm.title}

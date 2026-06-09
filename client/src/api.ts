@@ -68,6 +68,11 @@ export const api = {
     }),
     remove: (id: string) => request<void>(`/api/links/${id}`, { method: "DELETE" }),
     uploadIcon: (id: string, image: Blob) => uploadBinary(`/api/links/${id}/icon`, image),
+    fetchIconSource: async (url: string): Promise<Blob> => {
+      const response = await fetch(`/api/links/icon-source?url=${encodeURIComponent(url)}`);
+      if (!response.ok) throw new Error("Impossible de télécharger l'image distante");
+      return response.blob();
+    },
     removeIcon: (id: string, url?: string) =>
       request<void>(
         `/api/links/${id}/icon${url ? `?url=${encodeURIComponent(url)}` : ""}`,

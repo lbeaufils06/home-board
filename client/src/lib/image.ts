@@ -1,4 +1,4 @@
-export async function cropSquareImage(file: File): Promise<Blob> {
+export async function cropSquareImage(file: Blob): Promise<Blob> {
   const source = await createImageBitmap(file);
   const sourceSize = Math.min(source.width, source.height);
   const sourceX = Math.floor((source.width - sourceSize) / 2);

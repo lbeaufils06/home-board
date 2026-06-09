@@ -1,5 +1,5 @@
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import app from "../../src/app";
 
 async function createCategory() {
@@ -237,5 +237,51 @@ describe("API links", () => {
     await request(app).delete("/api/categories/tools");
 
     expect((await request(app).get(icon)).status).toBe(404);
+  });
+
+  describe("GET /api/links/icon-source", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("relaie une image distante", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+        new Response(new Uint8Array([1, 2, 3]), {
+          status: 200,
+          headers: { "Content-Type": "image/png" },
+        }),
+      ));
+
+      const response = await request(app)
+        .get("/api/links/icon-source")
+        .query({ url: "https://img.test/logo.png" });
+
+      expect(response.status).toBe(200);
+      expect(response.headers["content-type"]).toContain("image/png");
+      expect(response.body).toEqual(Buffer.from([1, 2, 3]));
+    });
+
+    it("renvoie 502 si la source n'est pas une image", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+        new Response("<html>", {
+          status: 200,
+          headers: { "Content-Type": "text/html" },
+        }),
+      ));
+
+      const response = await request(app)
+        .get("/api/links/icon-source")
+        .query({ url: "https://img.test/page.html" });
+
+      expect(response.status).toBe(502);
+    });
+
+    it("refuse une URL non http(s)", async () => {
+      const response = await request(app)
+        .get("/api/links/icon-source")
+        .query({ url: "ftp://img.test/logo.png" });
+
+      expect(response.status).toBe(400);
+    });
   });
 });

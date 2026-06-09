@@ -10,11 +10,14 @@ import {
   parseLinkId,
   parseLinkUpdate,
   parseOptionalCategoryId,
+  parseRemoteImageUrl,
 } from "../validation/linkValidation";
 import {
   deleteUploadedLinkIcon,
   uploadLinkIcon,
 } from "../services/linkService";
+import { fetchRemoteImage } from "../services/remoteImageService";
+import { AppError } from "../errors/AppError";
 
 export function getLinks(
   req: Request,
@@ -76,6 +79,34 @@ export function removeLink(
   try {
     removeLinkById(parseLinkId(req.params.id));
     res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Relais de téléchargement : le client envoie une URL d'image distante (logo
+// personnalisé), le serveur la récupère et renvoie les octets bruts, que le
+// client passera ensuite par sa moulinette de recadrage avant l'upload.
+export async function getLinkIconSource(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const url = parseRemoteImageUrl(req.query.url);
+    const image = await fetchRemoteImage(url);
+
+    if (!image) {
+      throw new AppError(
+        502,
+        "INVALID_REQUEST",
+        "Impossible de télécharger l'image distante",
+      );
+    }
+
+    res.setHeader("Content-Type", image.contentType);
+    res.setHeader("Cache-Control", "no-store");
+    res.send(image.image);
   } catch (error) {
     next(error);
   }

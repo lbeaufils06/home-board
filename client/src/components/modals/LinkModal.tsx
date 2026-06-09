@@ -16,12 +16,14 @@ export function LinkModal({
   onDelete,
   onUploadIcon,
   onRemoveIcon,
+  onFetchIconSource,
 }: {
   initial?: BoardLink; categories: Category[]; defaultCategoryId: string;
   onClose: () => void; onSave: (link: BoardLink) => Promise<void>;
   onDelete?: () => void;
   onUploadIcon: (id: string, image: Blob) => Promise<string>;
   onRemoveIcon: (id: string, url?: string) => Promise<void>;
+  onFetchIconSource: (url: string) => Promise<Blob>;
 }) {
   const { t } = useI18n();
   const [form, setForm] = useState<BoardLink>(initial ?? {
@@ -44,11 +46,22 @@ export function LinkModal({
     setSaving(true);
     try {
       const url = /^https?:\/\//.test(form.url) ? form.url : `https://${form.url}`;
-      if (temporaryIcon && form.icon !== temporaryIcon) {
+      let icon = form.icon?.trim() || null;
+      // Logo distant : on le télécharge et on le passe par la moulinette (recadrage
+      // carré → WebP 256×256) pour le stocker localement. En cas d'échec, on
+      // conserve l'URL telle quelle pour ne pas bloquer l'enregistrement.
+      if (icon && /^https?:\/\//i.test(icon)) {
+        try {
+          const source = await onFetchIconSource(icon);
+          const image = await cropSquareImage(source);
+          icon = await onUploadIcon(form.id, image);
+        } catch { /* image distante indisponible : on garde l'URL */ }
+      }
+      if (temporaryIcon && temporaryIcon !== icon) {
         await onRemoveIcon(form.id, temporaryIcon);
         setTemporaryIcon(null);
       }
-      await onSave({ ...form, title: form.title.trim(), url, description: form.description?.trim() || null, domain: form.domain?.trim() || null, icon: form.icon?.trim() || null });
+      await onSave({ ...form, title: form.title.trim(), url, description: form.description?.trim() || null, domain: form.domain?.trim() || null, icon });
     } finally { setSaving(false); }
   };
   const close = async () => {
