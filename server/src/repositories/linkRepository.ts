@@ -1,6 +1,5 @@
 import { db } from "../db/database";
-
-export type LinkDeviceScope = "android" | "ios" | "desktop";
+import { normalizeDeepLinks, type LinkDeepLink } from "../deepLinks";
 
 export type Link = {
   id: string;
@@ -11,8 +10,7 @@ export type Link = {
   domain: string | null;
   icon: string | null;
   position: number;
-  deepLink: string | null;
-  deepLinkScope: LinkDeviceScope[] | null;
+  deepLinks: LinkDeepLink[];
 };
 
 type LinkRow = {
@@ -24,23 +22,21 @@ type LinkRow = {
   domain: string | null;
   icon: string | null;
   position: number;
-  deep_link: string | null;
-  deep_link_scope: string | null;
+  deep_links: string | null;
 };
 
-// Le tableau d'appareils est stocké en TEXT (JSON) ; on le (dé)sérialise ici.
-function parseScope(value: string | null): LinkDeviceScope[] | null {
-  if (!value) return null;
+function parseDeepLinks(value: string | null): LinkDeepLink[] {
+  if (!value) return [];
   try {
-    const parsed = JSON.parse(value) as LinkDeviceScope[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+    return normalizeDeepLinks(JSON.parse(value));
   } catch {
-    return null;
+    return [];
   }
 }
 
-function serializeScope(scope: LinkDeviceScope[] | null): string | null {
-  return scope && scope.length > 0 ? JSON.stringify(scope) : null;
+function serializeDeepLinks(deepLinks: LinkDeepLink[]): string | null {
+  const normalized = normalizeDeepLinks(deepLinks);
+  return normalized.length ? JSON.stringify(normalized) : null;
 }
 
 function mapLink(row: LinkRow): Link {
@@ -53,8 +49,7 @@ function mapLink(row: LinkRow): Link {
     domain: row.domain,
     icon: row.icon,
     position: row.position,
-    deepLink: row.deep_link,
-    deepLinkScope: parseScope(row.deep_link_scope),
+    deepLinks: parseDeepLinks(row.deep_links),
   };
 }
 
@@ -64,7 +59,7 @@ export function findAllLinks(categoryId?: string): Link[] {
         .prepare(
           `
           SELECT id, category_id, title, description, url, domain,
-                 icon, position, deep_link, deep_link_scope
+                 icon, position, deep_links
           FROM links
           WHERE category_id = ?
           ORDER BY position ASC
@@ -75,7 +70,7 @@ export function findAllLinks(categoryId?: string): Link[] {
         .prepare(
           `
           SELECT id, category_id, title, description, url, domain,
-                 icon, position, deep_link, deep_link_scope
+                 icon, position, deep_links
           FROM links
           ORDER BY category_id ASC, position ASC
           `,
@@ -90,7 +85,7 @@ export function findLinkById(id: string): Link | null {
     .prepare(
       `
       SELECT id, category_id, title, description, url, domain,
-             icon, position, deep_link, deep_link_scope
+             icon, position, deep_links
       FROM links
       WHERE id = ?
       `,
@@ -105,9 +100,9 @@ export function createLink(link: Link): Link {
     `
     INSERT INTO links (
       id, category_id, title, description, url, domain, icon, position,
-      deep_link, deep_link_scope
+      deep_links
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
   ).run(
     link.id,
@@ -118,8 +113,7 @@ export function createLink(link: Link): Link {
     link.domain,
     link.icon,
     link.position,
-    link.deepLink,
-    serializeScope(link.deepLinkScope),
+    serializeDeepLinks(link.deepLinks),
   );
 
   return link;
@@ -135,7 +129,7 @@ export function updateLink(
       UPDATE links
       SET category_id = ?, title = ?, description = ?, url = ?,
           domain = ?, icon = ?, position = ?,
-          deep_link = ?, deep_link_scope = ?,
+          deep_links = ?,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
       `,
@@ -148,8 +142,7 @@ export function updateLink(
       data.domain,
       data.icon,
       data.position,
-      data.deepLink,
-      serializeScope(data.deepLinkScope),
+      serializeDeepLinks(data.deepLinks),
       id,
     );
 

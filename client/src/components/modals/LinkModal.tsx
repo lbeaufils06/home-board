@@ -6,7 +6,7 @@ import { Modal } from "@/components/modals/Modal";
 import { cropSquareImage } from "@/lib/image";
 import { isDeepLink, isWebUrl, normalizeWebUrl } from "@/lib/deepLink";
 import { generateId } from "@/lib/id";
-import type { BoardLink, Category, DeepLinkDevice } from "@/types";
+import type { BoardLink, Category, DeepLink, DeepLinkDevice } from "@/types";
 import { useI18n } from "@/i18n";
 
 const DEVICES: DeepLinkDevice[] = ["android", "ios", "desktop"];
@@ -36,13 +36,13 @@ export function LinkModal({
   const [form, setForm] = useState<BoardLink>(initial ?? {
     id: generateId(), categoryId: defaultCategoryId, title: "",
     description: "", url: "", domain: "", icon: "", position: 0,
-    deepLink: "", deepLinkScope: null,
+    deepLinks: [],
   });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [temporaryIcon, setTemporaryIcon] = useState<string | null>(null);
-  const [deepLinkOpen, setDeepLinkOpen] = useState(!!initial?.deepLink);
+  const [deepLinkOpen, setDeepLinkOpen] = useState(!!initial?.deepLinks.length);
   const iconInput = useRef<HTMLInputElement>(null);
   const change = <K extends keyof BoardLink>(key: K, value: BoardLink[K]) => {
     setError(null);
@@ -51,15 +51,34 @@ export function LinkModal({
   const toggleDeepLink = (open: boolean) => {
     setError(null);
     setDeepLinkOpen(open);
-    if (!open) setForm((current) => ({ ...current, deepLink: "", deepLinkScope: null }));
+    setForm((current) => ({
+      ...current,
+      deepLinks: open && current.deepLinks.length === 0
+        ? [{ url: "", devices: [] }]
+        : open ? current.deepLinks : [],
+    }));
   };
-  const toggleDevice = (device: DeepLinkDevice) => {
+  const changeDeepLink = (index: number, patch: Partial<DeepLink>) => {
     setError(null);
     setForm((current) => {
-      const scope = current.deepLinkScope ?? [];
-      const next = scope.includes(device) ? scope.filter((item) => item !== device) : [...scope, device];
-      return { ...current, deepLinkScope: next.length ? next : null };
+      const deepLinks = current.deepLinks.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, ...patch } : item,
+      );
+      return { ...current, deepLinks };
     });
+  };
+  const toggleDevice = (index: number, device: DeepLinkDevice) => {
+    const deepLink = form.deepLinks[index];
+    const devices = deepLink.devices.includes(device)
+      ? deepLink.devices.filter((item) => item !== device)
+      : [...deepLink.devices, device];
+    changeDeepLink(index, { devices });
+  };
+  const addDeepLink = () => change("deepLinks", [...form.deepLinks, { url: "", devices: [] }]);
+  const removeDeepLink = (index: number) => {
+    const deepLinks = form.deepLinks.filter((_, itemIndex) => itemIndex !== index);
+    change("deepLinks", deepLinks);
+    if (deepLinks.length === 0) setDeepLinkOpen(false);
   };
   const changeUrl = (value: string) => {
     let domain = form.domain;
@@ -81,18 +100,24 @@ export function LinkModal({
       setError(t("webUrlInvalid"));
       return;
     }
-    const deepLink = deepLinkOpen ? form.deepLink?.trim() || null : null;
-    const deepLinkScope = deepLink ? form.deepLinkScope : null;
-    if (deepLinkOpen && !deepLink) {
+    const deepLinks = deepLinkOpen
+      ? form.deepLinks.map((item) => ({ url: item.url.trim(), devices: item.devices }))
+      : [];
+    if (deepLinks.some((item) => !item.url)) {
       setError(t("deepLinkRequired"));
       return;
     }
-    if (deepLink && !isDeepLink(deepLink)) {
+    if (deepLinks.some((item) => !isDeepLink(item.url))) {
       setError(t("deepLinkInvalid"));
       return;
     }
-    if (deepLink && (!deepLinkScope || deepLinkScope.length === 0)) {
+    if (deepLinks.some((item) => item.devices.length === 0)) {
       setError(t("deepLinkScopeRequired"));
+      return;
+    }
+    const devices = deepLinks.flatMap((item) => item.devices);
+    if (new Set(devices).size !== devices.length) {
+      setError(t("deepLinkDeviceConflict"));
       return;
     }
     setError(null);
@@ -115,7 +140,7 @@ export function LinkModal({
         setTemporaryIcon(null);
       }
       const domain = form.domain?.trim() || null;
-      await onSave({ ...form, title: capitalizeFirst(title), url, description: description ? capitalizeFirst(description) : null, domain, icon, deepLink, deepLinkScope });
+      await onSave({ ...form, title: capitalizeFirst(title), url, description: description ? capitalizeFirst(description) : null, domain, icon, deepLinks });
     } finally { setSaving(false); }
   };
   const close = async () => {
@@ -133,13 +158,19 @@ export function LinkModal({
     <div className="form-row deep-link-row">
       <label className="toggle-row"><span>{t("addDeepLink")}</span><input type="checkbox" checked={deepLinkOpen} onChange={(event) => toggleDeepLink(event.target.checked)} /></label>
       {deepLinkOpen && <>
-        <input className="text-input deep-link-input" value={form.deepLink ?? ""} onChange={(event) => change("deepLink", event.target.value)} placeholder={t("deepLinkPlaceholder")} />
-        <div className="device-scope" role="group" aria-label={t("deepLinkScopeLabel")}>
-          {DEVICES.map((device) => {
-            const active = form.deepLinkScope?.includes(device) ?? false;
-            return <button type="button" key={device} className={`device-chip${active ? " active" : ""}`} aria-pressed={active} title={t(device)} onClick={() => toggleDevice(device)}>{t(device)}</button>;
-          })}
-        </div>
+        {form.deepLinks.map((deepLink, index) => <div className="deep-link-entry" key={index}>
+          <div className="deep-link-line">
+            <input className="text-input" value={deepLink.url} onChange={(event) => changeDeepLink(index, { url: event.target.value })} placeholder={t("deepLinkPlaceholder")} />
+            {form.deepLinks.length > 1 && <button type="button" className="btn btn-danger btn-icon" title={t("removeDeepLink")} aria-label={t("removeDeepLink")} onClick={() => removeDeepLink(index)}><TrashIcon /></button>}
+          </div>
+          <div className="device-scope" role="group" aria-label={t("deepLinkScopeLabel")}>
+            {DEVICES.map((device) => {
+              const active = deepLink.devices.includes(device);
+              return <button type="button" key={device} className={`device-chip${active ? " active" : ""}`} aria-pressed={active} title={t(device)} onClick={() => toggleDevice(index, device)}>{t(device)}</button>;
+            })}
+          </div>
+        </div>)}
+        <button type="button" className="upload-btn deep-link-add" onClick={addDeepLink}>{t("addAnotherDeepLink")}</button>
         <p className="field-help">{t("deepLinkHelp")}</p>
       </>}
     </div>

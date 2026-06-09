@@ -63,8 +63,7 @@ export function exportBookmarks(): string {
           url: link.url,
           image: exportImage(link.icon),
           description: link.description,
-          deepLink: link.deepLink,
-          deepLinkScope: link.deepLinkScope,
+          deepLinks: link.deepLinks,
         });
       }
     }

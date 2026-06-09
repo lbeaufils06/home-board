@@ -1,5 +1,6 @@
 import { z, type ZodType } from "zod";
 import { AppError } from "../errors/AppError";
+import { isDeepLinkUrl } from "../deepLinks";
 
 export function invalidRequest(message: string): never {
   throw new AppError(400, "INVALID_REQUEST", message);
@@ -101,10 +102,6 @@ export const httpUrlSchema = nonEmptyString("url").superRefine((value, context) 
   }
 });
 
-// Schémas que le navigateur exécute comme du code dans un href : interdits pour
-// éviter une injection (XSS) via un lien enregistré.
-const DANGEROUS_URL_PROTOCOLS = new Set(["javascript:", "data:", "vbscript:"]);
-
 // Deep link : doit utiliser un protocole d'application (obsidian://, mailto:, …),
 // jamais http(s) ni un schéma exécutable par le navigateur.
 export const deepLinkUrlSchema = nonEmptyString("deepLink").superRefine((value, context) => {
@@ -128,7 +125,7 @@ export const deepLinkUrlSchema = nonEmptyString("deepLink").superRefine((value, 
     return;
   }
 
-  if (DANGEROUS_URL_PROTOCOLS.has(url.protocol)) {
+  if (!isDeepLinkUrl(value)) {
     context.addIssue({
       code: "custom",
       message: 'Le champ "deepLink" utilise un schéma non autorisé',

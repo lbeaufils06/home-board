@@ -4,7 +4,11 @@
 // balises significatives — <H3> (dossier), <A> (favori), <DL>/<\/DL> (imbrication).
 
 import { capitalizeFirst, firstParenthetical, stripParentheses } from "./text";
-import type { LinkDeviceScope } from "../repositories/linkRepository";
+import {
+  isDeepLinkUrl,
+  normalizeDeepLinks,
+  type LinkDeepLink,
+} from "../deepLinks";
 
 export type ParsedBookmark = {
   // Chemin des dossiers, du 1er niveau jusqu'au dossier contenant le favori.
@@ -13,8 +17,7 @@ export type ParsedBookmark = {
   url: string;
   image: string | null;
   description: string | null;
-  deepLink: string | null;
-  deepLinkScope: LinkDeviceScope[] | null;
+  deepLinks: LinkDeepLink[];
 };
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -51,37 +54,32 @@ function readImage(tag: string): string | null {
     : null;
 }
 
-const DEEP_LINK_DEVICES = new Set<LinkDeviceScope>(["android", "ios", "desktop"]);
-
-function readDeepLink(tag: string): {
-  deepLink: string | null;
-  deepLinkScope: LinkDeviceScope[] | null;
-} {
-  const deepLink = readAttribute(tag, "data-deeplink")?.trim();
-  const devices = readAttribute(tag, "data-deeplink-device")
-    ?.split(",")
-    .map((device) => device.trim().toLowerCase())
-    .filter((device): device is LinkDeviceScope =>
-      DEEP_LINK_DEVICES.has(device as LinkDeviceScope),
-    );
-
-  if (!deepLink || !devices?.length) {
-    return { deepLink: null, deepLinkScope: null };
-  }
-
+function parseJson(value: string): unknown {
   try {
-    const protocol = new URL(deepLink).protocol;
-    if (["http:", "https:", "javascript:", "data:", "vbscript:"].includes(protocol)) {
-      return { deepLink: null, deepLinkScope: null };
-    }
+    return JSON.parse(value);
   } catch {
-    return { deepLink: null, deepLinkScope: null };
+    return undefined;
+  }
+}
+
+function readDeepLinks(tag: string): LinkDeepLink[] {
+  const urlsValue = readAttribute(tag, "data-deeplink")?.trim();
+  const devicesValue = readAttribute(tag, "data-deeplink-device")?.trim();
+  if (!urlsValue || !devicesValue) return [];
+
+  const urls = parseJson(urlsValue);
+  const deviceGroups = parseJson(devicesValue);
+  if (Array.isArray(urls) && Array.isArray(deviceGroups)) {
+    return normalizeDeepLinks(
+      urls.map((url, index) => ({ url, devices: deviceGroups[index] })),
+    );
   }
 
-  return {
-    deepLink,
-    deepLinkScope: [...new Set(devices)],
-  };
+  if (!isDeepLinkUrl(urlsValue)) return [];
+  return normalizeDeepLinks([{
+    url: urlsValue,
+    devices: devicesValue.split(",").map((device) => device.trim().toLowerCase()),
+  }]);
 }
 
 export function parseBookmarks(html: string): ParsedBookmark[] {
@@ -108,14 +106,13 @@ export function parseBookmarks(html: string): ParsedBookmark[] {
       const rawTitle = decodeEntities(match[3]).trim();
       const description = firstParenthetical(rawTitle);
       const title = stripParentheses(rawTitle);
-      const deepLink = readDeepLink(match[2]);
       bookmarks.push({
         path: stack.filter((name) => name !== ""),
         title: title ? capitalizeFirst(title) : href,
         url: href,
         image: readImage(match[2]),
         description: description ? capitalizeFirst(description) : null,
-        ...deepLink,
+        deepLinks: readDeepLinks(match[2]),
       });
     } else if (tag.startsWith("<dl")) {
       stack.push(pendingFolder ?? "");

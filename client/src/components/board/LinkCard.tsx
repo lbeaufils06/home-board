@@ -1,6 +1,6 @@
 import { PencilIcon } from "@/components/icons";
 import { IconTile } from "@/components/board/IconTile";
-import { getDeepLinkDevice, resolveHref, safeHref } from "@/lib/deepLink";
+import { getDeepLinkDevice, isDeepLink, resolveHref, safeHref } from "@/lib/deepLink";
 import type { DnD } from "@/dnd";
 import type { BoardLink } from "@/types";
 import { useI18n } from "@/i18n";
@@ -10,11 +10,13 @@ export function LinkCard({ link, editable, dnd, isSource, onEdit }: {
 }) {
   const { t } = useI18n();
   const device = getDeepLinkDevice();
+  const href = safeHref(resolveHref(link, device));
+  const opensNativeApp = href ? isDeepLink(href) : false;
   return <a
     className={`card${isSource ? " dnd-source" : ""}`}
-    href={safeHref(resolveHref(link, device))}
-    target="_blank"
-    rel="noreferrer"
+    href={href}
+    target={opensNativeApp ? undefined : "_blank"}
+    rel={opensNativeApp ? undefined : "noreferrer"}
     draggable={false}
     onPointerDown={editable ? (event) => dnd.onCardPointerDown(event, link.categoryId, link) : undefined}
     onPointerMove={(event) => {

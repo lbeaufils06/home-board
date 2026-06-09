@@ -56,19 +56,25 @@ export function importBookmarks(html: string): ImportSummary {
       categories.map((category) => [categoryKey(category.pageId, category.name), category]),
     );
     const nextCategoryPosition = new Map<string, number>();
-    for (const page of pages) {
+    for (const category of categories) {
       nextCategoryPosition.set(
-        page.id,
-        categories.filter((category) => category.pageId === page.id).length,
+        category.pageId,
+        (nextCategoryPosition.get(category.pageId) ?? 0) + 1,
       );
     }
 
     const urlsByCategory = new Map<string, Set<string>>();
     const nextLinkPosition = new Map<string, number>();
     for (const category of categories) {
-      const categoryLinks = links.filter((link) => link.categoryId === category.id);
-      urlsByCategory.set(category.id, new Set(categoryLinks.map((link) => link.url)));
-      nextLinkPosition.set(category.id, categoryLinks.length);
+      urlsByCategory.set(category.id, new Set());
+      nextLinkPosition.set(category.id, 0);
+    }
+    for (const link of links) {
+      urlsByCategory.get(link.categoryId)?.add(link.url);
+      nextLinkPosition.set(
+        link.categoryId,
+        (nextLinkPosition.get(link.categoryId) ?? 0) + 1,
+      );
     }
 
     const summary: ImportSummary = { pages: 0, categories: 0, links: 0, skipped: 0 };
@@ -122,8 +128,7 @@ export function importBookmarks(html: string): ImportSummary {
         domain: domainOf(bookmark.url),
         icon: bookmark.image,
         position,
-        deepLink: bookmark.deepLink,
-        deepLinkScope: bookmark.deepLinkScope,
+        deepLinks: bookmark.deepLinks,
       });
       seenUrls.add(bookmark.url);
       nextLinkPosition.set(category.id, position + 1);

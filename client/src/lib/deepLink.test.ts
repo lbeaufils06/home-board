@@ -9,10 +9,12 @@ import {
 } from "./deepLink";
 import type { BoardLink } from "@/types";
 
-const base: Pick<BoardLink, "url" | "deepLink" | "deepLinkScope"> = {
+const base: Pick<BoardLink, "url" | "deepLinks"> = {
   url: "https://ha.example.com",
-  deepLink: "homeassistant://navigate/lovelace",
-  deepLinkScope: ["android", "ios"],
+  deepLinks: [{
+    url: "homeassistant://navigate/lovelace",
+    devices: ["android", "ios"],
+  }],
 };
 
 describe("deepLinkDeviceForNavigator", () => {
@@ -39,13 +41,19 @@ describe("resolveHref", () => {
   });
 
   it("renvoie l'URL web sans deep link", () => {
-    expect(resolveHref({ ...base, deepLink: null, deepLinkScope: null }, "android")).toBe(
+    expect(resolveHref({ ...base, deepLinks: [] }, "android")).toBe(
       "https://ha.example.com",
     );
   });
 
-  it("renvoie l'URL web si le scope est vide", () => {
-    expect(resolveHref({ ...base, deepLinkScope: [] }, "android")).toBe("https://ha.example.com");
+  it("sélectionne le premier deep link correspondant à l'appareil", () => {
+    expect(resolveHref({
+      ...base,
+      deepLinks: [
+        { url: "obsidian://desktop", devices: ["desktop"] },
+        { url: "obsidian://android", devices: ["android"] },
+      ],
+    }, "android")).toBe("obsidian://android");
   });
 });
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { Link, LinkDeviceScope } from "../repositories/linkRepository";
+import type { Link } from "../repositories/linkRepository";
+import { DEEP_LINK_DEVICES } from "../deepLinks";
 import {
   enumSchema,
   nonEmptyString,
@@ -17,17 +18,13 @@ const linkIdSchema = nonEmptyString("id");
 const categoryIdSchema = nonEmptyString("categoryId");
 const optionalCategoryIdSchema = categoryIdSchema.optional();
 
-// Deep link : URL à protocole d'application (homeassistant://, obsidian://, mailto:, …),
-// optionnelle. deepLinkUrlSchema refuse http(s) et les schémas dangereux.
-const deepLinkSchema = z.preprocess(
-  (value) => (value === undefined || value === null || value === "" ? null : value),
-  deepLinkUrlSchema.nullable(),
-);
-// Plateformes ciblées par le deep link : sous-ensemble de {android, ios, desktop}.
-const deepLinkScopeSchema = z.preprocess(
-  (value) => (value === undefined ? null : value),
-  z.array(enumSchema("deepLinkScope", ["android", "ios", "desktop"])).nullable(),
-);
+const deepLinkSchema = z.object({
+  url: deepLinkUrlSchema,
+  devices: z.array(enumSchema("devices", DEEP_LINK_DEVICES)).min(
+    1,
+    "Chaque deep link doit cibler au moins un appareil",
+  ),
+});
 
 const linkShape = {
   categoryId: categoryIdSchema,
@@ -37,29 +34,26 @@ const linkShape = {
   domain: nullableString("domain"),
   icon: nullableString("icon"),
   position: positionSchema,
-  deepLink: deepLinkSchema,
-  deepLinkScope: deepLinkScopeSchema,
+  deepLinks: z.array(deepLinkSchema).default([]),
 };
-
-// Règle de cohérence : un deep link exige au moins un appareil cible.
-function refineDeepLink(
-  data: { deepLink: string | null; deepLinkScope: LinkDeviceScope[] | null },
+function refineDeepLinks(
+  data: { deepLinks: { devices: string[] }[] },
   context: z.RefinementCtx,
 ) {
-  if (data.deepLink && (!data.deepLinkScope || data.deepLinkScope.length === 0)) {
+  const devices = data.deepLinks.flatMap((deepLink) => deepLink.devices);
+  if (new Set(devices).size !== devices.length) {
     context.addIssue({
       code: "custom",
-      path: ["deepLinkScope"],
-      message:
-        'Le champ "deepLinkScope" doit cibler au moins un appareil lorsqu\'un deep link est défini',
+      path: ["deepLinks"],
+      message: "Un appareil ne peut cibler qu'un seul deep link par card",
     });
   }
 }
 
-const linkUpdateSchema = z.object(linkShape).superRefine(refineDeepLink);
+const linkUpdateSchema = z.object(linkShape).superRefine(refineDeepLinks);
 const linkCreateSchema = z
   .object({ ...linkShape, id: linkIdSchema })
-  .superRefine(refineDeepLink);
+  .superRefine(refineDeepLinks);
 
 export function parseLinkId(value: unknown): string {
   return parseValue(linkIdSchema, value);

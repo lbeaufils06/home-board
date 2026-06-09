@@ -1,6 +1,7 @@
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import app from "../../src/app";
+import { db } from "../../src/db/database";
 
 async function createCategory() {
   await request(app).post("/api/pages").send({
@@ -25,8 +26,7 @@ const link = {
   domain: "github.com",
   icon: "github",
   position: 0,
-  deepLink: null,
-  deepLinkScope: null,
+  deepLinks: [],
 };
 
 describe("API links", () => {
@@ -168,7 +168,10 @@ describe("API links", () => {
 
     const response = await request(app)
       .post("/api/links")
-      .send({ ...link, deepLink: "https://example.com", deepLinkScope: ["android"] });
+      .send({
+        ...link,
+        deepLinks: [{ url: "https://example.com", devices: ["android"] }],
+      });
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("INVALID_REQUEST");
@@ -181,20 +184,51 @@ describe("API links", () => {
       .post("/api/links")
       .send({
         ...link,
-        deepLink: "homeassistant://navigate/lovelace",
-        deepLinkScope: ["android", "ios"],
+        deepLinks: [
+          { url: "homeassistant://navigate/lovelace", devices: ["android"] },
+          { url: "homeassistant://navigate/ios", devices: ["ios"] },
+        ],
       });
 
     expect(createResponse.status).toBe(201);
-    expect(createResponse.body.data.deepLink).toBe("homeassistant://navigate/lovelace");
-    expect(createResponse.body.data.deepLinkScope).toEqual(["android", "ios"]);
+    expect(createResponse.body.data.deepLinks).toEqual([
+      { url: "homeassistant://navigate/lovelace", devices: ["android"] },
+      { url: "homeassistant://navigate/ios", devices: ["ios"] },
+    ]);
 
     const listResponse = await request(app)
       .get("/api/links")
       .query({ categoryId: "tools" });
 
-    expect(listResponse.body.data[0].deepLink).toBe("homeassistant://navigate/lovelace");
-    expect(listResponse.body.data[0].deepLinkScope).toEqual(["android", "ios"]);
+    expect(listResponse.body.data[0].deepLinks).toEqual([
+      { url: "homeassistant://navigate/lovelace", devices: ["android"] },
+      { url: "homeassistant://navigate/ios", devices: ["ios"] },
+    ]);
+  });
+
+  it("ignore les deep links invalides stockés en base", async () => {
+    await createCategory();
+    db.prepare(`
+      INSERT INTO links (
+        id, category_id, title, description, url, domain, icon, position, deep_links
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      "corrupt",
+      "tools",
+      "Corrupt",
+      null,
+      "https://example.com",
+      "example.com",
+      null,
+      0,
+      JSON.stringify([
+        { url: "javascript:alert(1)", devices: ["android"] },
+        { url: "obsidian://open", devices: ["watch"] },
+      ]),
+    );
+
+    const response = await request(app).get("/api/links");
+    expect(response.body.data[0].deepLinks).toEqual([]);
   });
 
   it("refuse un deep link sans appareil cible", async () => {
@@ -202,7 +236,7 @@ describe("API links", () => {
 
     const response = await request(app)
       .post("/api/links")
-      .send({ ...link, deepLink: "obsidian://open", deepLinkScope: [] });
+      .send({ ...link, deepLinks: [{ url: "obsidian://open", devices: [] }] });
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("INVALID_REQUEST");

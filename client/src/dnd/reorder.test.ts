@@ -11,7 +11,7 @@ import type { BoardLink, Category, Page } from "@/types";
 // --- Fabriques de fixtures ---------------------------------------------------
 const link = (id: string, categoryId: string, position: number): BoardLink => ({
   id, categoryId, title: id, description: null, url: "", domain: null, icon: null, position,
-  deepLink: null, deepLinkScope: null,
+  deepLinks: [],
 });
 const cat = (id: string, pageId: string, position: number): Category => ({ id, pageId, name: id, position });
 const page = (id: string, position: number): Page => ({ id, name: id, position });

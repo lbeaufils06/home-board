@@ -62,11 +62,8 @@ export function getDeepLinkDevice(): DeepLinkDevice {
 // URL effective d'une card pour l'appareil courant : le deep link s'il cible cet
 // appareil, sinon l'URL web (toujours le socle de repli).
 export function resolveHref(
-  link: Pick<BoardLink, "url" | "deepLink" | "deepLinkScope">,
+  link: Pick<BoardLink, "url" | "deepLinks">,
   device: DeepLinkDevice,
 ): string {
-  if (link.deepLink && link.deepLinkScope?.includes(device)) {
-    return link.deepLink;
-  }
-  return link.url;
+  return link.deepLinks.find((deepLink) => deepLink.devices.includes(device))?.url ?? link.url;
 }

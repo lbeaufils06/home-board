@@ -15,8 +15,8 @@ describe("parseBookmarks", () => {
     </DL><p>`;
 
     expect(parseBookmarks(html)).toEqual([
-      { path: ["Niveau1"], title: "A", url: "https://a.test/", image: null, description: null, deepLink: null, deepLinkScope: null },
-      { path: ["Niveau1", "Niveau2"], title: "B", url: "https://b.test/", image: null, description: null, deepLink: null, deepLinkScope: null },
+      { path: ["Niveau1"], title: "A", url: "https://a.test/", image: null, description: null, deepLinks: [] },
+      { path: ["Niveau1", "Niveau2"], title: "B", url: "https://b.test/", image: null, description: null, deepLinks: [] },
     ]);
   });
 
@@ -65,10 +65,21 @@ describe("parseBookmarks", () => {
       DATA-DEEPLINK-DEVICE="android, ios,android">Home Assistant</A></DL><p>`;
 
     const [bookmark] = parseBookmarks(html);
-    expect(bookmark.deepLink).toBe(
-      "homeassistant://navigate/lovelace?tab=1&mode=panel",
-    );
-    expect(bookmark.deepLinkScope).toEqual(["android", "ios"]);
+    expect(bookmark.deepLinks).toEqual([{
+      url: "homeassistant://navigate/lovelace?tab=1&mode=panel",
+      devices: ["android", "ios"],
+    }]);
+  });
+
+  it("importe plusieurs deep links depuis les tableaux JSON", () => {
+    const html = `<DL><p><DT><A HREF="https://ha.test/"
+      DATA-DEEPLINK="[&quot;homeassistant://android&quot;,&quot;homeassistant://ios&quot;]"
+      DATA-DEEPLINK-DEVICE="[[&quot;android&quot;],[&quot;ios&quot;]]">Home Assistant</A></DL><p>`;
+
+    expect(parseBookmarks(html)[0].deepLinks).toEqual([
+      { url: "homeassistant://android", devices: ["android"] },
+      { url: "homeassistant://ios", devices: ["ios"] },
+    ]);
   });
 
   it.each([
@@ -81,7 +92,6 @@ describe("parseBookmarks", () => {
       `<DL><p><DT><A HREF="https://ha.test/" ${attributes}>Home Assistant</A></DL><p>`,
     );
 
-    expect(bookmark.deepLink).toBeNull();
-    expect(bookmark.deepLinkScope).toBeNull();
+    expect(bookmark.deepLinks).toEqual([]);
   });
 });

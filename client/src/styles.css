@@ -775,7 +775,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .link-preview { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
 .link-preview-content { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
 .link-preview span { overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
-.deep-link-input { margin-top: 10px; }
+.deep-link-entry { display: grid; gap: 8px; margin-top: 10px; }
+.deep-link-line { display: flex; gap: 8px; }
+.deep-link-line .text-input { flex: 1; }
+.deep-link-line .btn-danger { margin-right: 0; }
+.deep-link-add { margin-top: 10px; }
 .device-scope { display: flex; gap: 8px; margin-top: 8px; }
 .device-chip {
   flex: 1;

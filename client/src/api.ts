@@ -94,7 +94,7 @@ export const api = {
         categoryId: item.categoryId, title: item.title,
         description: item.description, url: item.url, domain: item.domain,
         icon: item.icon, position: item.position,
-        deepLink: item.deepLink, deepLinkScope: item.deepLinkScope,
+        deepLinks: item.deepLinks,
       }),
     }),
     remove: (id: string) => request<void>(`/api/links/${id}`, { method: "DELETE" }),
