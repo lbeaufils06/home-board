@@ -1,102 +1,255 @@
-# 🧭 home-board
+# Home Board
 
-**home-board, c'est quoi ?**
+Home Board est une page qui regroupe tous vos liens au même endroit.
 
-C'est votre page d'accueil personnelle. Un tableau de bord simple et élégant où vous rangez tous vos liens favoris — sites web, outils, applications — organisés par pages et par catégories. Vous l'installez chez vous (sur votre propre serveur ou votre NAS) et vous en êtes le seul maître. Pas de abonnement, pas de publicité, pas de données envoyées ailleurs.
+Vous pouvez y ranger vos sites et vos applications, puis les ouvrir en cliquant sur une carte.
 
-Concrètement, ça ressemble à ça : une belle page avec des tuiles colorées, regroupées par thème. Un clic sur une tuile et vous arrivez sur le site. Vous pouvez changer l'ordre des tuiles à la souris, rechercher un lien instantanément, personnaliser les couleurs, le fond d'écran, le nom de votre tableau… Bref, vous faites ce que vous voulez.
+## Ce que vous pouvez faire
 
-**Ce que vous pouvez faire avec :**
+- Créer plusieurs pages, par exemple `Maison`, `Travail`, `Médias` ou `Serveurs`.
+- Ranger les liens dans des catégories.
+- Ajouter un titre, une description et une icône à chaque carte.
+- Rechercher rapidement un lien.
+- Déplacer les pages, catégories et cartes par glisser-déposer.
+- Utiliser un thème clair ou sombre.
+- Changer les couleurs, le fond, le logo et la disposition des cartes.
+- Importer les favoris d’un navigateur.
+- Exporter le tableau dans un fichier HTML pour le sauvegarder.
+- Ouvrir une application avec un deep link sur Android, iOS ou desktop.
 
-- Créer plusieurs **pages** (onglets), par exemple : Personnel, Travail, Médias, Homelab… Chaque page a sa propre URL (`#perso`, `#travail`).
-- Créer des **catégories** à l'intérieur de chaque page, par exemple : Streaming, Banques, Outils Dev, Actualités…
-- Ajouter des **liens** sous forme de cartes avec un titre, une description, l'URL et une icône. L'icône se récupère toute seule depuis le site, ou vous en mettez une vous-même.
-- **Glisser-déposer** les cartes et les catégories pour les réorganiser. Vous pouvez même déplacer une carte d'une page à une autre en la lâchant sur un autre onglet.
-- **Verrouiller / déverrouiller** le tableau. Verrouillé, c'est juste des liens cliquables. Déverrouillé, vous pouvez tout modifier.
-- **Rechercher** un lien parmi toutes vos pages, en tapant quelques lettres.
-- **Personnaliser l'apparence** : thème clair ou sombre, couleur principale, style des cartes, fond d'écran (dégradé ou votre propre image).
-- **Importer** vos favoris depuis votre navigateur (fichier HTML d'export) et **exporter** votre tableau pour le sauvegarder.
-- **Synchronisation** : si vous ouvrez le tableau sur plusieurs onglets ou appareils, les changements apparaissent automatiquement partout.
+Home Board fonctionne sur votre propre machine, NAS ou serveur. Les données sont conservées dans une base SQLite locale.
 
----
+## Aperçu
 
-## 📸 Quelques images
-
-| Tableau de bord (mode sombre) | Réglages | Mode édition |
+| Tableau sombre | Réglages | Mode édition |
 |---|---|---|
-| ![Aperçu](docs/screenshots/board-dark.png) | ![Réglages](docs/screenshots/settings.png) | ![Édition](docs/screenshots/edit-mode.png) |
+| ![Tableau sombre](docs/screenshots/board-dark.png) | ![Réglages](docs/screenshots/settings.png) | ![Mode édition](docs/screenshots/edit-mode.png) |
 
----
+## Installation rapide avec Docker
 
-## 🚀 Comment l'installer
+Docker Compose est la méthode recommandée.
 
-### Avec Docker (recommandé — le plus simple)
-
-Si vous avez déjà Docker et Docker Compose :
+### 1. Télécharger le projet
 
 ```bash
-# Télécharger et démarrer
-docker compose up -d
+git clone <adresse-du-depot>
+cd home-board
+```
 
-# Voir ce qui se passe
+### 2. Démarrer Home Board
+
+```bash
+docker compose up -d
+```
+
+Ouvrez ensuite :
+
+```text
+http://localhost:3000
+```
+
+### 3. Commandes utiles
+
+```bash
+# Afficher les logs
 docker compose logs -f
 
-# Arrêter
+# Arrêter l’application
 docker compose down
+
+# Reconstruire après une mise à jour du code
+docker compose up -d --build
 ```
 
-L'application est disponible sur **http://localhost:3000**.
+La base SQLite et les images sont conservées dans :
 
-Vos données (base de données et images uploadées) sont stockées dans le dossier `./server/data` à côté du projet. Elles survivent même si vous supprimez le conteneur.
-
-> Si le port 3000 est déjà pris chez vous :
-> ```bash
-> CLIENT_PORT=8080 docker compose up -d
-> ```
-> → dispo sur http://localhost:8080
-
-### Sans Docker (développement)
-
-**Prérequis** : Node.js 20+ et npm 10+.
-
-```bash
-# 1. Installer les dépendances
-npm install
-npm install --prefix server
-npm install --prefix client
-
-# 2. Copier la configuration (les valeurs par défaut suffisent en dev)
-cp .env.example server/.env
-
-# 3. Lancer le serveur ET le client en même temps
-npm run dev
+```text
+./server/data
 ```
 
-| Ce qui démarre | Adresse |
-|---|---|
-| Le tableau de bord (interface) | http://localhost:5173 |
-| L'API (le serveur qui stocke vos données) | http://localhost:3000 |
+La commande `docker compose down` ne supprime pas ce dossier.
 
-Vous n'avez pas besoin d'ouvrir les deux : le client redirige automatiquement les appels vers le serveur.
+### Utiliser un autre port
 
-### Commandes utiles
-
-| Commande | À quoi ça sert |
-|---|---|
-| `npm run dev` | Lancer serveur + client ensemble (développement) |
-| `npm run build` | Compiler le projet pour la mise en production |
-| `npm start` | Démarrer le serveur compilé |
-| `npm test` | Lancer les tests automatiques |
-
----
-
-## 🐳 Docker simple (sans Compose)
+Sous Linux ou macOS :
 
 ```bash
-# Construire l'image
+CLIENT_PORT=8080 docker compose up -d
+```
+
+Sous PowerShell :
+
+```powershell
+$env:CLIENT_PORT=8080
+docker compose up -d
+```
+
+Home Board sera alors accessible sur `http://localhost:8080`.
+
+> Home Board ne possède pas de système de connexion. Ne l’exposez pas directement sur Internet sans ajouter une protection externe, par exemple un reverse proxy avec authentification, un VPN ou un accès réseau privé.
+
+## Premiers pas
+
+### Modifier le tableau
+
+Utilisez le bouton cadenas pour déverrouiller l’édition.
+
+Une fois le tableau déverrouillé, vous pouvez :
+
+- ajouter, renommer ou supprimer une page ;
+- ajouter, renommer ou supprimer une catégorie ;
+- ajouter ou modifier une carte ;
+- déplacer les éléments par glisser-déposer.
+
+Verrouillez de nouveau le tableau pour éviter les modifications accidentelles.
+
+### Ajouter une carte
+
+Une carte contient :
+
+- une URL web obligatoire ;
+- un titre ;
+- une description facultative ;
+- une catégorie ;
+- une icône facultative ;
+- zéro, un ou plusieurs deep links.
+
+Si aucune icône personnalisée n’est fournie, Home Board tente d’afficher le favicon du site.
+
+### Personnaliser l’affichage
+
+Le panneau des réglages permet de modifier :
+
+- le nom et la description du tableau ;
+- le logo ;
+- la langue française ou anglaise ;
+- le fuseau horaire et l’horloge ;
+- le thème clair ou sombre ;
+- la couleur principale ;
+- le style opaque ou transparent des cartes ;
+- les fonds prédéfinis ou une image personnelle ;
+- la largeur du tableau ;
+- le nombre maximal de colonnes ;
+- la largeur minimale des cartes.
+
+La mise en page reste responsive : les réglages desktop, tablette et mobile concernent uniquement l’affichage.
+
+## Deep links
+
+Un deep link ouvre directement une application installée au lieu d’ouvrir un site web.
+
+Exemples :
+
+```text
+homeassistant://navigate/lovelace
+obsidian://open?vault=Notes
+notion://...
+vscode://...
+steam://...
+mailto:contact@example.com
+```
+
+Une carte conserve toujours son URL web. Vous pouvez ensuite lui ajouter des deep links différents pour :
+
+- Android ;
+- iOS et iPadOS ;
+- desktop.
+
+Exemple :
+
+| Appareil | Lien ouvert |
+|---|---|
+| Android | `homeassistant://navigate/lovelace` |
+| iOS | `homeassistant://navigate/mobile-dashboard` |
+| Desktop | `https://ha.example.com` |
+
+Un même appareil ne peut être associé qu’à un seul deep link sur une carte. Si aucun deep link ne correspond à l’appareil courant, Home Board utilise l’URL web.
+
+La détection ne dépend pas de la largeur de la fenêtre. Elle identifie simplement Android, iOS/iPadOS ou desktop à partir des informations du navigateur.
+
+## Importer et exporter les favoris
+
+Home Board utilise le format HTML Netscape produit par les navigateurs.
+
+Dans les réglages, ouvrez la section **Signets & données** :
+
+- **Import** lit un fichier HTML de favoris ;
+- **Export** télécharge le contenu actuel du tableau.
+
+Pendant l’import :
+
+- le premier niveau de dossier devient une page ;
+- le deuxième niveau devient une catégorie ;
+- les niveaux suivants sont réunis avec ` / ` ;
+- les doublons d’URL dans une même catégorie sont ignorés.
+
+L’export conserve les titres, descriptions, icônes personnalisées et deep links. Les extensions Home Board utilisent les attributs suivants :
+
+```html
+<A
+  HREF="https://ha.example.com"
+  data-deeplink="homeassistant://navigate/lovelace"
+  data-deeplink-device="android,ios"
+>
+  Home Assistant
+</A>
+```
+
+Lorsqu’une carte possède plusieurs deep links, les deux attributs contiennent des tableaux JSON échappés pour le HTML. Le fichier reste réimportable par Home Board.
+
+## Sauvegarder et restaurer
+
+Deux méthodes sont possibles.
+
+### Export HTML
+
+Utilisez le bouton **Export** dans les réglages. Cette méthode est pratique pour déplacer les pages, catégories, liens, descriptions, icônes et deep links.
+
+### Sauvegarde complète
+
+Arrêtez l’application puis copiez le dossier :
+
+```text
+server/data
+```
+
+Il contient notamment :
+
+- la base SQLite ;
+- les logos des cartes ;
+- le logo du tableau ;
+- les images de fond.
+
+Cette méthode conserve l’intégralité de l’installation.
+
+## Mise à jour
+
+Avec Git et Docker Compose :
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Les migrations SQLite sont exécutées automatiquement au démarrage. Il est néanmoins conseillé de sauvegarder `server/data` avant une mise à jour importante.
+
+## Installation Docker sans Compose
+
+Construire l’image :
+
+```bash
 docker build -t home-board .
+```
 
-# Lancer
+Créer un dossier persistant :
+
+```bash
+mkdir -p data
+```
+
+Lancer le conteneur :
+
+```bash
 docker run -d \
   --name home-board \
   -p 3000:3000 \
@@ -105,137 +258,203 @@ docker run -d \
   home-board
 ```
 
-En production (mode Docker), un seul service tourne sur le port 3000. Il sert à la fois l'interface et l'API. Vous n'avez qu'un seul port à ouvrir.
+Le conteneur exécute l’application avec l’utilisateur non privilégié `node`, UID `1000`. Le dossier monté doit être accessible en écriture par cet utilisateur.
 
----
+## Installation pour le développement
 
-## ⚙️ Ce qui se passe au démarrage
+### Prérequis
 
-À chaque fois que vous lancez l'application, elle fait ça dans l'ordre :
+- Node.js 22 recommandé ;
+- npm ;
+- les outils nécessaires à la compilation de `better-sqlite3` si aucun binaire compatible n’est disponible.
 
-1. **Lit la configuration** (fichier `.env`, ou valeurs par défaut).
-2. **Met à jour la base de données** si besoin. Les modifications de structure sont appliquées automatiquement (on appelle ça des *migrations*), vous n'avez rien à faire.
-3. **Crée les réglages par défaut** (thème, langue, etc.) si c'est la première fois.
-4. **Démarre le serveur** et attend vos requêtes.
-
-Quand vous arrêtez l'application (par exemple `docker stop` ou Ctrl+C), elle ferme proprement la base de données pour éviter toute corruption.
-
-> **Permission du dossier de données** : si vous montez un dossier personnalisé (surtout sur Unraid/NAS), assurez-vous que l'utilisateur avec l'ID `1000` peut y écrire. Sinon, ajustez le propriétaire du dossier.
-
----
-
-## 🔧 Configuration
-
-Les réglages se trouvent dans le fichier `server/.env` (à créer à partir de `.env.example`).
-
-| Réglage | Valeur par défaut | Ça change quoi ? |
-|---|---|---|
-| `PORT` | `3000` | Le port sur lequel l'application écoute |
-| `DATABASE_PATH` | `./data/database.sqlite` | Où est stockée votre base de données |
-| `UPLOADS_PATH` | `./data` | Où sont stockées les images que vous uploadez |
-| `LOG_LEVEL` | `info` | Verbosité des logs : `error`, `warn`, `info` ou `debug` |
-| `NODE_ENV` | *(vide)* | Mettez `production` pour servir l'interface compilée |
-
----
-
-## 🌐 Les routes de l'API
-
-L'API est l'endroit où l'interface va chercher et enregistrer vos données. Toutes les réponses sont en JSON.
-
-Point de départ : `/api`
-
-| Ce que vous faites | Adresse |
-|---|---|
-| Vérifier que tout va bien | `GET /api/health` |
-| Récupérer tout le tableau | `GET /api/dashboard` |
-| Réorganiser les éléments | `PUT /api/dashboard/order` |
-| Voir/créer/modifier/supprimer les pages | `GET/POST/PUT/DELETE /api/pages` |
-| Voir/créer/modifier/supprimer les catégories | `GET/POST/PUT/DELETE /api/categories` |
-| Voir/créer/modifier/supprimer les liens | `GET/POST/PUT/DELETE /api/links` |
-| Upload/supprimer une icône personnalisée | `POST/DELETE /api/links/:id/icon` |
-| Récupérer un favicon depuis un site | `GET /api/favicon?url=...` |
-| Lire/modifier les réglages | `GET/PUT /api/settings` |
-| Exporter vos favoris | `GET /api/export` |
-| Importer un fichier de favoris | `POST /api/import` |
-
----\n
-## 🗃️ Comment les données sont stockées
-
-home-board utilise une base de données **SQLite** (un simple fichier sur le disque, pas besoin d'installer MySQL ou PostgreSQL). Voici la structure :
-
-```
-settings        → les préférences (thème, couleurs, langue…)
-change_versions → le numéro de version pour la synchro
-pages           → vos onglets (Personnel, Travail…)
-  └── categories → les groupes à l'intérieur de chaque page
-        └── links → les liens individuels (titre, URL, icône…)
-```
-
-Si vous supprimez une page, toutes ses catégories et leurs liens partent avec. Ça évite les données orphelines.
-
-**Pourquoi il y a un numéro de version ?**
-
-Chaque fois que vous modifiez quelque chose (déplacement d'une carte, ajout d'un lien…), le numéro de version augmente. Quand vous faites un glisser-déposer, l'application vérifie ce numéro. Si quelqu'un d'autre (ou un autre onglet) a fait une modification entre-temps, votre action est refusée pour éviter d'écraser des changements récents. Vous voyez alors un message vous proposant de recharger.
-
----
-
-## 📁 Organisation des fichiers
-
-```
-home-board/
-├── client/              → L'interface (ce que vous voyez dans le navigateur)
-│   └── src/
-│       ├── App.tsx      → Composant principal
-│       ├── components/  → Les blocs d'interface (cartes, onglets, réglages…)
-│       ├── hooks/       → La logique de données, glisser-déposer, synchro
-│       └── styles.css   → La feuille de style
-├── server/              → Le serveur (ce qui stocke et sert les données)
-│   ├── src/
-│   │   ├── server.ts    → Point d'entrée
-│   │   ├── routes/      → Les adresses de l'API
-│   │   ├── controllers/ → La logique des requêtes
-│   │   ├── services/    → La logique métier
-│   │   ├── repositories/ → L'accès à la base SQLite
-│   │   └── migrations/  → Les mises à jour de structure de la base
-│   └── migrations/
-├── docs/screenshots/    → Les images de ce README
-├── Dockerfile           → Pour construire l'image Docker
-├── docker-compose.yml   → Pour lancer avec Docker Compose
-└── .env.example         → Exemple de configuration
-```
-
----
-
-## 🧪 Tests
+### Installer les dépendances
 
 ```bash
-npm test                         # Tests du serveur
-npm test --prefix client         # Tests du client
-npm run test:watch --prefix server    # Tests serveur en mode continu
-npm run test:watch --prefix client    # Tests client en mode continu
+npm install
+npm install --prefix client
+npm install --prefix server
 ```
 
-Les tests vérifient que l'API fonctionne correctement, que la base de données se met à jour bien, que le glisser-déposer ne casse rien, et que les traductions sont complètes.
+### Configurer l’environnement
 
----
+Le serveur lit le fichier `.env` situé à la racine du projet.
 
-## 🖥️ Déploiement sur Unraid
+```bash
+cp .env.example .env
+```
 
-Un modèle de conteneur est fourni dans `.gitea/template-unraid/my-home-board.xml`.
+Sous PowerShell :
 
-1. Construire l'image : `docker build -t home-board:latest .`
-2. Dans l'interface Unraid : **Docker** → **Add Container** → importer le fichier XML.
-3. Modifiez le port hôte si 3000 est déjà utilisé.
-4. Le chemin des données est pré-rempli sur `/mnt/user/appdata/home-board`.
+```powershell
+Copy-Item .env.example .env
+```
 
----
+### Démarrer le développement
 
-## 📜 Licence
+```bash
+npm run dev
+```
 
-Sous licence MIT — voir le fichier [LICENSE](LICENSE).
+| Service | Adresse par défaut |
+|---|---|
+| Interface Vite | `http://localhost:5173` |
+| API Express | `http://localhost:3000` |
 
----
+Vite transmet automatiquement les requêtes `/api` et `/uploads` au serveur.
 
-<p align="center">
-  Fait avec ❤️ pour un web plus personnel.
-</p>
+### Compiler et démarrer la production locale
+
+```bash
+npm run build
+$env:NODE_ENV="production"   # PowerShell
+npm start
+```
+
+Sous Linux ou macOS :
+
+```bash
+NODE_ENV=production npm start
+```
+
+En production, Express sert à la fois l’API et l’interface compilée.
+
+## Variables d’environnement
+
+| Variable | Valeur par défaut | Description |
+|---|---:|---|
+| `PORT` | `3000` | Port du serveur Express |
+| `CLIENT_PORT` | `5173` en développement | Port Vite ; dans Docker Compose, port publié sur l’hôte |
+| `DATABASE_PATH` | `./data/database.sqlite` | Chemin de la base SQLite, relatif à `server/` |
+| `UPLOADS_PATH` | `./data` | Dossier des fichiers uploadés, relatif à `server/` |
+| `LOG_LEVEL` | `info` | `error`, `warn`, `info` ou `debug` |
+| `NODE_ENV` | `development` | Utilisez `production` pour servir le client compilé |
+
+Exemple :
+
+```dotenv
+PORT=3000
+CLIENT_PORT=5173
+DATABASE_PATH=./data/database.sqlite
+UPLOADS_PATH=./data
+LOG_LEVEL=info
+```
+
+## Commandes du projet
+
+Depuis la racine :
+
+| Commande | Action |
+|---|---|
+| `npm run dev` | Démarre le serveur et le client |
+| `npm run build` | Compile le client puis le serveur |
+| `npm start` | Démarre le serveur compilé |
+| `npm test` | Exécute les tests du serveur |
+
+Commandes supplémentaires :
+
+```bash
+npm test --prefix client
+npm test --prefix server
+npm run test:watch --prefix client
+npm run test:watch --prefix server
+npm run test:typecheck --prefix server
+```
+
+## API HTTP
+
+Toutes les routes principales commencent par `/api`.
+
+| Méthode et route | Fonction |
+|---|---|
+| `GET /api/health` | État du serveur |
+| `GET /api/changes` | Versions utilisées pour la synchronisation |
+| `GET /api/dashboard` | Tableau complet |
+| `PUT /api/dashboard/order` | Réorganisation atomique |
+| `GET/POST /api/pages` | Lire ou créer des pages |
+| `PUT/DELETE /api/pages/:id` | Modifier ou supprimer une page |
+| `GET/POST /api/categories` | Lire ou créer des catégories |
+| `PUT/DELETE /api/categories/:id` | Modifier ou supprimer une catégorie |
+| `GET/POST /api/links` | Lire ou créer des liens |
+| `PUT/DELETE /api/links/:id` | Modifier ou supprimer un lien |
+| `POST/DELETE /api/links/:id/icon` | Ajouter ou supprimer une icône |
+| `GET /api/favicon?domain=...` | Récupérer un favicon |
+| `GET/PUT /api/settings` | Lire ou modifier les réglages |
+| `POST /api/import` | Importer un fichier HTML |
+| `GET /api/export` | Exporter le tableau en HTML |
+
+Les données envoyées à l’API sont validées avec Zod. Les protocoles dangereux tels que `javascript:`, `data:` et `vbscript:` sont refusés pour les deep links.
+
+## Stockage et synchronisation
+
+Home Board utilise SQLite. Les principales tables sont :
+
+```text
+settings
+change_versions
+pages
+categories
+links
+migrations
+```
+
+La hiérarchie est la suivante :
+
+```text
+page
+└── catégorie
+    └── carte
+        ├── URL web
+        └── deep links Android, iOS ou desktop
+```
+
+La suppression d’une page supprime aussi ses catégories et leurs cartes. La suppression d’une catégorie supprime ses cartes.
+
+Les versions de changement permettent à plusieurs onglets ou appareils de détecter les mises à jour. Une réorganisation obsolète est refusée afin d’éviter d’écraser une modification plus récente.
+
+## Architecture du dépôt
+
+```text
+home-board/
+├── client/
+│   ├── public/
+│   └── src/
+│       ├── components/   interface React
+│       ├── dnd/          glisser-déposer
+│       ├── hooks/        état et synchronisation
+│       ├── lib/          fonctions utilitaires
+│       └── styles.css
+├── server/
+│   ├── migrations/       migrations SQLite
+│   ├── src/
+│   │   ├── bookmarks/    import et export HTML
+│   │   ├── controllers/
+│   │   ├── repositories/ accès SQLite
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── validation/
+│   └── tests/
+├── docs/screenshots/
+├── docker-compose.yml
+├── Dockerfile
+└── .env.example
+```
+
+## Déploiement sur un NAS ou Unraid
+
+Le principe est le même que pour Docker :
+
+1. publier le port interne `3000` ;
+2. monter un dossier persistant vers `/app/server/data` ;
+3. autoriser l’UID `1000` à écrire dans ce dossier ;
+4. ajouter une protection externe si le service est accessible hors du réseau local.
+
+Un modèle Unraid est disponible dans :
+
+```text
+.gitea/template-unraid/my-home-board.xml
+```
+
+## Licence
+
+Home Board est distribué sous licence MIT. Consultez [LICENSE](LICENSE).
