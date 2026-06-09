@@ -349,31 +349,6 @@ button { color: inherit; }
   transition: .15s ease;
 }
 .card-edit svg { width: 13px; }
-.card-web {
-  position: absolute;
-  z-index: 2;
-  top: 7px;
-  right: 7px;
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  padding: 0;
-  color: var(--muted);
-  cursor: pointer;
-  background: var(--solid);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  transition: .15s ease;
-}
-.card-web svg { width: 13px; }
-/* Survol disponible (desktop) : on révèle le bouton de secours au survol.
-   Sans survol (tactile) : il reste visible en permanence. */
-@media (hover: hover) {
-  .card-web { opacity: 0; pointer-events: none; }
-  .card:hover .card-web { opacity: 1; pointer-events: auto; }
-  .card-web:hover { color: var(--accent); }
-}
 .add-card, .add-category {
   display: flex;
   align-items: center;

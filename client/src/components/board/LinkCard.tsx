@@ -1,4 +1,4 @@
-import { GlobeIcon, PencilIcon } from "@/components/icons";
+import { PencilIcon } from "@/components/icons";
 import { IconTile } from "@/components/board/IconTile";
 import { getDeepLinkDevice, resolveHref, safeHref } from "@/lib/deepLink";
 import type { DnD } from "@/dnd";
@@ -10,9 +10,6 @@ export function LinkCard({ link, editable, dnd, isSource, onEdit }: {
 }) {
   const { t } = useI18n();
   const device = getDeepLinkDevice();
-  // Le deep link ouvre l'app sur les appareils ciblés ; l'URL web reste le repli.
-  const deepLinkActive = !!link.deepLink && (link.deepLinkScope?.includes(device) ?? false);
-  const webHref = safeHref(link.url);
   return <a
     className={`card${isSource ? " dnd-source" : ""}`}
     href={safeHref(resolveHref(link, device))}
@@ -34,6 +31,5 @@ export function LinkCard({ link, editable, dnd, isSource, onEdit }: {
     <IconTile link={link} />
     <div className="card-body"><div className="card-title">{link.title}</div>{link.description && <div className="card-desc">{link.description}</div>}</div>
     {editable && <button className="card-edit" title={t("edit")} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); onEdit(link); }}><PencilIcon /></button>}
-    {!editable && deepLinkActive && webHref && <button type="button" className="card-web" title={t("openWeb")} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); window.open(webHref, "_blank", "noopener,noreferrer"); }}><GlobeIcon /></button>}
   </a>;
 }
