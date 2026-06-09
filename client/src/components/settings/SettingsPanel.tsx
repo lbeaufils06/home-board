@@ -15,6 +15,16 @@ const COLUMN_OPTIONS = Array.from({ length: 20 }, (_, index) => ({
   label: String(index + 1),
 }));
 
+const PERCENTAGE_WIDTH_OPTIONS = Array.from({ length: 10 }, (_, index) => ({
+  value: String((index + 1) * 10),
+  label: String((index + 1) * 10),
+}));
+
+const CARD_MIN_WIDTH_OPTIONS = Array.from({ length: 27 }, (_, index) => {
+  const value = String(140 + index * 10);
+  return { value, label: `${value} px` };
+});
+
 export function SettingsPanel({
   open,
   settings,
@@ -262,18 +272,15 @@ export function SettingsPanel({
         <div className="field">
           <label className="layout-min-width">
             <span>{t("minCardWidth")}</span>
-            <span className="number-unit">
-              <input
-                className="text-input"
-                type="number"
-                min="140"
-                max="400"
-                step="10"
-                value={draft.cardMinWidth}
-                onChange={(event) => patch({ cardMinWidth: Number(event.target.value) })}
-              />
-              <span>px</span>
-            </span>
+            <CustomSelect
+              value={String(draft.cardMinWidth)}
+              options={CARD_MIN_WIDTH_OPTIONS}
+              ariaLabel={t("minCardWidth")}
+              searchPlaceholder={t("selectSearch")}
+              emptyLabel={t("noResults")}
+              compact
+              onChange={(value) => patch({ cardMinWidth: Number(value) }, true)}
+            />
           </label>
           <div className="layout-settings">
             <div className="layout-settings-head"><span>{t("screen")}</span><span>{t("width")}</span><span>{t("maxColumns")}</span></div>
@@ -285,15 +292,27 @@ export function SettingsPanel({
               <div className="layout-settings-row" key={label}>
                 <span>{label}</span>
                 <div className="width-control">
-                  <input
-                    className="text-input"
-                    type="number"
-                    min={draft[unitKey] === "%" ? 10 : 320}
-                    max={draft[unitKey] === "%" ? 100 : 2400}
-                    step="1"
-                    value={draft[widthKey]}
-                    onChange={(event) => patch({ [widthKey]: Number(event.target.value) })}
-                  />
+                  {draft[unitKey] === "%" ? (
+                    <CustomSelect
+                      value={String(draft[widthKey])}
+                      options={PERCENTAGE_WIDTH_OPTIONS}
+                      ariaLabel={`${label} - ${t("width")}`}
+                      searchPlaceholder={t("selectSearch")}
+                      emptyLabel={t("noResults")}
+                      compact
+                      onChange={(value) => patch({ [widthKey]: Number(value) }, true)}
+                    />
+                  ) : (
+                    <input
+                      className="text-input"
+                      type="number"
+                      min="320"
+                      max="2400"
+                      step="1"
+                      value={draft[widthKey]}
+                      onChange={(event) => patch({ [widthKey]: Number(event.target.value) })}
+                    />
+                  )}
                   <CustomSelect
                     value={draft[unitKey]}
                     options={[{ value: "%", label: "%" }, { value: "px", label: "px" }]}

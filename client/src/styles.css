@@ -569,8 +569,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   font-size: 13px;
   font-weight: 700;
 }
-.layout-min-width .number-unit { width: 92px; flex: 0 0 92px; }
-.layout-min-width .text-input { width: 100%; padding: 8px 28px 8px 9px; text-align: center; }
+.layout-min-width .custom-select { width: 130px; flex: 0 0 130px; }
 .layout-settings { overflow: hidden; border: 1px solid var(--border); border-radius: 12px; }
 .layout-settings-head,
 .layout-settings-row {
