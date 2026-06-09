@@ -259,6 +259,15 @@ describe("API links", () => {
       expect(response.status).toBe(200);
       expect(response.headers["content-type"]).toContain("image/png");
       expect(response.body).toEqual(Buffer.from([1, 2, 3]));
+      expect(fetch).toHaveBeenCalledWith(
+        "https://img.test/logo.png",
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            Accept: expect.stringContaining("image/"),
+            "User-Agent": expect.any(String),
+          }),
+        }),
+      );
     });
 
     it("renvoie 502 si la source n'est pas une image", async () => {

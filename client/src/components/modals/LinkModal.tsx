@@ -62,15 +62,16 @@ export function LinkModal({
     try {
       const url = /^https?:\/\//.test(form.url) ? form.url : `https://${form.url}`;
       let icon = form.icon?.trim() || null;
-      // Logo distant : on le télécharge et on le passe par la moulinette (recadrage
-      // carré → WebP 256×256) pour le stocker localement. En cas d'échec, on
-      // conserve l'URL telle quelle pour ne pas bloquer l'enregistrement.
+      // Le logo distant suit le même recadrage WebP que les fichiers locaux.
       if (icon && /^https?:\/\//i.test(icon)) {
         try {
           const source = await onFetchIconSource(icon);
           const image = await cropSquareImage(source);
           icon = await onUploadIcon(form.id, image);
-        } catch { /* image distante indisponible : on garde l'URL */ }
+        } catch {
+          setError(t("remoteLogoFailed"));
+          return;
+        }
       }
       if (temporaryIcon && temporaryIcon !== icon) {
         await onRemoveIcon(form.id, temporaryIcon);
