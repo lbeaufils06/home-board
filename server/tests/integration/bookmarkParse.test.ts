@@ -15,8 +15,8 @@ describe("parseBookmarks", () => {
     </DL><p>`;
 
     expect(parseBookmarks(html)).toEqual([
-      { path: ["Niveau1"], title: "A", url: "https://a.test/", image: null, description: null },
-      { path: ["Niveau1", "Niveau2"], title: "B", url: "https://b.test/", image: null, description: null },
+      { path: ["Niveau1"], title: "A", url: "https://a.test/", image: null, description: null, deepLink: null, deepLinkScope: null },
+      { path: ["Niveau1", "Niveau2"], title: "B", url: "https://b.test/", image: null, description: null, deepLink: null, deepLinkScope: null },
     ]);
   });
 
@@ -57,5 +57,31 @@ describe("parseBookmarks", () => {
   it("décode les entités HTML des titres", () => {
     const html = `<DL><p><DT><A HREF="https://a.test/">Tom &amp; Jerry &lt;3</A></DL><p>`;
     expect(parseBookmarks(html)[0].title).toBe("Tom & Jerry <3");
+  });
+
+  it("importe le deep link et ses plateformes", () => {
+    const html = `<DL><p><DT><A HREF="https://ha.test/"
+      DATA-DEEPLINK="homeassistant://navigate/lovelace?tab=1&amp;mode=panel"
+      DATA-DEEPLINK-DEVICE="android, ios,android">Home Assistant</A></DL><p>`;
+
+    const [bookmark] = parseBookmarks(html);
+    expect(bookmark.deepLink).toBe(
+      "homeassistant://navigate/lovelace?tab=1&mode=panel",
+    );
+    expect(bookmark.deepLinkScope).toEqual(["android", "ios"]);
+  });
+
+  it.each([
+    ['DATA-DEEPLINK="https://ha.test/app" DATA-DEEPLINK-DEVICE="android"'],
+    ['DATA-DEEPLINK="javascript:alert(1)" DATA-DEEPLINK-DEVICE="android"'],
+    ['DATA-DEEPLINK="homeassistant://open" DATA-DEEPLINK-DEVICE="mobile"'],
+    ['DATA-DEEPLINK="homeassistant://open"'],
+  ])("ignore un deep link incomplet ou invalide : %s", (attributes) => {
+    const [bookmark] = parseBookmarks(
+      `<DL><p><DT><A HREF="https://ha.test/" ${attributes}>Home Assistant</A></DL><p>`,
+    );
+
+    expect(bookmark.deepLink).toBeNull();
+    expect(bookmark.deepLinkScope).toBeNull();
   });
 });

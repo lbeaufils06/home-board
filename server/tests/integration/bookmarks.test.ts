@@ -79,6 +79,21 @@ describe("POST /api/import", () => {
     expect(link.description).toBe("Ma description");
   });
 
+  it("importe un deep link et ses plateformes depuis les attributs data", async () => {
+    await importHtml(
+      `<DL><p><DT><A HREF="https://ha.test/"
+        DATA-DEEPLINK="homeassistant://navigate/lovelace"
+        DATA-DEEPLINK-DEVICE="android,ios">Home Assistant</A></DL><p>`,
+    );
+    const links = (await request(app).get("/api/links")).body.data as {
+      url: string; deepLink: string | null; deepLinkScope: string[] | null;
+    }[];
+
+    const link = links.find((item) => item.url === "https://ha.test/")!;
+    expect(link.deepLink).toBe("homeassistant://navigate/lovelace");
+    expect(link.deepLinkScope).toEqual(["android", "ios"]);
+  });
+
   it("ignore les entrées non http(s)", async () => {
     await importHtml(SAMPLE);
     const links = (await request(app).get("/api/links")).body.data as { url: string }[];
@@ -128,6 +143,20 @@ describe("GET /api/export", () => {
 
     expect(exported).toContain(">Titre (Ma description)</A>");
     expect(exported).not.toContain("data-desc");
+  });
+
+  it("exporte le deep link et ses plateformes dans les attributs data", async () => {
+    await importHtml(
+      `<DL><p><DT><A HREF="https://ha.test/"
+        DATA-DEEPLINK="homeassistant://navigate/lovelace"
+        DATA-DEEPLINK-DEVICE="android,ios">Home Assistant</A></DL><p>`,
+    );
+    const exported = (await request(app).get("/api/export")).text;
+
+    expect(exported).toContain(
+      'data-deeplink="homeassistant://navigate/lovelace"',
+    );
+    expect(exported).toContain('data-deeplink-device="android,ios"');
   });
 
   it("fait un aller-retour fidèle (ré-import sans doublon)", async () => {

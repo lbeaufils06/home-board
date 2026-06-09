@@ -3,12 +3,15 @@
 // en sous-dossiers imbriqués, pour un aller-retour import → export fidèle.
 
 import { capitalizeFirst, stripParentheses } from "./text";
+import type { LinkDeviceScope } from "../repositories/linkRepository";
 
 export type ExportLink = {
   title: string;
   url: string;
   image: string | null;
   description: string | null;
+  deepLink: string | null;
+  deepLinkScope: LinkDeviceScope[] | null;
 };
 export type ExportFolder = {
   name: string;
@@ -46,8 +49,14 @@ function renderFolder(folder: ExportFolder, indent: string): string {
     const image = link.image
       ? ` data-img="${escapeHtml(link.image)}"`
       : "";
+    const deepLink = link.deepLink
+      ? ` data-deeplink="${escapeHtml(link.deepLink)}"`
+      : "";
+    const deepLinkDevices = link.deepLinkScope?.length
+      ? ` data-deeplink-device="${escapeHtml(link.deepLinkScope.join(","))}"`
+      : "";
     const title = buildLinkTitle(link.title, link.description);
-    out += `${inner}<DT><A HREF="${escapeHtml(link.url)}"${image}>${escapeHtml(title)}</A>\n`;
+    out += `${inner}<DT><A HREF="${escapeHtml(link.url)}"${image}${deepLink}${deepLinkDevices}>${escapeHtml(title)}</A>\n`;
   }
 
   out += `${indent}</DL><p>\n`;
